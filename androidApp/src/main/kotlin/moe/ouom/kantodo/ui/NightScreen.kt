@@ -1,0 +1,219 @@
+package moe.ouom.kantodo.ui
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import java.time.LocalDateTime
+import java.time.ZoneId
+import moe.ouom.kantodo.core.GuardStatus
+import moe.ouom.kantodo.core.LockKind
+import moe.ouom.kantodo.core.Planner
+import moe.ouom.kantodo.core.Sum
+import moe.ouom.kantodo.core.Sums
+import moe.ouom.kantodo.core.Task
+import moe.ouom.kantodo.core.minuteOfDay
+import moe.ouom.kantodo.ui.glass.GlassStyle
+import moe.ouom.kantodo.ui.glass.LocalGlassEnabled
+import moe.ouom.kantodo.ui.glass.backdropSource
+import moe.ouom.kantodo.ui.glass.glass
+import moe.ouom.kantodo.ui.glass.rememberBackdrop
+
+private val White = Color(0xFFF2F2F2)
+private val Soft = Color(0xFFD6D6D6)
+
+/** 锁定期间的界面。[onCall] 仅强制锁定时提供；[onSkip] 为强制关闭今晚的灰屏，强制锁定时不提供。 */
+@Composable
+fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCall: (() -> Unit)? = null, busy: Boolean = false, onSkip: (() -> Unit)? = null) {
+    val scene = rememberBackdrop()
+    val sleeping = guard.kind == LockKind.SLEEP || guard.rule?.contains(now.toLocalTime()) == true
+    val seconds = if (guard.holding) guard.holdSec else guard.remainingSec
+    val end = clockText(now.plusSeconds(seconds + 30L).toLocalTime().minuteOfDay)
+    // 已答对的题数，-1 为未开始，重建后保留
+    var solved by rememberSaveable { mutableStateOf(-1) }
+    var sum by rememberSaveable(stateSaver = SumSaver) { mutableStateOf(Sum(0, 0, true)) }
+    val canSkip = onSkip != null && guard.nightOn && !guard.holding && (guard.passLeft ?: 0) > 0
+    val solving = solved >= 0 && canSkip && !busy
+
+    Box(Modifier.fillMaxSize()) {
+        val moon by animateFloatAsState(if (solving) 0f else 1f, tween(350), label = "moon")
+        GrayScene(Modifier.fillMaxSize().backdropSource(scene)) { moon }
+        Column(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (solving) SumPad(
+                solved, sum,
+                onRight = {
+                    if (solved + 1 >= Sums.NEEDED) { solved = -1; onSkip?.invoke() } else { solved++; sum = Sums.next(not = sum) }
+                },
+                onWrong = { sum = Sums.next(not = sum) },
+                onQuit = { solved = -1 },
+            ) else Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 164.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(if (sleeping) "该睡觉了" else "放下手机", 52.sp, Modifier.semantics { heading() }, color = White, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-1).sp)
+                Text(
+                    when {
+                        guard.holding -> "$end 解锁，还有 ${leftText(seconds)}。\n${if (sleeping) "没做完的事，明天早上再看。" else "去做该做的事吧。"}"
+                        sleeping -> "$end 恢复彩色。\n没做完的事，明天早上再看。"
+                        else -> "$end 恢复彩色。\n去做该做的事吧。"
+                    },
+                    19.sp, color = Color(0xFFDADADA), line = 1.58.em,
+                )
+            }
+            if (!solving) Box(Modifier.weight(1f))
+            if (!solving) Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val until = guard.untilLockSec
+                // 剩余时间短于锁屏间隔时不显示倒计时
+                if (until != null && (!guard.holding || until < guard.holdSec)) Row(
+                    Modifier.fillMaxWidth().glass(scene, 32.dp, GlassStyle.Gray, LocalGlassEnabled.current).padding(horizontal = 22.dp, vertical = 20.dp),
+                    Arrangement.spacedBy(18.dp),
+                    Alignment.CenterVertically,
+                ) {
+                    Ring(until, guard.everySec)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(if (until > 0) "$until 秒后锁屏" else "马上锁屏", 19.sp, color = White, weight = FontWeight.SemiBold)
+                        Text("每亮屏 ${spanText((guard.everySec / 60).coerceAtLeast(1))}锁一次", 14.sp, color = Soft)
+                    }
+                }
+                val next = nextTask(tasks, now, sleeping)
+                if (next != null) Column(
+                    Modifier.fillMaxWidth().glass(scene, 32.dp, GlassStyle.Gray, LocalGlassEnabled.current).padding(horizontal = 22.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(if (sleeping) "起床后第一件事" else "现在最该做的", 14.sp, color = Soft)
+                    Text(next.title + (next.time?.let { "，${clockText(it.minuteOfDay)}" } ?: ""), 19.sp, color = White, weight = FontWeight.SemiBold, maxLines = 2)
+                    if (!sleeping && next.firstStep.isNotEmpty()) Text("第一步：${next.firstStep}", 15.sp, color = Soft, maxLines = 2)
+                }
+                if (onCall != null) Row(
+                    Modifier.press(onClick = onCall).fillMaxWidth().height(58.dp).glass(scene, 29.dp, GlassStyle.Gray, LocalGlassEnabled.current),
+                    Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    Alignment.CenterVertically,
+                ) {
+                    IconView(Icon.Phone, White, size = 21.dp)
+                    Text("打电话", 17.sp, color = White, weight = FontWeight.SemiBold)
+                }
+                val left = guard.passLeft
+                if (onSkip != null && guard.nightOn && !guard.holding && left != null) {
+                    if (left > 0) Box(
+                        Modifier.press(enabled = !busy) { sum = Sums.next(); solved = 0 }.fillMaxWidth().height(58.dp)
+                            .glass(scene, 29.dp, GlassStyle.Gray, LocalGlassEnabled.current),
+                        Alignment.Center,
+                    ) { SwapText(if (busy) "正在关…" else "强制关掉今晚的灰屏", 17.sp, color = White, weight = FontWeight.SemiBold, maxLines = 1) }
+                    Text(
+                        if (left > 0) "先做对 ${Sums.NEEDED} 道口算。只关今晚，七天里还能用 $left 晚。" else "七天里的两晚用完了，今晚关不掉。",
+                        14.sp, Modifier.fillMaxWidth().padding(top = 2.dp), color = Soft, align = TextAlign.Center,
+                    )
+                }
+                Text("电话和闹钟不受影响", 14.sp, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFBDBDBD), align = TextAlign.Center)
+            }
+        }
+    }
+}
+
+private val SumSaver = listSaver<Sum, Int>(save = { listOf(it.a, it.b, if (it.plus) 1 else 0) }, restore = { Sum(it[0], it[1], it[2] == 1) })
+
+/** 强制关闭前的口算，使用自绘键盘。 */
+@Composable
+private fun ColumnScope.SumPad(solved: Int, sum: Sum, onRight: () -> Unit, onWrong: () -> Unit, onQuit: () -> Unit) {
+    var typed by remember(sum) { mutableStateOf("") }
+    var missed by remember { mutableStateOf(false) }
+    fun enter() {
+        if (typed.isEmpty()) return
+        if (Sums.right(sum, typed)) { missed = false; onRight() } else { missed = true; onWrong() }
+    }
+    Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 40.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("做对 ${Sums.NEEDED} 道，关掉今晚的灰屏", 19.sp, Modifier.semantics { heading() }, color = White, weight = FontWeight.SemiBold)
+        Row(Modifier.fillMaxWidth().semantics { contentDescription = "做对了 $solved 道" }, Arrangement.spacedBy(5.dp)) {
+            repeat(Sums.NEEDED) { i -> Box(Modifier.weight(1f).height(4.dp).background(White.copy(alpha = if (i < solved) 1f else .2f), CircleShape)) }
+        }
+    }
+    Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Center, Alignment.CenterHorizontally) {
+        Text("${sum.text} =", 26.sp, color = Soft)
+        Text(typed.ifEmpty { "?" }, 64.sp, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = if (typed.isEmpty()) White.copy(alpha = .35f) else White, weight = FontWeight.Light, line = 1.2.em)
+        Text(if (missed) "刚才那道不对，换了一道" else "第 ${solved + 1} 道", 14.sp, Modifier.padding(top = 4.dp), color = Soft)
+    }
+    Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (row in listOf("123", "456", "789")) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            for (c in row) Key(c.toString()) { if (typed.length < 3) typed += c }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Key("退格", small = true) { typed = typed.dropLast(1) }
+            Key("0") { if (typed.isNotEmpty() && typed.length < 3) typed += "0" }
+            Key("确定", small = true, strong = true, onClick = ::enter)
+        }
+        Box(Modifier.fillMaxWidth().press(role = Role.Button, onClick = onQuit).height(48.dp), Alignment.Center) { Text("不关了", 16.sp, color = Soft, weight = FontWeight.Medium) }
+    }
+}
+
+@Composable
+private fun RowScope.Key(label: String, small: Boolean = false, strong: Boolean = false, onClick: () -> Unit) = Box(
+    Modifier.weight(1f).press(depth = .93f, role = Role.Button, onClick = onClick).height(58.dp).background(White.copy(alpha = if (strong) .24f else .11f), CircleShape),
+    Alignment.Center,
+) { Text(label, if (small) 17.sp else 26.sp, color = White, weight = if (small) FontWeight.SemiBold else FontWeight.Normal) }
+
+private fun leftText(seconds: Int) = if (seconds < 60) "$seconds 秒" else spanText((seconds + 59) / 60)
+
+private fun nextTask(tasks: List<Task>, now: LocalDateTime, sleeping: Boolean): Task? {
+    val today = now.toLocalDate()
+    if (!sleeping) return Planner.queue(Planner.today(tasks, today, ZoneId.systemDefault())).firstOrNull()
+    val day = if (now.hour >= 12) today.plusDays(1) else today
+    val plan = Planner.today(tasks, day, ZoneId.systemDefault())
+    return (plan.must + plan.rest).filter { !it.done && it.date == day }.minByOrNull { it.time?.minuteOfDay ?: 1440 }
+}
+
+@Composable
+private fun Ring(left: Int, total: Int) {
+    val sweep by animateFloatAsState(if (total == 0) 0f else left / total.toFloat(), tween(900, easing = LinearEasing), label = "ring")
+    Box(Modifier.size(60.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = 4.dp.toPx()
+            val box = Size(size.width - w * 2, size.height - w * 2)
+            drawArc(Color.White.copy(alpha = .2f), 0f, 360f, false, Offset(w, w), box, style = Stroke(w))
+            drawArc(White, -90f, 360f * sweep, false, Offset(w, w), box, style = Stroke(w, cap = StrokeCap.Round))
+        }
+        Text("$left", 21.sp, color = White, weight = FontWeight.Medium, maxLines = 1)
+    }
+}

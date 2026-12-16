@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 模拟器没有 root，应用通过本机端口连接守护脚本 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application>
+        <activity
+            android:name=".lock.LockActivity"
+            android:exported="true"
+            tools:replace="android:exported" />
+    </application>
+</manifest>
