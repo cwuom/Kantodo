@@ -38,11 +38,16 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import java.time.ZoneId
 import kotlin.math.max
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.Awake
 import moe.ouom.kantodo.core.NightScore
 import moe.ouom.kantodo.core.SleepNight
 import moe.ouom.kantodo.core.SleepStats
 import moe.ouom.kantodo.core.Stats
+import moe.ouom.kantodo.core.clauses
+import moe.ouom.kantodo.text.cap
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Icon
 import moe.ouom.kantodo.ui.IconView
 import moe.ouom.kantodo.ui.Palette
@@ -112,11 +117,11 @@ fun SleepBar(n: SleepNight, axis: SleepAxis, look: SleepLook, modifier: Modifier
 }
 
 private fun describe(n: SleepNight, zone: ZoneId): String =
-    if (n.none) "没睡" else "${SleepStats.hm(n.asleep, zone)} 睡着，${SleepStats.hm(n.woke, zone)} 醒，睡了 ${Stats.span(n.minutes)}"
+    if (n.none) str(R.string.no_sleep) else str(R.string.night_spoken, SleepStats.hm(n.asleep, zone), SleepStats.hm(n.woke, zone), Stats.span(n.minutes))
 
 @Composable
 fun SleepLegend(look: SleepLook, ink: Color, modifier: Modifier = Modifier) = Row(modifier, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-    listOf(look.asleep to "睡着", look.late to "过了点还没睡").forEach { (c, name) ->
+    listOf(look.asleep to str(R.string.asleep), look.late to str(R.string.up_late)).forEach { (c, name) ->
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(9.dp).background(c, CircleShape))
             Text(name, 13.sp, color = ink)
@@ -126,16 +131,16 @@ fun SleepLegend(look: SleepLook, ink: Color, modifier: Modifier = Modifier) = Ro
 
 /** 这一晚的主要问题。 */
 fun remarks(n: SleepNight, need: Int, zone: ZoneId, label: (String) -> String): String {
-    if (n.none) return "今晚按时躺下。"
+    if (n.none) return str(R.string.be_on_time)
     val late = n.lateBy(zone)
     val uses = n.wakes.count { it.kind == Awake.USE }
     return listOfNotNull(
-        if (n.minutes < need - 30) "少睡 ${Stats.span(need - n.minutes)}" else if (n.minutes >= need) "睡够了" else null,
-        if (late != null && late >= 30) "晚睡 ${Stats.span(late)}" else if (late != null && late <= 15) "按时睡" else null,
-        if (n.lateMin >= 10) "过点后玩了 ${n.lateMin} 分钟" else null,
-        if (uses > 0) "夜里看了 $uses 次手机" else null,
-        if (n.has(SleepNight.SNOOZE)) "闹钟后又睡了" else null,
-    ).take(2).joinToString("，").ifEmpty { "和平时差不多" }
+        if (n.minutes < need - 30) str(R.string.short_by, Stats.span(need - n.minutes)) else if (n.minutes >= need) str(R.string.slept_enough) else null,
+        if (late != null && late >= 30) str(R.string.late_by, Stats.span(late)) else if (late != null && late <= 15) str(R.string.on_time_bed) else null,
+        if (n.lateMin >= 10) str(R.string.played_late, n.lateMin) else null,
+        if (uses > 0) qty(R.plurals.night_checks, uses) else null,
+        if (n.has(SleepNight.SNOOZE)) str(R.string.slept_after_alarm) else null,
+    ).take(2).let { parts -> if (parts.any { it[0].isUpperCase() }) parts.joinToString(" · ") { it.cap() } else clauses(*parts.toTypedArray()) }.ifEmpty { str(R.string.as_usual) }
 }
 
 /** 睡眠页的“昨晚”卡片，未开启记录时显示开关。 */
@@ -155,41 +160,41 @@ fun SleepCard(
     val zone = remember { ZoneId.systemDefault() }
     Column(modifier.fillMaxWidth().background(Palette.NightCard, RoundedCornerShape(26.dp)).padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 6.dp)) {
         if (!tracking) {
-            Text("记录睡眠", 20.sp, Modifier.semantics { heading() }, color = Palette.OnNight, weight = FontWeight.SemiBold)
+            Text(str(R.string.track_sleep), 20.sp, Modifier.semantics { heading() }, color = Palette.OnNight, weight = FontWeight.SemiBold)
             Text(
-                "从亮屏和解锁认出几点睡、几点醒。数据只留在手机上。",
+                str(R.string.track_sleep_about),
                 15.sp, Modifier.padding(top = 6.dp), color = Palette.OnNightMuted, line = 1.5.em,
             )
             Box(Modifier.padding(top = 14.dp, bottom = 12.dp).press(onClick = onTrack).fillMaxWidth().height(50.dp).background(Palette.Accent, CircleShape), Alignment.Center) {
-                Text("开始记录", 17.sp, color = Color.White, weight = FontWeight.SemiBold)
+                Text(str(R.string.start_tracking), 17.sp, color = Color.White, weight = FontWeight.SemiBold)
             }
             return@Column
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text("昨晚", 15.sp, Modifier.semantics { heading() }, color = Palette.OnNightMuted, weight = FontWeight.Medium)
+            Text(str(R.string.last_night), 15.sp, Modifier.semantics { heading() }, color = Palette.OnNightMuted, weight = FontWeight.Medium)
             if (night != null && score != null && !night.none) Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Bottom) {
                 Roll("${score.total}", 22.sp, color = Palette.OnNight, weight = FontWeight.SemiBold)
-                Text("分", 13.sp, Modifier.padding(start = 2.dp, bottom = 3.dp), color = Palette.OnNightMuted)
+                Text(str(R.string.unit_points), 13.sp, Modifier.padding(start = 2.dp, bottom = 3.dp), color = Palette.OnNightMuted)
             }
         }
         if (night == null) {
-            Text("还没认出来", 26.sp, Modifier.padding(top = 4.dp), color = Palette.OnNight, weight = FontWeight.SemiBold, line = 1.25.em)
-            Text(if (started) "明早用过手机后就有了。" else "从今晚开始记。", 15.sp, Modifier.padding(top = 4.dp, bottom = 10.dp), color = Palette.OnNightMuted, line = 1.5.em)
+            Text(str(R.string.night_unknown), 26.sp, Modifier.padding(top = 4.dp), color = Palette.OnNight, weight = FontWeight.SemiBold, line = 1.25.em)
+            Text(if (started) str(R.string.night_tomorrow) else str(R.string.night_from_tonight), 15.sp, Modifier.padding(top = 4.dp, bottom = 10.dp), color = Palette.OnNightMuted, line = 1.5.em)
         } else {
             Row(Modifier.padding(top = 2.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Bottom) {
-                if (night.none) Text("几乎没睡", 30.sp, color = Palette.OnNight, weight = FontWeight.SemiBold, line = 1.25.em)
+                if (night.none) Text(str(R.string.hardly_slept), 30.sp, color = Palette.OnNight, weight = FontWeight.SemiBold, line = 1.25.em)
                 else {
                     Roll("${night.minutes / 60}", 38.sp, color = Palette.OnNight, weight = FontWeight.SemiBold, line = 1.15.em)
-                    Text("小时", 15.sp, Modifier.padding(start = 3.dp, end = 7.dp, bottom = 7.dp), color = Palette.OnNightMuted)
+                    Text(str(R.string.unit_hours), 15.sp, Modifier.padding(start = 3.dp, end = 7.dp, bottom = 7.dp), color = Palette.OnNightMuted)
                     Roll("${night.minutes % 60}", 38.sp, color = Palette.OnNight, weight = FontWeight.SemiBold, line = 1.15.em)
-                    Text("分", 15.sp, Modifier.padding(start = 3.dp, bottom = 7.dp), color = Palette.OnNightMuted)
+                    Text(str(R.string.unit_minutes), 15.sp, Modifier.padding(start = 3.dp, bottom = 7.dp), color = Palette.OnNightMuted)
                 }
             }
             if (!night.none) {
                 SleepBar(night, remember(night) { SleepAxis.of(listOf(night), zone) }, SleepLook.Night, Modifier.padding(top = 10.dp), 12.dp)
                 Row(Modifier.fillMaxWidth().padding(top = 7.dp), Arrangement.SpaceBetween) {
-                    Text("${SleepStats.hm(night.asleep, zone)} 睡着", 14.sp, color = Palette.OnNight)
-                    Text("${SleepStats.hm(night.woke, zone)} 醒", 14.sp, color = Palette.OnNight)
+                    Text(str(R.string.asleep_at, SleepStats.hm(night.asleep, zone)), 14.sp, color = Palette.OnNight)
+                    Text(str(R.string.awake_at, SleepStats.hm(night.woke, zone)), 14.sp, color = Palette.OnNight)
                 }
             }
             SwapText(remarks(night, need, zone, label), 15.sp, Modifier.padding(top = 10.dp, bottom = 10.dp), color = Palette.OnNightMuted, line = 1.5.em)
@@ -203,7 +208,7 @@ fun SleepCard(
         }
         Box(Modifier.fillMaxWidth().height(.5.dp).background(Palette.OnNight.copy(alpha = .14f)))
         Row(Modifier.press(depth = .98f, onClick = onReport).fillMaxWidth().heightIn(min = 52.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text("睡眠报告", 16.sp, color = Palette.OnNight)
+            Text(str(R.string.sleep_report), 16.sp, color = Palette.OnNight)
             IconView(Icon.Forward, Palette.OnNightMuted, size = 14.dp)
         }
     }

@@ -1,5 +1,6 @@
 package moe.ouom.kantodo.ui.add
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -70,6 +71,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.LocalDateTime
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.AlertKind
 import moe.ouom.kantodo.core.AlertPlan
 import moe.ouom.kantodo.core.DayHint
@@ -83,7 +85,13 @@ import moe.ouom.kantodo.core.Pick
 import moe.ouom.kantodo.core.Planner
 import moe.ouom.kantodo.core.Priority
 import moe.ouom.kantodo.core.Task
+import moe.ouom.kantodo.core.clauses
+import moe.ouom.kantodo.core.listing
 import moe.ouom.kantodo.data.Settings
+import moe.ouom.kantodo.text.dayName
+import moe.ouom.kantodo.text.monthDay
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Icon
 import moe.ouom.kantodo.ui.IconView
 import moe.ouom.kantodo.ui.Motion
@@ -99,7 +107,6 @@ import moe.ouom.kantodo.ui.SwapText
 import moe.ouom.kantodo.ui.Text
 import moe.ouom.kantodo.ui.bleed
 import moe.ouom.kantodo.ui.clockText
-import moe.ouom.kantodo.ui.dayName
 import moe.ouom.kantodo.ui.press
 import moe.ouom.kantodo.ui.rememberLast
 import moe.ouom.kantodo.ui.spanText
@@ -107,10 +114,11 @@ import moe.ouom.kantodo.ui.textStyle
 import moe.ouom.kantodo.ui.usualText
 
 /** 工具栏项。有 [field] 的可以单独清空。 */
-private enum class Tool(val label: String, val field: Field?) {
-    DATE("日期", Field.DATE), TIME("时间", Field.TIME), REPEAT("重复", Field.REPEAT), ALERTS("提醒", Field.ALERTS), MUST("必做", Field.MUST),
-    DURATION("时长", Field.DURATION), STEP("第一步", null), NOTE("备注", null), TAGS("标签", Field.TAGS), PRIORITY("优先级", Field.PRIORITY);
+private enum class Tool(@param:StringRes private val name_: Int, val field: Field?) {
+    DATE(R.string.field_date, Field.DATE), TIME(R.string.field_time, Field.TIME), REPEAT(R.string.field_repeat, Field.REPEAT), ALERTS(R.string.field_alerts, Field.ALERTS), MUST(R.string.must_do, Field.MUST),
+    DURATION(R.string.field_duration, Field.DURATION), STEP(R.string.field_step, null), NOTE(R.string.field_note, null), TAGS(R.string.field_tags, Field.TAGS), PRIORITY(R.string.field_priority, Field.PRIORITY);
 
+    val label: String get() = str(name_)
     val panel: Boolean get() = this.field != null && this != MUST
 }
 
@@ -202,21 +210,23 @@ fun TaskSheet(
         footer = {
             Toolbar(tool, task, canMust, ::open)
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-                if (old == null) SoftButton("再加一件", enabled = ready) { save(true) }
-                PrimaryButton(if (old == null) "添加" else "保存", Modifier.weight(1f), ready) { save(false) }
+                if (old == null) SoftButton(str(R.string.add_another), enabled = ready) { save(true) }
+                PrimaryButton(if (old == null) str(R.string.add) else str(R.string.save), Modifier.weight(1f), ready) { save(false) }
             }
         },
     ) {
         if (old != null) Box(Modifier.padding(bottom = 14.dp)) {
-            SheetTitle("改一改") {
-                Box(Modifier.height(44.dp).press(onClick = onDelete).padding(horizontal = 6.dp), Alignment.Center) { Text("删除", 16.sp, color = Palette.Accent, weight = FontWeight.Medium) }
+            SheetTitle(str(R.string.edit_task)) {
+                Box(Modifier.height(44.dp).press(onClick = onDelete).padding(horizontal = 6.dp), Alignment.Center) { Text(str(R.string.delete), 16.sp, color = Palette.Accent, weight = FontWeight.Medium) }
             }
         }
         // 在这里改时间是永久修改，需要提示
-        old?.let(::usualText)?.let { Text("今天临时改过，$it。在这里改时间，以后都照新的。", 14.sp, Modifier.padding(bottom = 12.dp), color = Palette.InkSoft) }
+        old?.let(::usualText)?.let { Text(str(R.string.changed_today, it), 14.sp, Modifier.padding(bottom = 12.dp), color = Palette.InkSoft) }
         TitleField(text, parsed.hits, Modifier.focusRequester(titleFocus), onFocus = { tool = null }, onDone = { save(false) })
         val lines = draft.text.lines().count { it.isNotBlank() }
-        RevealValue(lines.takeIf { old == null && it > 1 }) { Offer("像是 $it 件事", "拆开添加") { onSplit(text.text.toString()) } }
+        RevealValue(lines.takeIf { old == null && it > 1 }) { Offer(qty(R.plurals.looks_like_many, it), str(R.string.split_up)) { onSplit(text.text.toString()) } }
+        val several = draft.resolveAll(now, sleep).mapNotNull { it.time }
+        RevealValue(several.takeIf { it.size > 1 }) { Text(qty(R.plurals.one_per_time, it.size) + " · " + listing(it.map(::clockText)), 14.sp, Modifier.padding(top = 12.dp, start = 4.dp), color = Palette.InkSoft) }
         val hint = if (old == null && draft.repeat == null && lines <= 1) DayHint.of(task.title, task.repeat) else null
         RevealValue(hint) { h -> Offer(h.ask, h.action) { change { it.copy(repeat = Pick(h.repeat)) } } }
         Values(task, draft, today, onOpen = ::open, onClear = { f -> change { it.clear(f, clock, sleep) } })
@@ -241,11 +251,11 @@ fun TaskSheet(
             }
         }
         Reveal(showStep) {
-            Field(step, "最小的第一步，比如：打开文档", Modifier.padding(top = 14.dp).focusRequester(stepFocus), ImeAction.Done) { save(false) }
+            Field(step, str(R.string.step_hint), Modifier.padding(top = 14.dp).focusRequester(stepFocus), ImeAction.Done) { save(false) }
             LaunchedEffect(tool == Tool.STEP) { if (tool == Tool.STEP) stepFocus.requestFocus() }
         }
         Reveal(showNote) {
-            Field(note, "备注", Modifier.padding(top = 14.dp).focusRequester(noteFocus), ImeAction.Default, lines = 4)
+            Field(note, str(R.string.field_note), Modifier.padding(top = 14.dp).focusRequester(noteFocus), ImeAction.Default, lines = 4)
             LaunchedEffect(tool == Tool.NOTE) { if (tool == Tool.NOTE) noteFocus.requestFocus() }
         }
         Reveal(tool != Tool.REPEAT) { explain() }
@@ -298,10 +308,10 @@ private fun TitleField(state: TextFieldState, hits: List<Hit>, modifier: Modifie
                         }
                     },
                 ) {
-                    if (state.text.isEmpty()) Text("每周一三五晚上8点 跑步", 20.sp, color = Color(0xFF667D7F), line = 1.5.em, maxLines = 1)
+                    if (state.text.isEmpty()) Text(str(R.string.title_hint), 20.sp, color = Color(0xFF667D7F), line = 1.5.em, maxLines = 1, fit = true)
                     inner()
                 }
-                if (state.text.isNotEmpty()) Box(Modifier.press { state.clearText() }.semantics { contentDescription = "清空" }.size(44.dp), Alignment.Center) { IconView(Icon.Close, Palette.InkMuted, size = 17.dp) }
+                if (state.text.isNotEmpty()) Box(Modifier.press { state.clearText() }.semantics { contentDescription = str(R.string.clear) }.size(44.dp), Alignment.Center) { IconView(Icon.Close, Palette.InkMuted, size = 17.dp) }
                 else Box(Modifier.size(14.dp))
             }
         },
@@ -325,7 +335,7 @@ internal fun Field(state: TextFieldState, hint: String, modifier: Modifier, acti
                 Modifier.heightIn(min = 48.dp).background(Color.White.copy(alpha = .72f), RoundedCornerShape(20.dp)).border(if (focused) 1.5.dp else 1.dp, line, RoundedCornerShape(20.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (state.text.isEmpty()) Text(hint, 17.sp, color = Color(0xFF566F71), maxLines = 1)
+                if (state.text.isEmpty()) Text(hint, 17.sp, color = Color(0xFF566F71), maxLines = 1, fit = true)
                 inner()
             }
         },
@@ -338,14 +348,14 @@ private fun ColumnScope.Values(task: Task, draft: Draft, today: LocalDate, onOpe
     fun label(t: Tool): String? = when (t) {
         Tool.DATE -> task.date?.let { dayName(it, today) }
         Tool.TIME -> task.time?.let(::clockText)
-        Tool.REPEAT -> task.repeat?.let { r -> r.text + (r.until?.let { "，到 ${it.monthValue}月${it.dayOfMonth}日" } ?: "") }
-        Tool.ALERTS -> task.alerts?.let { list -> if (list.isEmpty()) "不用提前提醒" else list.joinToString("、") { Lead.text(it) } }
-        Tool.MUST -> "必做".takeIf { task.must }
+        Tool.REPEAT -> task.repeat?.let { r -> clauses(r.text, r.until?.let { str(R.string.until_date, monthDay(it)) }) }
+        Tool.ALERTS -> task.alerts?.let { list -> if (list.isEmpty()) str(R.string.no_lead_set) else listing(list.map(Lead::text)) }
+        Tool.MUST -> str(R.string.must_do).takeIf { task.must }
         Tool.DURATION -> task.durationMin?.let(::spanText)
         Tool.TAGS -> task.tags.joinToString(" ") { "#$it" }.ifEmpty { null }
-        Tool.PRIORITY -> when (task.priority) { Priority.HIGH -> "高优先级"; Priority.MEDIUM -> "中优先级"; Priority.LOW -> "低优先级"; Priority.NONE -> null }
-        Tool.STEP -> "第一步：${task.firstStep}".takeIf { draft.step.isEmpty() && task.firstStep.isNotEmpty() }
-        Tool.NOTE -> "备注：${task.note}".takeIf { draft.note.isEmpty() && task.note.isNotEmpty() }
+        Tool.PRIORITY -> when (task.priority) { Priority.HIGH -> str(R.string.priority_high); Priority.MEDIUM -> str(R.string.priority_medium); Priority.LOW -> str(R.string.priority_low); Priority.NONE -> null }
+        Tool.STEP -> str(R.string.first_step_is, task.firstStep).takeIf { draft.step.isEmpty() && task.firstStep.isNotEmpty() }
+        Tool.NOTE -> str(R.string.note_is, task.note).takeIf { draft.note.isEmpty() && task.note.isNotEmpty() }
     }
     val labels = Tool.entries.associateWith(::label)
     Reveal(labels.values.any { it != null }) {
@@ -359,14 +369,14 @@ private fun ColumnScope.Values(task: Task, draft: Draft, today: LocalDate, onOpe
                         exit = fadeOut(Motion.vanish) + shrinkHorizontally(Motion.size) + scaleOut(tween(140), .8f),
                     ) {
                         val strong = t == Tool.DATE || t == Tool.TIME
-                        val hot = t == Tool.MUST || t == Tool.PRIORITY && shown == "高优先级"
+                        val hot = t == Tool.MUST || t == Tool.PRIORITY && shown == str(R.string.priority_high)
                         val bg by animateColorAsState(if (strong) Palette.Teal else if (hot) Palette.AccentWash else Palette.Teal.copy(alpha = .13f), label = "bg")
                         val ink by animateColorAsState(if (strong) Color.White else if (hot) Palette.AccentInk else Palette.Ink, label = "ink")
                         Row(Modifier.padding(end = 7.dp, bottom = 7.dp).height(36.dp).background(bg, CircleShape), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.weight(1f, fill = false).press(label = "修改") { onOpen(t) }.height(36.dp).padding(start = 14.dp, end = if (t.field == null) 14.dp else 4.dp), Alignment.Center) {
+                            Box(Modifier.weight(1f, fill = false).press(label = str(R.string.change)) { onOpen(t) }.height(36.dp).padding(start = 14.dp, end = if (t.field == null) 14.dp else 4.dp), Alignment.Center) {
                                 SwapText(shown, 15.sp, color = ink, weight = FontWeight.Medium, maxLines = 1)
                             }
-                            if (t.field != null) Box(Modifier.press { onClear(t.field) }.semantics { contentDescription = "去掉$shown" }.size(32.dp, 36.dp), Alignment.Center) { IconView(Icon.Close, ink.copy(alpha = .75f), size = 13.dp) }
+                            if (t.field != null) Box(Modifier.press { onClear(t.field) }.semantics { contentDescription = str(R.string.remove_it, shown) }.size(32.dp, 36.dp), Alignment.Center) { IconView(Icon.Close, ink.copy(alpha = .75f), size = 13.dp) }
                         }
                     }
                 }
@@ -399,17 +409,17 @@ private fun Explain(task: Task, tasks: List<Task>, now: LocalDateTime, settings:
     val today = now.toLocalDate()
     val rule = task.repeat
     val warn = buildList {
-        if (date != null && time != null && rule == null && date.atTime(time) < now) add("这个时间已经过去了。")
-        Planner.conflict(tasks, task)?.let { add("和「${it.title}」${clockText(it.time!!)} 时间重叠。") }
-        if (time != null && settings.sleep?.contains(time) == true) add("这时候已经该睡觉了，${clockText(settings.sleep.bed)} 起屏幕会变灰。")
-        if (wantsMust) add("${dayName(date ?: today, today)}已经有 $MAX_MUST_PER_DAY 件必做，这件先不算。")
+        if (date != null && time != null && rule == null && date.atTime(time) < now) add(str(R.string.warn_past))
+        Planner.conflict(tasks, task)?.let { add(str(R.string.warn_overlap, it.title, clockText(it.time!!))) }
+        if (time != null && settings.sleep?.contains(time) == true) add(str(R.string.warn_asleep, clockText(settings.sleep.bed)))
+        if (wantsMust) add(str(R.string.warn_must_full, dayName(date ?: today, today), MAX_MUST_PER_DAY))
     }
     val info = buildList {
-        if (rule != null && date != null) add("接下来：" + upcomingText(rule, date.atTime(time ?: java.time.LocalTime.MIDNIGHT)))
+        if (rule != null && date != null) add(str(R.string.coming_next, upcomingText(rule, date.atTime(time ?: java.time.LocalTime.MIDNIGHT))))
         if (rule != null && date != null) holidayText(rule, date)?.let(::add)
         if (alerts && date != null && rule?.intraday != true) alertText(task, now, settings)?.let(::add)
-        if (date == null && ready) add("没定日期，放进“有空再做”。")
-        if (!ready) add("直接写就行，日期、时间、重复和提醒会自动认出来。")
+        if (date == null && ready) add(str(R.string.info_undated))
+        if (!ready) add(str(R.string.info_type))
     }
     Swap(warn to info, Modifier.padding(start = 4.dp, end = 4.dp, top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }) { (bad, good) ->
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -423,14 +433,14 @@ internal fun alertText(task: Task, now: LocalDateTime, settings: Settings): Stri
     val date = task.date ?: return null
     val today = now.toLocalDate()
     val all = AlertPlan.of(task, date, settings.sleep, settings.nudge).filter { it.at > now }
-    if (all.isEmpty()) return if (task.time == null && task.repeat == null) "没定几点，会写进当天早上的汇总。".takeIf { settings.morning } else null
+    if (all.isEmpty()) return if (task.time == null && task.repeat == null) str(R.string.info_no_time).takeIf { settings.morning } else null
     fun at(t: LocalDateTime) = (if (t.toLocalDate() == date) "" else dayName(t.toLocalDate(), today) + " ") + clockText(t.toLocalTime())
     val prep = all.filter { it.kind == AlertKind.PREP }
     val due = all.find { it.kind == AlertKind.DUE }
     val nudge = all.firstOrNull { it.kind == AlertKind.NUDGE }
-    return listOfNotNull(
-        if (prep.isEmpty()) null else prep.joinToString("、") { at(it.at) } + " 预先提醒",
-        due?.let { "${at(it.at)} 到点提醒" },
-        nudge?.let { "${at(it.at)} 没开始就再催" },
-    ).joinToString("，") + "。"
+    return str(R.string.sentence, clauses(
+        if (prep.isEmpty()) null else str(R.string.alert_at_prep, listing(prep.map { at(it.at) })),
+        due?.let { str(R.string.alert_at_due, at(it.at)) },
+        nudge?.let { str(R.string.alert_at_nudge, at(it.at)) },
+    ))
 }

@@ -233,29 +233,30 @@ object SleepStats {
         val n = r.nights.size
         if (n < 3) return@buildList
         val avg = r.average ?: return@buildList
-        if (r.sleepless > 0) add(Tip("有 ${r.sleepless} 晚几乎没睡。白天别补觉，晚上按时睡。"))
-        if (r.debt >= 180) add(Tip("七晚少睡了 ${Stats.span(r.debt)}。早点躺下，分几天补。"))
+        if (r.sleepless > 0) add(Tip(Qty.TIP_SLEEPLESS(r.sleepless)))
+        if (r.debt >= 180) add(Tip(Txt.TIP_DEBT(Stats.span(r.debt))))
         val late = r.late
         val onset = r.onset
         if (r.planned >= 4 && r.onTime * 2 < r.planned && onset != null) {
             val top = r.apps.firstOrNull()
-            add(Tip("$n 晚里 ${r.onTime} 晚按时睡，平均 ${clock(onset)} 睡着。" + if (late != null && late >= 15) "过点后还玩 $late 分钟" + (top?.let { "，多是${label(it.app)}" } ?: "") + "。" else "", Fix.Bed))
+            val play = if (late == null || late < 15) null else if (top == null) Txt.TIP_PAST_BED(late) else Txt.TIP_PAST_BED_APP(late, label(top.app))
+            add(Tip(sentences(Txt.TIP_LATE(n, r.onTime, clock(onset)), play), Fix.Bed))
         }
-        r.apps.filter { (it.delay ?: 0) >= 20 }.maxByOrNull { it.delay ?: 0 }?.let { add(Tip("睡前开${label(it.app)}的 ${it.nights} 晚，平均晚睡 ${it.delay} 分钟。", Fix.Nights)) }
-        r.nextDay?.let { d -> if (d.short - d.enough >= 10) add(Tip("睡不够的第二天缺勤率 ${d.short}%，睡够时 ${d.enough}%。")) }
-        r.jetlag?.let { if (it >= 60) add(Tip("休息日晚睡晚起 ${Stats.span(it)}，像每周倒一次时差。")) }
+        r.apps.filter { (it.delay ?: 0) >= 20 }.maxByOrNull { it.delay ?: 0 }?.let { add(Tip(Qty.TIP_APP(it.nights, label(it.app), it.delay), Fix.Nights)) }
+        r.nextDay?.let { d -> if (d.short - d.enough >= 10) add(Tip(Txt.TIP_NEXT_DAY(d.short, d.enough))) }
+        r.jetlag?.let { if (it >= 60) add(Tip(Txt.TIP_JETLAG(Stats.span(it)))) }
         val reg = r.regularity
         val swing = r.swing
-        if (reg != null && reg < 70 && swing != null && swing >= 45) add(Tip("入睡时间前后差 ${Stats.span(swing)}。先把起床时间固定住。", Fix.Bed))
-        r.drift?.let { if (it >= 20) add(Tip("入睡每周晚 $it 分钟，该往回拉了。", Fix.Bed)) }
-        if (r.wakes >= n * 3 / 2 && r.wakes >= 4) add(Tip("夜里看了 ${r.wakes} 次手机。把它放到够不着的地方。", Fix.Nights))
-        if (r.snoozes >= 3) add(Tip("有 ${r.snoozes} 天闹钟响了又睡回去。把手机放远一点。", Fix.Nights))
+        if (reg != null && reg < 70 && swing != null && swing >= 45) add(Tip(Txt.TIP_SWING(Stats.span(swing)), Fix.Bed))
+        r.drift?.let { if (it >= 20) add(Tip(Txt.TIP_DRIFT(it), Fix.Bed)) }
+        if (r.wakes >= n * 3 / 2 && r.wakes >= 4) add(Tip(Qty.TIP_CHECKS(r.wakes), Fix.Nights))
+        if (r.snoozes >= 3) add(Tip(Qty.TIP_SNOOZE(r.snoozes), Fix.Nights))
         val long = r.naps.count { it.counted && it.minutes >= 90 }
-        if (long >= 2) add(Tip("白天有 $long 次睡了一个半小时以上，晚上更难睡着。午觉半小时就够。"))
-        if (avg < r.need - 45 && none { it.fix == Fix.Bed }) add(Tip("平均睡 ${Stats.span(avg)}，少了 ${Stats.span(r.need - avg)}。", Fix.Bed))
-        if (size < 3 && r.streak >= 3) add(Tip("已经连着 ${r.streak} 晚按时睡了，今晚别断。"))
+        if (long >= 2) add(Tip(Qty.TIP_LONG_NAPS(long)))
+        if (avg < r.need - 45 && none { it.fix == Fix.Bed }) add(Tip(Txt.TIP_SHORT(Stats.span(avg), Stats.span(r.need - avg)), Fix.Bed))
+        if (size < 3 && r.streak >= 3) add(Tip(Qty.TIP_STREAK(r.streak)))
         val change = r.change
-        if (size < 3 && change != null && change >= 20) add(Tip("比之前多睡了 ${Stats.span(change)}。"))
+        if (size < 3 && change != null && change >= 20) add(Tip(Txt.TIP_BETTER(Stats.span(change))))
     }.take(3)
 
     /** 上床到入睡的预留分钟数。 */
@@ -314,14 +315,16 @@ object SleepStats {
 
     fun say(r: Rhythm): String {
         val onset = r.onset
-        val head = "能睡 ${Stats.span(r.minutes)}。"
-        return when {
-            // 偏差过大时只排两周，说明届时的进度而不是最终目标
-            r.step > 0 -> head + "每晚早 ${r.step} 分钟，${r.path.size} 晚后到 ${clock(r.path.last())}。"
-            r.extra > 0 -> head + "欠了 ${Stats.span(r.debt)}，今晚早 ${r.extra} 分钟。"
-            onset == null -> head + "记够三晚后按你的作息调。"
-            else -> head + "保持就行。"
-        }
+        return sentences(
+            Txt.CAN_SLEEP_FULL(Stats.span(r.minutes)),
+            when {
+                // 偏差过大时只排两周，说明届时的进度而不是最终目标
+                r.step > 0 -> Qty.RHYTHM_STEP(r.path.size, r.step, clock(r.path.last()))
+                r.extra > 0 -> Txt.RHYTHM_DEBT(Stats.span(r.debt), r.extra)
+                onset == null -> Txt.RHYTHM_UNKNOWN()
+                else -> Txt.RHYTHM_GOOD()
+            },
+        )
     }
 
     /** 今晚的上床时间。有闹钟按闹钟倒推，否则按睡眠时段；有欠账时提前，不会晚于设定的睡觉时间。 */
@@ -340,25 +343,28 @@ object SleepStats {
         return Tonight(bed, wake, (java.time.Duration.between(bed, wake).toMinutes().toInt() - 15).coerceAtLeast(0), ring != null && wake == ring, extra, late && !inBed)
     }
 
-    fun evening(t: Tonight): String = (if (t.late) "现在躺下" else "今晚 ${clock(t.bed.hour * 60 + t.bed.minute)} 前躺下") + "，能睡 ${Stats.span(t.minutes)}" +
-        if (t.byAlarm) "，明早 ${clock(t.wake.hour * 60 + t.wake.minute)} 有闹钟" else ""
+    fun evening(t: Tonight): String = clauses(
+        if (t.late) Txt.GO_TO_BED_NOW() else Txt.BED_BEFORE(clock(t.bed.hour * 60 + t.bed.minute)),
+        Txt.CAN_SLEEP(Stats.span(t.minutes)),
+        if (t.byAlarm) Txt.ALARM_TOMORROW(clock(t.wake.hour * 60 + t.wake.minute)) else null,
+    )
 
     fun morning(n: SleepNight, need: Int, zone: ZoneId, label: (String) -> String = { it }): String {
-        if (n.none) return "昨晚几乎没睡。今天别硬撑，晚上按时躺下。"
+        if (n.none) return Txt.MORNING_NONE()
         val late = n.lateBy(zone)
         val parts = listOfNotNull(
-            "昨晚 ${hm(n.asleep, zone)} 睡着，${hm(n.woke, zone)} 醒，睡了 ${Stats.span(n.minutes)}",
-            if (n.minutes < need - 30) "比该睡的少 ${Stats.span(need - n.minutes)}" else null,
-            if (late != null && late >= 30) "比计划晚 ${Stats.span(late)}" else null,
-            if (n.lateMin >= 15) "过了点还用了 ${n.lateMin} 分钟手机" + (n.apps.firstOrNull()?.let { "，主要是${label(it.app)}" } ?: "") else null,
+            Txt.MORNING_NIGHT(hm(n.asleep, zone), hm(n.woke, zone), Stats.span(n.minutes)),
+            if (n.minutes < need - 30) Txt.MORNING_SHORT(Stats.span(need - n.minutes)) else null,
+            if (late != null && late >= 30) Txt.MORNING_LATE(Stats.span(late)) else null,
+            if (n.lateMin >= 15) clauses(Txt.MORNING_USED(n.lateMin), n.apps.firstOrNull()?.let { Txt.MOSTLY(label(it.app)) }) else null,
         )
-        return parts.joinToString("，") + "。"
+        return Txt.SENTENCE(clauses(*parts.toTypedArray()))
     }
 
     fun weekly(r: SleepReport): String? {
         val avg = r.average ?: return null
         if (r.nights.size < 3) return null
-        return "平均一晚睡 ${Stats.span(avg)}" + (if (r.planned > 0) "，${r.planned} 晚里 ${r.onTime} 晚按时睡" else "")
+        return clauses(Txt.WEEKLY_SLEEP(Stats.span(avg)), if (r.planned > 0) Txt.WEEKLY_ON_TIME(r.planned, r.onTime) else null)
     }
 
     fun hm(at: Long, zone: ZoneId): String = clock(Sleep.minuteOf(at, zone))
@@ -366,8 +372,7 @@ object SleepStats {
     fun clock(minute: Int): String = "${(minute / 60).toString().padStart(2, '0')}:${(minute % 60).toString().padStart(2, '0')}"
 
     /** 作息类型，依据自然睡眠中点。 */
-    fun type(mid: Int): String = Sleep.turn(mid - 4 * 60).let { if (it < -60) "早睡早起型" else if (it > 60) "晚睡晚起型" else "中间型" }
+    fun type(mid: Int): String = Sleep.turn(mid - 4 * 60).let { if (it < -60) Txt.TYPE_EARLY() else if (it > 60) Txt.TYPE_LATE() else Txt.TYPE_MIDDLE() }
 
-    fun level(confidence: Int): String = if (confidence >= 75) "准" else if (confidence >= 50) "大致准" else "估的"
-
+    fun level(confidence: Int): String = if (confidence >= 75) Txt.LEVEL_SURE() else if (confidence >= 50) Txt.LEVEL_FAIR() else Txt.LEVEL_GUESS()
 }

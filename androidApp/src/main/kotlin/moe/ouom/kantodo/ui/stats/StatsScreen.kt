@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,6 +82,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.AppClass
 import moe.ouom.kantodo.core.Attendance
 import moe.ouom.kantodo.core.Count
@@ -103,7 +105,14 @@ import moe.ouom.kantodo.core.Usage
 import moe.ouom.kantodo.core.UseDay
 import moe.ouom.kantodo.core.UseLimit
 import moe.ouom.kantodo.core.UseReport
+import moe.ouom.kantodo.core.Words
+import moe.ouom.kantodo.core.clauses
 import moe.ouom.kantodo.data.Settings
+import moe.ouom.kantodo.text.dateText
+import moe.ouom.kantodo.text.dayShort
+import moe.ouom.kantodo.text.monthDay
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Appear
 import moe.ouom.kantodo.ui.Icon
 import moe.ouom.kantodo.ui.IconView
@@ -124,7 +133,6 @@ import moe.ouom.kantodo.ui.glass.glass
 import moe.ouom.kantodo.ui.glass.rememberBackdrop
 import moe.ouom.kantodo.ui.press
 import moe.ouom.kantodo.ui.rememberLast
-import moe.ouom.kantodo.ui.weekdayShort
 
 /** 页面数据，已按范围和时间段计算。 */
 internal class Board(
@@ -296,11 +304,11 @@ private fun TopBar(state: StatsState, page: Backdrop, status: Dp, scroll: () -> 
     val dark by remember { derivedStateOf { (dusk.value * 12).roundToInt() / 12f } }
     val style = GlassStyle.lerp(GlassStyle.Bright, GlassStyle.Night, dark)
     val ink = lerp(Palette.Ink, Palette.OnNight, dark)
-    RoundGlassButton(Icon.Back, "返回", page, style, ink = ink, redrawOn = scroll, onClick = onBack)
-    Box(Modifier.weight(1f).semantics { contentDescription = "自律统计，选择看什么"; heading() }.glass(page, 23.dp, style, LocalGlassEnabled.current, scroll)) {
+    RoundGlassButton(Icon.Back, str(R.string.back), page, style, ink = ink, redrawOn = scroll, onClick = onBack)
+    Box(Modifier.weight(1f).semantics { contentDescription = str(R.string.stats_pick_view); heading() }.glass(page, 23.dp, style, LocalGlassEnabled.current, scroll)) {
         Segmented(Metric.entries.map { it to it.label }, state.metric, height = 46.dp, style = SegmentStyle.lerp(SegmentStyle.Glass, SegmentStyle.GlassNight, dark)) { state.switch(it) }
     }
-    RoundGlassButton(Icon.More, "目标、指标和导出", page, style, ink = ink, redrawOn = scroll) { state.sheet = StatsSheet.MORE }
+    RoundGlassButton(Icon.More, str(R.string.stats_more), page, style, ink = ink, redrawOn = scroll) { state.sheet = StatsSheet.MORE }
 }
 
 /** 顶部图表区：主指标、数据图和时间段。 */
@@ -352,7 +360,7 @@ private fun Scene(state: StatsState, board: Board?, goal: Int, limit: UseLimit, 
                             }
                         }
                     }
-                    .clearAndSetSemantics { contentDescription = peaks.filter { it.total > 0 }.joinToString("；") { "${spell(it.period, today)} ${tell(it, state.metric)}" } },
+                    .clearAndSetSemantics { contentDescription = peaks.filter { it.total > 0 }.joinToString(str(R.string.semicolon)) { "${spell(it.period, today)} ${tell(it, state.metric)}" } },
             ) {
                 Box(Modifier.fillMaxWidth().height(PLOT + 22.dp)) {
                     // 参考线数值
@@ -373,24 +381,24 @@ private val PLOT = 138.dp
 private val CAP = 30.dp
 
 private fun unit(n: Int, metric: Metric) = when (metric) {
-    Metric.ATTEND -> "$n 件"
-    Metric.FOCUS, Metric.NIGHT, Metric.USE -> if (n >= 60 && n % 60 == 0) "${n / 60} 小时" else "$n 分钟"
+    Metric.ATTEND -> qty(R.plurals.tasks, n)
+    Metric.FOCUS, Metric.NIGHT, Metric.USE -> if (n >= 60 && n % 60 == 0) str(R.string.hours, n / 60) else str(R.string.minutes, n)
 }
 
 private fun tell(p: Peak, metric: Metric) = when (metric) {
-    Metric.ATTEND -> "按时 ${p.parts[0]}，补做 ${p.parts[1]}，缺勤 ${p.parts[2]}"
+    Metric.ATTEND -> str(R.string.day_counts, p.parts[0], p.parts[1], p.parts[2])
     Metric.FOCUS -> Stats.span(p.total)
-    Metric.NIGHT -> if (p.total == 0) "没有记录" else "睡了 ${Stats.span(p.total)}"
-    Metric.USE -> if (p.total == 0) "没有记录" else "用了 ${Stats.span(p.total)}，娱乐 ${Stats.span(p.parts[2])}"
+    Metric.NIGHT -> if (p.total == 0) str(R.string.no_record) else str(R.string.slept_for, Stats.span(p.total))
+    Metric.USE -> if (p.total == 0) str(R.string.no_record) else str(R.string.used_for, Stats.span(p.total), Stats.span(p.parts[2]))
 }
 
 /** 日期区间的文字。 */
 internal fun spell(p: Period, today: LocalDate): String {
-    fun day(d: LocalDate) = (if (d.year == today.year) "" else "${d.year}年") + "${d.monthValue}月${d.dayOfMonth}日"
+    fun day(d: LocalDate) = dateText(d, today)
     return when {
-        p.days == 1 -> if (p.from == today) "今天" else "${day(p.from)} 周${weekdayShort(p.from)}"
-        p.from.year == p.to.year && p.from.month == p.to.month -> "${day(p.from)}到${p.to.dayOfMonth}日"
-        else -> "${day(p.from)}到${if (p.from.year == p.to.year) "${p.to.monthValue}月${p.to.dayOfMonth}日" else day(p.to)}"
+        p.days == 1 -> if (p.from == today) str(R.string.today) else "${day(p.from)} ${dayShort(p.from.dayOfWeek)}"
+        Words.chinese && p.from.year == p.to.year && p.from.month == p.to.month -> str(R.string.date_range_short, day(p.from), p.to.dayOfMonth)
+        else -> str(R.string.date_range, day(p.from), if (p.from.year == p.to.year) monthDay(p.to) else day(p.to))
     }
 }
 
@@ -428,18 +436,18 @@ private fun Hero(state: StatsState, r: Report?, sleep: SleepReport?, use: UseRep
     val slept = sleep?.nights.orEmpty().filter { peak == null || it.day in peak.period }
     val (number, unit) = when (metric) {
         Metric.ATTEND -> count?.absence.let { if (it == null) "" to "" else "$it" to "%" }
-        Metric.FOCUS -> (peak?.total ?: r?.focus?.minutes ?: 0).let { m -> if (m < 60) "$m" to "分钟" else if (m % 60 == 0) "${m / 60}" to "小时" else if (m < 600) "${m / 60}:${"%02d".format(m % 60)}" to "小时" else "%.1f".format(m / 60f) to "小时" }
-        Metric.NIGHT -> if (slept.isEmpty()) "" to "" else (slept.sumOf { it.minutes } / slept.size).let { m -> if (m % 60 == 0) "${m / 60}" to "小时" else "${m / 60}:${"%02d".format(m % 60)}" to "小时" }
+        Metric.FOCUS -> (peak?.total ?: r?.focus?.minutes ?: 0).let { m -> if (m < 60) "$m" to str(R.string.unit_minutes) else if (m % 60 == 0) "${m / 60}" to str(R.string.unit_hours) else if (m < 600) "${m / 60}:${"%02d".format(m % 60)}" to str(R.string.unit_hours) else "%.1f".format(m / 60f) to str(R.string.unit_hours) }
+        Metric.NIGHT -> if (slept.isEmpty()) "" to "" else (slept.sumOf { it.minutes } / slept.size).let { m -> if (m % 60 == 0) "${m / 60}" to str(R.string.unit_hours) else "${m / 60}:${"%02d".format(m % 60)}" to str(R.string.unit_hours) }
         Metric.USE -> use?.share?.percent.let { if (it == null) "" to "" else "$it" to "%" }
     }
     Column(Modifier.weight(1f)) {
-        val title = when (metric) { Metric.ATTEND -> "缺勤率"; Metric.FOCUS -> "专注"; Metric.NIGHT -> if (slept.size == 1 && peak != null) "这晚睡了" else "平均每晚睡"; Metric.USE -> "娱乐占比" }
+        val title = when (metric) { Metric.ATTEND -> str(R.string.miss_rate); Metric.FOCUS -> str(R.string.tab_focus); Metric.NIGHT -> if (slept.size == 1 && peak != null) str(R.string.slept_that_night) else str(R.string.average_night); Metric.USE -> str(R.string.fun_share) }
         SwapText(if (peak == null) title else "${spell(peak.period, today)} $title", 15.sp, color = soft, weight = FontWeight.Medium)
         if (r != null) {
             val hot = metric == Metric.ATTEND && (count?.absence ?: 0) > goal || metric == Metric.USE && use != null && Usage.over(use.share, limit)
             val big by animateColorAsState(if (hot) HOT else if (metric == Metric.NIGHT) Palette.OnNight else Palette.Ink, tween(400), label = "big")
             Swap(number.isEmpty(), align = Alignment.BottomStart) { none ->
-                if (none) Text(if (metric == Metric.NIGHT || metric == Metric.USE && peak != null) "没有记录" else if (peak != null) "没有安排" else "还没有记录", 34.sp, Modifier.padding(vertical = 18.dp), color = ink, weight = FontWeight.SemiBold)
+                if (none) Text(if (metric == Metric.NIGHT || metric == Metric.USE && peak != null) str(R.string.no_record) else if (peak != null) str(R.string.nothing_planned) else str(R.string.no_records_yet), 34.sp, Modifier.padding(vertical = 18.dp), color = ink, weight = FontWeight.SemiBold)
                 else Row(verticalAlignment = Alignment.Bottom) {
                     Roll(number, 76.sp, color = big, weight = FontWeight.SemiBold, line = 1.1.em, spacing = (-2.5).sp)
                     // 单位切换动画中按底边对齐，避免基线跳动
@@ -450,13 +458,13 @@ private fun Hero(state: StatsState, r: Report?, sleep: SleepReport?, use: UseRep
         SwapText(if (r == null) "" else about(metric, r, peak, count, sleep, slept, use), 15.sp, color = soft, line = 1.4.em)
     }
     // 太阳下方的按钮：默认选择任务范围，选中日期后用于返回
-    val pill = if (peak != null) "看整段" else if (metric == Metric.NIGHT || metric == Metric.USE) null else state.scope.label.let { if (it.length > 7) it.take(6) + "…" else it }
+    val pill = if (peak != null) str(R.string.see_whole_period) else if (metric == Metric.NIGHT || metric == Metric.USE) null else state.scope.label
     val shown = rememberLast(pill)
     Appear(pill != null, Modifier.padding(top = 92.dp)) {
         Box(
             Modifier.press { if (peak != null) state.picked = null else state.sheet = StatsSheet.SCOPE }
                 .glass(sky, 18.dp, if (metric == Metric.NIGHT) GlassStyle.Night else GlassStyle.Bright, LocalGlassEnabled.current, scroll),
-        ) { Swap(shown.orEmpty(), align = Alignment.Center) { Text(it, 14.sp, Modifier.padding(horizontal = 14.dp, vertical = 8.dp), color = ink, weight = FontWeight.Medium, maxLines = 1) } }
+        ) { Swap(shown.orEmpty(), align = Alignment.Center) { Text(it, 14.sp, Modifier.widthIn(max = 150.dp).padding(horizontal = 14.dp, vertical = 8.dp), color = ink, weight = FontWeight.Medium, maxLines = 1) } }
     }
 }
 
@@ -466,25 +474,25 @@ private fun about(metric: Metric, r: Report, peak: Peak?, count: Count?, sleep: 
     Metric.USE -> {
         val s = use?.share
         when {
-            use == null || s == null || s.total == 0 -> if (peak != null) "这天没有记录" else "每天各个应用用了多久，画在这里"
-            use.days.size == 1 -> "用了 ${Usage.span(s.total)}，娱乐 ${Usage.span(s.play)}"
-            else -> "平均每天用 ${Usage.span(s.total / use.days.size)}" + if (use.overDays > 0) "，${use.overDays} 天娱乐过多" else ""
+            use == null || s == null || s.total == 0 -> if (peak != null) str(R.string.nothing_this_day_short) else str(R.string.usage_chart_hint)
+            use.days.size == 1 -> str(R.string.used_for, Usage.span(s.total), Usage.span(s.play))
+            else -> clauses(str(R.string.average_use, Usage.span(s.total / use.days.size)), if (use.overDays > 0) qty(R.plurals.over_days, use.overDays) else null)
         }
     }
-    Metric.ATTEND -> if (count == null || count.due == 0) (if (peak == null) "给任务定个日期，过了那天就会记进来" else "这天没有该做的事")
-    else if (peak != null) "该做 ${count.due} 件，缺了 ${count.missed} 件"
-    else "该做 ${count.due} 件" + when (val c = r.change) { null -> ""; 0 -> "，和前 ${r.period.days} 天一样"; else -> "，比前 ${r.period.days} 天${if (c > 0) "高" else "低"} ${abs(c)} 个点" }
-    Metric.FOCUS -> if (peak != null) (if (peak.total == 0) "这天没有专注" else "种下了树") else if (r.focus.rounds == 0) "这段时间还没种过树" else "${r.focus.rounds} 轮，平均每轮 ${r.focus.average} 分钟"
+    Metric.ATTEND -> if (count == null || count.due == 0) (if (peak == null) str(R.string.attend_hint) else str(R.string.nothing_due_day))
+    else if (peak != null) str(R.string.due_and_missed, count.due, count.missed)
+    else clauses(str(R.string.due_count, count.due), r.change?.let { c -> if (c == 0) qty(R.plurals.same_as_before, r.period.days) else if (c > 0) qty(R.plurals.points_up, r.period.days, c) else qty(R.plurals.points_down, r.period.days, -c) })
+    Metric.FOCUS -> if (peak != null) (if (peak.total == 0) str(R.string.no_focus_day) else str(R.string.planted_day)) else if (r.focus.rounds == 0) str(R.string.no_trees_period) else qty(R.plurals.rounds_average, r.focus.rounds, r.focus.average)
     Metric.NIGHT -> {
         val zone = ZoneId.systemDefault()
         val one = slept.singleOrNull()?.takeIf { peak != null }
         val onset = sleep?.onset
         val wake = sleep?.wake
         when {
-            slept.isEmpty() -> if (peak != null) "这晚没有记录" else "开了记录以后，每晚睡了多久画在这里"
-            one != null -> if (one.none) "整晚手机都在用" else "${SleepStats.hm(one.asleep, zone)} 睡着，${SleepStats.hm(one.woke, zone)} 醒"
-            peak != null || onset == null || wake == null -> "${slept.size} 晚的平均"
-            else -> "平均 ${SleepStats.clock(onset)} 睡着，${SleepStats.clock(wake)} 醒" + (sleep.change?.takeIf { abs(it) >= 10 }?.let { "，比前 ${r.period.days} 天${if (it > 0) "多" else "少"}睡 ${Stats.span(abs(it))}" } ?: "")
+            slept.isEmpty() -> if (peak != null) str(R.string.nothing_this_night) else str(R.string.sleep_chart_hint)
+            one != null -> if (one.none) str(R.string.up_all_night) else str(R.string.asleep_awake, SleepStats.hm(one.asleep, zone), SleepStats.hm(one.woke, zone))
+            peak != null || onset == null || wake == null -> qty(R.plurals.average_of_nights, slept.size)
+            else -> clauses(str(R.string.average_asleep_awake, SleepStats.clock(onset), SleepStats.clock(wake)), sleep.change?.takeIf { abs(it) >= 10 }?.let { if (it > 0) qty(R.plurals.slept_more, r.period.days, Stats.span(it)) else qty(R.plurals.slept_less, r.period.days, Stats.span(-it)) })
         }
     }
 }
@@ -497,8 +505,8 @@ private fun PeriodBar(state: StatsState, board: Board?, today: LocalDate, sky: B
     val more = board != null && period.from > board.start
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(sky, 30.dp, GlassStyle.Night, LocalGlassEnabled.current, scroll).padding(6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Arrow(Icon.Back, "前一段", more) { state.show(period.back(today, state.monthly), today, state.monthly) }
-            Box(Modifier.weight(1f).press(label = "选时间段") { state.sheet = StatsSheet.PERIOD }.height(44.dp), Alignment.Center) {
+            Arrow(Icon.Back, str(R.string.period_back), more) { state.show(period.back(today, state.monthly), today, state.monthly) }
+            Box(Modifier.weight(1f).press(label = str(R.string.pick_period)) { state.sheet = StatsSheet.PERIOD }.height(44.dp), Alignment.Center) {
                 Swap(period, align = Alignment.Center, forward = { a, b -> b.from >= a.from }) { p ->
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(spell(p, today), 17.sp, color = Palette.OnNight, weight = FontWeight.SemiBold, maxLines = 1)
@@ -506,10 +514,10 @@ private fun PeriodBar(state: StatsState, board: Board?, today: LocalDate, sky: B
                     }
                 }
             }
-            Arrow(Icon.Forward, "后一段", next != null) { next?.let { state.show(it, today, state.monthly) } }
+            Arrow(Icon.Forward, str(R.string.period_forward), next != null) { next?.let { state.show(it, today, state.monthly) } }
         }
         val lengths = listOf(7, 30, 90)
-        Segmented(lengths.map { it to "$it 天" } + (0 to "自选"), period.days.takeIf { it in lengths && !state.monthly } ?: 0, height = 38.dp, size = 14.sp, style = SegmentStyle.Scene) { n ->
+        Segmented(lengths.map { it to qty(R.plurals.days, it) } + (0 to str(R.string.custom)), period.days.takeIf { it in lengths && !state.monthly } ?: 0, height = 38.dp, size = 14.sp, style = SegmentStyle.Scene) { n ->
             if (n == 0) state.sheet = StatsSheet.PERIOD else state.show(Period.last(n, today), today)
         }
     }

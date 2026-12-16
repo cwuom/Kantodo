@@ -11,6 +11,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import moe.ouom.kantodo.KantodoApp
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.AlertKind
 import moe.ouom.kantodo.core.Brief
 import moe.ouom.kantodo.core.Briefs
@@ -21,6 +22,7 @@ import moe.ouom.kantodo.core.Period
 import moe.ouom.kantodo.core.SleepStats
 import moe.ouom.kantodo.core.Stats
 import moe.ouom.kantodo.core.Usage
+import moe.ouom.kantodo.text.str
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -86,7 +88,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     val risk = all.filter { !it.done && it.date == today }.mapNotNull { t -> Stats.pressure(entries, t)?.let { t.id to it } }.toMap()
                     val s = app.settings.values.value
                     val tonight = if (app.sleep.on) SleepStats.tonight(LocalDateTime.now(), s.sleep, s.sleepNeed, SleepStats.debt(app.sleep.all().filter { !it.skipped }, s.sleepNeed, app.sleep.allNaps()), app.sleep.nextAlarm()) else null
-                    val brief = Briefs.evening(all, today, focus, risk) ?: tonight?.takeIf { it.extra > 0 }?.let { Brief("这几天欠了觉，今晚早点睡", emptyList()) }
+                    val brief = Briefs.evening(all, today, focus, risk) ?: tonight?.takeIf { it.extra > 0 }?.let { Brief(str(R.string.brief_sleep_debt), emptyList()) }
                     val play = runCatching { app.usage.sync(deep = false); Usage.evening(app.usage.today(), s.useLimit) }.getOrNull()
                     brief?.let { b -> app.notifier.brief(b.copy(lines = b.lines + listOfNotNull(play, tonight?.let(SleepStats::evening))), morning = false) }
                     app.reminders.briefs()

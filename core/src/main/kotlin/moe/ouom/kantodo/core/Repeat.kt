@@ -7,13 +7,16 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 
 enum class RepeatUnit { MINUTE, HOUR, DAY, WEEK, MONTH, YEAR }
 
 /** 排除的日子，[label] 为其名称。调休上班的周末算工作日，见 [WorkCalendar]。 */
-enum class Except(val label: String) {
-    NONE(""), WORKDAY("工作日"), REST("休息日"), HOLIDAY("节假日");
+enum class Except(private val key: Txt?) {
+    NONE(null), WORKDAY(Txt.EXCEPT_WORKDAYS), REST(Txt.EXCEPT_DAYS_OFF), HOLIDAY(Txt.EXCEPT_HOLIDAYS);
+
+    val label: String get() = key?.invoke().orEmpty()
 
     fun allows(d: LocalDate): Boolean = when (this) {
         NONE -> true
@@ -53,7 +56,7 @@ data class Repeat(
 
     /** 每周、每月固定某天的规则才支持顺延或提前。 */
     val shiftable: Boolean get() = unit == RepeatUnit.WEEK || unit == RepeatUnit.MONTH
-    private val shifts: Boolean get() = shiftable && except != Except.NONE && shift != Shift.SKIP
+    internal val shifts: Boolean get() = shiftable && except != Except.NONE && shift != Shift.SKIP
 
     /** 未写具体日期时用首次日期补全，避免漂移。 */
     fun anchoredTo(date: LocalDate): Repeat = when {
@@ -167,48 +170,56 @@ data class Repeat(
         return copy(until = generateSequence(start) { open.nextDate(it) }.take(times.coerceIn(1, 2000)).last())
     }
 
-    /** 文字描述，可被 [QuickAdd] 还原。 */
+    /** 文字描述。 */
     val text: String
         get() {
-            val n = if (every == 1) "" else " $every "
+            if (unit == RepeatUnit.DAY && every == 1 && weekdays.isEmpty()) {
+                if (except == Except.REST) return Txt.EVERY_WORKDAY()
+                if (except == Except.WORKDAY) return Txt.EVERY_DAY_OFF()
+            }
             val base = when (unit) {
-                RepeatUnit.MINUTE -> "每 $every 分钟"
-                RepeatUnit.HOUR -> if (every == 1) "每小时" else "每 $every 小时"
-                RepeatUnit.DAY -> when {
-                    every > 1 -> "每${n}天"
-                    weekdays.isEmpty() && except == Except.REST -> return "每个工作日"
-                    weekdays.isEmpty() && except == Except.WORKDAY -> return "每个休息日"
-                    else -> "每天"
-                }
+                RepeatUnit.MINUTE -> Qty.EVERY_N_MINUTES(every)
+                RepeatUnit.HOUR -> if (every == 1) Txt.EVERY_HOUR() else Qty.EVERY_N_HOURS(every)
+                RepeatUnit.DAY -> if (every == 1) Txt.EVERY_DAY() else Qty.EVERY_N_DAYS(every)
                 RepeatUnit.WEEK -> when {
-                    weekdays.isEmpty() || weekdays.size == 7 && every == 1 -> if (weekdays.isEmpty()) "每${n}周" else "每天"
-                    every == 1 && weekdays == WEEKEND -> "每个周末"
-                    every == 1 -> "每周${dayNames()}"
-                    else -> "每${n}周的周${dayNames()}"
+                    every == 1 && weekdays.size == 7 -> Txt.EVERY_DAY()
+                    every == 1 && weekdays == WEEKEND -> Txt.EVERY_WEEKEND()
+                    weekdays.isEmpty() -> if (every == 1) Txt.EVERY_WEEK() else Qty.EVERY_N_WEEKS(every)
+                    every == 1 -> Txt.EVERY_WEEK_ON(dayNames())
+                    else -> Txt.N_WEEKS_ON(Qty.EVERY_N_WEEKS(every), dayNames())
                 }
-                RepeatUnit.MONTH -> (if (every == 1) "每月" else "每${n}个月") + when {
-                    nth != null -> (if (nth.nth < 0) "最后一个" else "第${CN[nth.nth - 1]}个") + "周${CN_WEEK[nth.day.ordinal]}"
-                    monthDays.isEmpty() -> ""
-                    else -> (monthDays.filter { it > 0 }.sorted().map { "${it}号" } + monthDays.filter { it < 0 }.map { "最后一天" }).joinToString("、")
+                RepeatUnit.MONTH -> {
+                    val months = if (every == 1) Txt.EVERY_MONTH() else Qty.EVERY_N_MONTHS(every)
+                    when {
+                        nth != null -> Txt.MONTH_ON(months, NTH.getValue(nth.nth)(dayIn(nth.day, TextStyle.FULL_STANDALONE)))
+                        monthDays.isEmpty() -> months
+                        else -> Txt.MONTH_ON(months, listing(monthDays.filter { it > 0 }.sorted().map { Txt.MONTH_DAY(it) } + monthDays.filter { it < 0 }.map { Txt.MONTH_LAST_DAY() }))
+                    }
                 }
-                RepeatUnit.YEAR -> if (every == 1) "每年" else "每${n}年"
+                RepeatUnit.YEAR -> if (every == 1) Txt.EVERY_YEAR() else Qty.EVERY_N_YEARS(every)
             }
-            val only = if (unit != RepeatUnit.WEEK && weekdays.isNotEmpty()) "，只在周${dayNames()}" else ""
-            val off = when {
-                except == Except.NONE -> ""
-                shifts -> "，遇${except.label}" + if (shift == Shift.LATER) "顺延" else "提前"
-                else -> "，跳过${except.label}"
-            }
-            return base.trim() + only + off
+            return clauses(
+                base,
+                if (unit != RepeatUnit.WEEK && weekdays.isNotEmpty()) Txt.ONLY_ON(dayNames()) else null,
+                when {
+                    except == Except.NONE -> null
+                    !shifts -> Txt.EXCEPT_SKIP(except.label)
+                    shift == Shift.LATER -> Txt.EXCEPT_LATER(except.label)
+                    else -> Txt.EXCEPT_EARLIER(except.label)
+                },
+            )
         }
 
     /** 连续四天以上写成区间。 */
     private fun dayNames(): String {
         val days = weekdays.sorted()
-        fun name(d: DayOfWeek) = CN_WEEK[d.ordinal].toString()
-        return if (days.size in 4..6 && days.last().ordinal - days.first().ordinal == days.size - 1) "${name(days.first())}到周${name(days.last())}"
-        else days.joinToString("、", transform = ::name)
+        fun name(d: DayOfWeek) = dayIn(d, TextStyle.SHORT_STANDALONE)
+        return if (days.size in 4..6 && days.last().ordinal - days.first().ordinal == days.size - 1) Txt.DAY_RANGE(name(days.first()), name(days.last()))
+        else listing(days.map(::name))
     }
+
+    /** 中文的“周”写在模板里，这里只取一个字。 */
+    private fun dayIn(d: DayOfWeek, style: TextStyle) = if (Words.chinese) CN_WEEK[d.ordinal].toString() else d.getDisplayName(style, Words.current.locale)
 
     /** RRULE，用于存储和导出。 */
     fun toRule(): String = buildList {
@@ -236,7 +247,7 @@ data class Repeat(
         /** 必须放在 [DAY_START] 之后初始化。工作日以放假安排为准。 */
         val WORKING: Repeat = Repeat(RepeatUnit.DAY, except = Except.REST)
         val RESTING: Repeat = Repeat(RepeatUnit.DAY, except = Except.WORKDAY)
-        private const val CN = "一二三四五"
+        private val NTH = mapOf(1 to Txt.NTH_FIRST, 2 to Txt.NTH_SECOND, 3 to Txt.NTH_THIRD, 4 to Txt.NTH_FOURTH, 5 to Txt.NTH_FIFTH, -1 to Txt.NTH_LAST)
         private const val CN_WEEK = "一二三四五六日"
         private val BASIC = DateTimeFormatter.BASIC_ISO_DATE
         private val DAY_CODES = listOf("MO", "TU", "WE", "TH", "FR", "SA", "SU")
@@ -359,17 +370,13 @@ object Series {
 /** 根据标题给出的重复建议，点击后才生效。 */
 data class DayHint(val ask: String, val action: String, val repeat: Repeat) {
     companion object {
-        private val work = Regex("上班|下班|打卡|通勤|地铁|班车|站会|早会|晨会|日报|上学|上课|早自习|晚自习|早读|早八|食堂")
-        private val meet = Regex("[\\u4e00-\\u9fff]课(?:$|\\s)|例会|周会|组会|班会|周报|值班|实验课")
-        private val pay = Regex("还款|信用卡|花呗|白条|房租|房贷|车贷|贷款|缴费|物业费|社保")
-
         fun of(title: String, rule: Repeat?): DayHint? {
             if (rule == null || rule.except != Except.NONE || rule.weekdays.any { it >= DayOfWeek.SATURDAY }) return null
             val daily = rule.intraday || rule.unit == RepeatUnit.DAY
             return when {
-                daily && rule.weekdays.isEmpty() && work.containsMatchIn(title) -> DayHint("休息日也要吗？", "只在工作日", rule.copy(except = Except.REST))
-                rule.unit == RepeatUnit.WEEK && (work.containsMatchIn(title) || meet.containsMatchIn(title)) -> DayHint("碰上放假呢？", "跳过节假日", rule.copy(except = Except.HOLIDAY))
-                rule.unit == RepeatUnit.MONTH && rule.nth == null && pay.containsMatchIn(title) -> DayHint("碰上休息日呢？", "提前到工作日", rule.copy(except = Except.REST, shift = Shift.EARLIER))
+                daily && rule.weekdays.isEmpty() && title in Topic.WORK -> DayHint(Txt.HINT_DAYS_OFF(), Txt.HINT_DAYS_OFF_DO(), rule.copy(except = Except.REST))
+                rule.unit == RepeatUnit.WEEK && WorkCalendar.observed && (title in Topic.WORK || title in Topic.ROUTINE) -> DayHint(Txt.HINT_HOLIDAY(), Txt.HINT_HOLIDAY_DO(), rule.copy(except = Except.HOLIDAY))
+                rule.unit == RepeatUnit.MONTH && rule.nth == null && title in Topic.PAYMENT -> DayHint(Txt.HINT_PAY(), Txt.HINT_PAY_DO(), rule.copy(except = Except.REST, shift = Shift.EARLIER))
                 else -> null
             }
         }

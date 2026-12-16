@@ -16,22 +16,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.coerceIn
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlinx.coroutines.delay
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.WorkCalendar
+import moe.ouom.kantodo.text.str
 
 /** 等宽数字，避免倒计时和时间列抖动。 */
 fun textStyle(
@@ -54,6 +61,16 @@ fun textStyle(
     platformStyle = PlatformTextStyle(includeFontPadding = false),
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
+
+/** 一列里最宽的文字有多宽。各语言长短差别大，固定宽度放不下。 */
+@Composable
+fun widest(labels: List<String>, size: TextUnit, min: Dp, max: Dp = 96.dp, weight: FontWeight = FontWeight.Normal): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(labels, size, weight, density, min, max) {
+        with(density) { labels.maxOf { measurer.measure(it, textStyle(size, weight = weight), maxLines = 1).size.width }.toDp() + 1.dp }.coerceIn(min, max)
+    }
+}
 
 @Composable
 fun Text(
@@ -108,7 +125,7 @@ fun Modifier.press(
     graphicsLayer {
         scaleX = scale
         scaleY = scale
-    }.combinedClickable(source, indication = null, enabled = enabled, onClickLabel = label, role = role, onLongClickLabel = onLongClick?.let { "更多操作" }, onLongClick = onLongClick, onClick = onClick)
+    }.combinedClickable(source, indication = null, enabled = enabled, onClickLabel = label, role = role, onLongClickLabel = onLongClick?.let { str(R.string.more_actions) }, onLongClick = onLongClick, onClick = onClick)
 }
 
 /** 当前时间，整分钟更新。 */
@@ -123,32 +140,24 @@ fun rememberNow(): LocalDateTime {
     return now
 }
 
-private const val WEEK = "一二三四五六日"
+/** 日历上的放假和调休标记。 */
+enum class DayMark { REST, WORK }
 
-fun dayMark(date: LocalDate): String? = if (WorkCalendar.makeup(date)) "班" else if (WorkCalendar.holiday(date) != null) "休" else null
+fun dayMark(date: LocalDate): DayMark? = if (WorkCalendar.makeup(date)) DayMark.WORK else if (WorkCalendar.holiday(date) != null) DayMark.REST else null
 
-fun weekdayShort(date: LocalDate) = WEEK[date.dayOfWeek.ordinal].toString()
+fun DayMark.label(): String = if (this == DayMark.REST) str(R.string.mark_rest) else str(R.string.mark_work)
 
-fun dayName(date: LocalDate, today: LocalDate): String = when (date.toEpochDay() - today.toEpochDay()) {
-    -1L -> "昨天"
-    0L -> "今天"
-    1L -> "明天"
-    2L -> "后天"
-    in 3L..6L -> "星期${weekdayShort(date)}"
-    else -> "${date.monthValue}月${date.dayOfMonth}日"
-}
+fun DayMark.about(): String = if (this == DayMark.REST) str(R.string.holiday_about) else str(R.string.makeup_about)
 
 fun spanText(minutes: Int): String {
     val h = minutes / 60
     val m = minutes % 60
     return when {
-        h == 0 -> "$m 分钟"
-        m == 0 -> "$h 小时"
-        else -> "$h 小时 $m 分"
+        h == 0 -> str(R.string.minutes, m)
+        m == 0 -> str(R.string.hours, h)
+        else -> str(R.string.hours_minutes, h, m)
     }
 }
-
-fun dateText(date: LocalDate, today: LocalDate) = (if (date.year == today.year) "" else "${date.year}年") + "${date.monthValue}月${date.dayOfMonth}日"
 
 fun clockText(time: LocalTime) = "%02d:%02d".format(time.hour, time.minute)
 

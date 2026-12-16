@@ -39,7 +39,7 @@ WAKE=$D/wake          # 待触发的时刻，每行：epoch 秒，加 w（唤醒
 WAKER=${KANTODO_WAKER:-${0%/*}/kantodo-wake}   # 设备挂起时 sleep 不计时，由它定时唤醒
 KICK_WAIT=4           # 等待应用应答的秒数
 N_LATER=300           # n 类遇到熄屏时推迟的秒数
-VERSION=10
+VERSION=11
 APP=moe.ouom.kantodo
 LOCK_UI=$APP/.lock.LockActivity
 WAKE_SVC=$APP/.notify.WakeService
@@ -58,6 +58,11 @@ ALLOW='com.autonavi.minimap com.google.android.apps.maps com.baidu.BaiduMap com.
 K_ON=accessibility_display_daltonizer_enabled
 K_MODE=accessibility_display_daltonizer
 
+# 通知文字。文件缺失或有误时守护照常运行，只是通知没有内容
+say() { T=Kantodo B="$*"; }
+TEXTS=${0%/*}/texts.sh
+[ -f "$TEXTS" ] && (. "$TEXTS") >/dev/null 2>&1 && . "$TEXTS"
+
 log() { echo "$(date '+%m-%d %H:%M:%S') $*" >>"$LOG"; }
 # /proc/uptime 含休眠时间，且不受改系统时间影响
 now() { read -r u _ <"$UPTIME"; echo "${u%.*}"; }
@@ -74,8 +79,9 @@ is_orig() { case $1 in null|-1) return 0;; esac; is_num "$1"; }
 
 # root 无法发通知，降权到 shell
 notify() {
-  su 2000 -c "cmd notification post -S bigtext -t '$1' kantodo_guard '$2'" >/dev/null 2>&1 ||
-    log "通知发送失败: $1"
+  T= B=; say "$@"
+  su 2000 -c "cmd notification post -S bigtext -t '$T' kantodo_guard '$B'" >/dev/null 2>&1 ||
+    log "通知发送失败: $T"
 }
 
 saturation_off() { dumpsys color_display 2>/dev/null | sed -n '/^Global saturation/{n;p;}' | grep -q true; }
@@ -140,8 +146,7 @@ screen_tick() {
   fi
   if [ -z "$warned" ] && [ -z "$delayed" ] && [ "$used" -ge $((every - WARN)) ]; then
     warned=1
-    if [ "$kind" = sleep ]; then notify "${WARN} 秒后锁屏" '已经过了睡觉时间，放下手机睡吧。'
-    else notify "${WARN} 秒后锁屏" '已经用了一段时间，放下手机歇一会儿。'; fi
+    if [ "$kind" = sleep ]; then notify late $WARN; else notify warn $WARN; fi
   fi
 }
 
@@ -286,7 +291,7 @@ skip_tonight() {
   if [ -z "$tonight" ]; then
     if [ $used_n -ge $PASS_MAX ]; then
       log "七天里已经强制关过 $used_n 晚，今晚关不掉"
-      notify '今晚关不掉' "七天里最多强制关 $PASS_MAX 晚，已经用完了。"
+      notify used_up $PASS_MAX
       return
     fi
     [ -f "$PASS" ] || : >"$PASS"
@@ -306,7 +311,7 @@ skip_tonight() {
     if [ "$hold" -gt 0 ]; then remaining=$hold kind=manual; save; saved=$t
     else restore "$orig_mode" "$orig_on"; locked= remaining=0 kind=; fi
   fi
-  notify '今晚不灰了' "明晚 $(hhmm "$r_s") 照常。七天里还能再关 $((PASS_MAX - used_n)) 晚。"
+  notify skipped "$(hhmm "$r_s")" $((PASS_MAX - used_n))
 }
 
 # 新时段完整盖住旧时段、锁屏间隔不变长，才算更严
@@ -331,7 +336,7 @@ set_rule() {
   if [ $left -gt 0 ]; then due=$((base + t + left)); else due=$((base + t + until + span)); fi
   printf '1 %s %s %s %s\n' $due "$1" "${2:-0}" "${3:-0}" >"$NEXT.tmp" && mv "$NEXT.tmp" "$NEXT"
   log "放宽修改已记下（$1 $2 $3），过完这个睡眠时段才生效"
-  notify '睡眠时段修改已记下' "这一晚仍按 $(hhmm "$r_s") 到 $(hhmm "$r_e") 执行，之后生效。"
+  notify eased "$(hhmm "$r_s")" "$(hhmm "$r_e")"
 }
 
 apply_next() {
@@ -363,7 +368,7 @@ sched_tick() {
     [ $until -le 300 ] && stage=5
     if [ -n "$stage" ] && [ "$pre" != "$stage" ] && awake; then
       pre=$stage
-      notify "$(((until + 59) / 60)) 分钟后该睡觉了" "把手头的事收个尾。$(hhmm "$r_s") 屏幕会变灰，$(hhmm "$r_e") 恢复。"
+      notify soon $(((until + 59) / 60)) "$(hhmm "$r_s")" "$(hhmm "$r_e")"
     fi
   fi
 }
@@ -394,9 +399,7 @@ begin() {   # <秒> <锁屏间隔> <sleep|manual>
     [ -n "$fresh" ] || [ "$was" != "$kind" ] || return
     awake || return  # 熄屏时静音
     [ "$hold" -eq 0 ] || return
-    if [ "$kind" = sleep ]; then
-      notify '该睡觉了' "屏幕已变灰，$(hhmm "$r_e") 恢复，期间无法关闭。继续用手机会反复锁屏。"
-    else notify '屏幕已变灰' "该放下手机了。约 $(((remaining + 59) / 60)) 分钟后自动恢复，期间无法关闭。"; fi
+    if [ "$kind" = sleep ]; then notify bed "$(hhmm "$r_e")"; else notify gray $(((remaining + 59) / 60)); fi
   else log "状态写入失败，不锁定"; [ -n "$fresh" ] && remaining=0; fi
 }
 
@@ -406,8 +409,8 @@ finish() {
   if [ "$kind" = sleep ]; then
     # 时区变化从下一晚开始生效
     [ -n "$r_on" ] && [ "$r_tz" != "$(tz_now)" ] && [ ! -f "$NEXT" ] && store_rule "$r_s" "$r_e" "$r_gap"
-    awake && notify '早上好' '屏幕已恢复彩色。'
-  else awake && notify '屏幕已恢复彩色' '这一轮坚持下来了。'; fi
+    awake && notify morning
+  else awake && notify back; fi
   kind=
 }
 

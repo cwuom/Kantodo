@@ -47,7 +47,10 @@ import androidx.compose.ui.unit.sp
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.delay
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.Task
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 
 /** 任务操作的回调。 */
 class TaskActions(val toggle: (Task) -> Unit, val open: (Task) -> Unit, val menu: (Task) -> Unit)
@@ -55,17 +58,18 @@ class TaskActions(val toggle: (Task) -> Unit, val open: (Task) -> Unit, val menu
 /** 当天调整前的原定时间，只列出变化的项。 */
 fun usualText(t: Task): String? {
     val u = t.usual ?: return null
-    return "原定 " + listOfNotNull(
-        if (u.time != t.time) u.time?.let(::clockText) ?: "不定时间" else null,
-        if (u.durationMin != t.durationMin) u.durationMin?.let(::spanText) ?: "不定时长" else null,
+    val was = listOfNotNull(
+        if (u.time != t.time) u.time?.let(::clockText) ?: str(R.string.any_time) else null,
+        if (u.durationMin != t.durationMin) u.durationMin?.let(::spanText) ?: str(R.string.any_length) else null,
     ).joinToString(" · ")
+    return str(R.string.was_planned, was)
 }
 
 /** 标题下的说明文字。 */
 fun aboutText(t: Task, streak: Int = 0): String = listOfNotNull(
     usualText(t).takeIf { !t.done },
-    t.firstStep.takeIf { it.isNotEmpty() && !t.done }?.let { "第一步：$it" },
-    t.repeat?.text?.let { if (streak > 1) "$it，连续 $streak 次" else it },
+    t.firstStep.takeIf { it.isNotEmpty() && !t.done }?.let { str(R.string.first_step_is, it) },
+    t.repeat?.text?.let { if (streak > 1) qty(R.plurals.repeat_streak, streak, it) else it },
     t.tags.takeIf { it.isNotEmpty() }?.joinToString(" ") { "#$it" },
 ).joinToString("  ")
 
@@ -77,17 +81,17 @@ fun TaskRow(t: Task, note: String, actions: TaskActions, modifier: Modifier = Mo
 ) {
     val ring = ringOf(t)
     CheckCircle(
-        checked, (if (ring != null) "进行中：" else if (t.lasting && !t.done) "签到：" else "完成：") + t.title,
+        checked, if (ring != null) str(R.string.state_running, t.title) else if (t.lasting && !t.done) str(R.string.state_check_in, t.title) else str(R.string.state_done, t.title),
         if (big) 28.dp else 24.dp, if (big) Palette.Accent else Palette.Ring, ring?.first,
     ) { actions.toggle(t) }
     Row(
-        Modifier.weight(1f).press(label = "编辑", depth = .98f, onLongClick = { actions.menu(t) }) { actions.open(t) }.padding(start = 2.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.weight(1f).press(label = str(R.string.edit), depth = .98f, onLongClick = { actions.menu(t) }) { actions.open(t) }.padding(start = 2.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             TaskTitle(t, if (big) 17 else 16, if (big) FontWeight.Medium else FontWeight.Normal)
             if (big) {
-                RevealValue(t.firstStep.takeIf { it.isNotEmpty() && !t.done }) { Text("第一步：$it", 14.sp, Modifier.padding(top = 2.dp), color = Palette.InkMuted, maxLines = 2) }
+                RevealValue(t.firstStep.takeIf { it.isNotEmpty() && !t.done }) { Text(str(R.string.first_step_is, it), 14.sp, Modifier.padding(top = 2.dp), color = Palette.InkMuted, maxLines = 2) }
                 val rest = aboutText(t.copy(firstStep = ""), streak)
                 if (rest.isNotEmpty()) Text(rest, 13.sp, Modifier.padding(top = 2.dp), color = Palette.InkMuted, maxLines = 1)
             } else {
@@ -102,7 +106,7 @@ fun TaskRow(t: Task, note: String, actions: TaskActions, modifier: Modifier = Mo
         val weight = if (big) FontWeight.Medium else FontWeight.Normal
         if (end != null) Row(Modifier.padding(start = 12.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
             SwapText(end, size, color = ink, weight = weight, maxLines = 1)
-            Text("完成", 12.sp, color = ink)
+            Text(str(R.string.keyboard_done), 12.sp, color = ink)
         } else if (note.isNotEmpty()) SwapText(note, size, Modifier.padding(start = 12.dp), color = ink, weight = weight, maxLines = 1)
     }
 }

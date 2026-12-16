@@ -76,6 +76,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import moe.ouom.kantodo.R
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.glass.Backdrop
 import moe.ouom.kantodo.ui.glass.GlassStyle
 import moe.ouom.kantodo.ui.glass.LocalGlassEnabled
@@ -142,7 +144,7 @@ fun <T : Any> SheetHost(sheet: T?, backdrop: Backdrop, onDismiss: () -> Unit, co
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = (enter.value * (1f - .8f * pull.value / height.coerceAtLeast(1))).coerceIn(0f, 1f) }
                 .background(Palette.Ink.copy(alpha = .36f))
-                .clickable(null, indication = null, enabled = open, onClickLabel = "关闭", onClick = onDismiss),
+                .clickable(null, indication = null, enabled = open, onClickLabel = str(R.string.close), onClick = onDismiss),
         )
         Box(
             Modifier

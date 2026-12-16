@@ -15,8 +15,8 @@ android {
         applicationId = "moe.ouom.kantodo"
         minSdk = 31
         targetSdk = 37
-        versionCode = 12
-        versionName = "0.5.4"
+        versionCode = 13
+        versionName = "0.6.0"
         ndk { abiFilters += "arm64-v8a" }
     }
 
@@ -35,7 +35,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
-    androidResources { localeFilters += "zh-rCN" }
+    androidResources {
+        generateLocaleConfig = true
+        localeFilters += listOf("en", "zh-rCN", "zh-rTW", "ja", "ko", "es", "fr", "de", "pt-rBR", "ru")
+    }
 }
 
 kotlin {

@@ -1,0 +1,1308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Messages -->
+    <string name="undo">Rückgängig</string>
+    <string name="format_calendar">Kalenderdatei</string>
+    <string name="format_calendar_about">Für Handykalender, Outlook oder Google Kalender</string>
+    <string name="format_table">Tabelle</string>
+    <string name="format_table_about">Für Excel, Numbers oder Google Tabellen</string>
+    <string name="format_text">Text</string>
+    <string name="format_text_about">Zum Einfügen in einen Chat oder wieder in Kantodo</string>
+    <string name="toast_finishes_at">Fertig um %1$s</string>
+    <string name="undo_check_in">Start zurücknehmen</string>
+    <string name="toast_checked_in">Gestartet. Fertig um %1$s</string>
+    <string name="toast_next_time">Nächstes Mal: %1$s</string>
+    <string name="toast_deleted_one">„%1$s“ gelöscht</string>
+    <plurals name="toast_deleted">
+        <item quantity="one">%1$d Aufgabe gelöscht</item>
+        <item quantity="other">%1$d Aufgaben gelöscht</item>
+    </plurals>
+    <plurals name="toast_done">
+        <item quantity="one">%1$d Aufgabe erledigt</item>
+        <item quantity="other">%1$d Aufgaben erledigt</item>
+    </plurals>
+    <plurals name="toast_started">
+        <item quantity="one">%1$d Aufgabe gestartet</item>
+        <item quantity="other">%1$d Aufgaben gestartet</item>
+    </plurals>
+    <string name="toast_already_running">Läuft schon</string>
+    <string name="toast_moved_one">Auf %1$s verschoben</string>
+    <plurals name="toast_moved">
+        <item quantity="one">%1$d Aufgabe auf %2$s verschoben</item>
+        <item quantity="other">%1$d Aufgaben auf %2$s verschoben</item>
+    </plurals>
+    <string name="toast_undated">Nach „Wenn Zeit ist“ verschoben</string>
+    <string name="toast_last_time">Das war das letzte Mal</string>
+    <string name="toast_skipped">Übersprungen. Nächstes Mal: %1$s</string>
+    <string name="toast_excused_one">„%1$s“ entschuldigt</string>
+    <string name="toast_made_up_one">„%1$s“ nachgeholt</string>
+    <plurals name="toast_excused">
+        <item quantity="one">%1$d Aufgabe entschuldigt</item>
+        <item quantity="other">%1$d Aufgaben entschuldigt</item>
+    </plurals>
+    <plurals name="toast_made_up">
+        <item quantity="one">%1$d Aufgabe nachgeholt</item>
+        <item quantity="other">%1$d Aufgaben nachgeholt</item>
+    </plurals>
+    <string name="import_cannot_open">Diese Datei lässt sich nicht öffnen</string>
+    <string name="import_too_big">Datei zu groß, höchstens 5 MB</string>
+    <string name="import_nothing">Keine Aufgaben gefunden</string>
+    <plurals name="toast_imported">
+        <item quantity="one">%1$d Aufgabe importiert</item>
+        <item quantity="other">%1$d Aufgaben importiert</item>
+    </plurals>
+    <string name="toast_saved">Gespeichert</string>
+    <string name="toast_not_saved">Datei konnte nicht gespeichert werden</string>
+    <string name="toast_finished">„%1$s“ ist erledigt</string>
+    <string name="toast_planted">%1$s gepflanzt, %2$s</string>
+    <string name="toast_too_short">Unter 3 Minuten, diesmal kein Baum</string>
+    <string name="seconds">%1$s s</string>
+    <string name="minutes">%1$s min</string>
+    <string name="toast_away">Du warst %1$s weg. Das zählt nicht mit</string>
+    <string name="toast_archived">Archiviert, zählt nicht in der Statistik</string>
+
+    <!-- MainActivity -->
+    <string name="no_file_picker">Dieses Gerät hat keine Dateiauswahl</string>
+    <string name="clipboard_empty">Die Zwischenablage ist leer</string>
+    <string name="usage_access_steps">Suche Kantodo in der Liste, erlaube den Zugriff auf Nutzungsdaten und komm dann zurück</string>
+    <string name="stats_file_name">Kantodo-Statistik-%1$s.csv</string>
+    <string name="no_app_for_it">Keine App kann das öffnen</string>
+
+    <!-- AlertActivity -->
+    <plurals name="alert_waiting">
+        <item quantity="one">Noch %1$d</item>
+        <item quantity="other">Noch %1$d</item>
+    </plurals>
+    <string name="minutes_late">%1$s min zu spät</string>
+    <string name="not_started">Noch nicht gestartet</string>
+    <string name="its_time">Jetzt dran</string>
+    <string name="flex_title">Nur heute ändern</string>
+    <string name="was_planned">Geplant: %1$s</string>
+    <string name="flex_ask_repeat">Neue Uhrzeit? Beim nächsten Mal bleibt alles wie geplant.</string>
+    <string name="flex_ask">Neue Uhrzeit?</string>
+    <plurals name="flex_shift_later">
+        <item quantity="one">Auch die nächste Aufgabe verschieben</item>
+        <item quantity="other">Auch die nächsten %1$d Aufgaben verschieben</item>
+    </plurals>
+    <string name="flex_pick">Zeit wählen</string>
+    <string name="back">Zurück</string>
+    <string name="two_minutes">Erst mal nur zwei Minuten.</string>
+    <string name="first_step_is">Erster Schritt: %1$s</string>
+    <string name="start_focus">Fokus starten</string>
+    <string name="check_in">Starten</string>
+    <string name="mark_done">Erledigt</string>
+    <string name="in_minutes">In %1$s min</string>
+    <string name="got_it">OK</string>
+
+    <!-- AlarmReceiver -->
+    <string name="brief_sleep_debt">Dir fehlt Schlaf. Geh heute Abend früher ins Bett</string>
+
+    <!-- Notifier -->
+    <string name="channel_tasks">Aufgabenerinnerungen</string>
+    <string name="channel_tasks_about">Vor einer Aufgabe, zur Startzeit und wenn du noch nicht angefangen hast</string>
+    <string name="channel_brief">Tages- und Wochenübersicht</string>
+    <string name="channel_brief_about">Morgens der Plan für heute, abends, was noch offen ist, montags die letzte Woche</string>
+    <string name="channel_focus">Fokus beendet</string>
+    <string name="channel_focus_about">Wenn eine Runde endet oder du sie verlässt</string>
+    <string name="channel_running">Fokus läuft</string>
+    <string name="channel_running_about">Zeigt während des Fokus die Restzeit an</string>
+    <string name="too_much_fun">Zu viel Unterhaltung</string>
+    <string name="channel_usage_about">Wenn Unterhaltungs-Apps zu viel vom Tag einnehmen</string>
+    <string name="alert_prep_title">%1$s: %2$s</string>
+    <string name="alert_prep_step">Bereite den ersten Schritt vor: %1$s</string>
+    <string name="start_now">Jetzt starten</string>
+    <string name="alert_due_title">Jetzt dran: %1$s</string>
+    <string name="alert_finish_title">Erledigt: %1$s</string>
+    <string name="alert_finish_text">%1$s min sind um. Als erledigt markiert.</string>
+    <string name="alert_nudge_title">Noch nicht gestartet: %1$s</string>
+    <string name="minutes_late_full">%1$s min zu spät.</string>
+    <string name="nudge_two_minutes">Mach nur zwei Minuten. Wenn es nicht geht, hör auf.</string>
+    <string name="nudge_step">Mach nur den ersten Schritt: %1$s</string>
+    <string name="skip_this_one">Überspringen</string>
+    <string name="move_to_tomorrow">Auf morgen</string>
+    <string name="coming_up">Demnächst</string>
+    <plurals name="in_days">
+        <item quantity="one">In %1$d Tag</item>
+        <item quantity="other">In %1$d Tagen</item>
+    </plurals>
+    <string name="semicolon">"; "</string>
+    <string name="move_rest_tomorrow">Rest auf morgen</string>
+    <string name="focus_grew">%1$s gewachsen, %2$s</string>
+    <string name="focus_over">Runde beendet</string>
+    <string name="stretch_full">Steh auf, streck dich, trink etwas Wasser.</string>
+    <string name="ask_finished">Ist „%1$s“ erledigt?</string>
+    <string name="tree_stopped">Dein Baum wächst nicht weiter</string>
+    <string name="tree_stopped_about">Komm zurück zu Kantodo, damit er weiterwächst.</string>
+    <string name="checking_reminders">Erinnerungen werden geprüft</string>
+    <string name="free_focus">Freier Fokus</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Weiter</string>
+    <string name="end">Beenden</string>
+    <string name="tree_growing">Dein Baum wächst</string>
+    <string name="tree_paused_away">App verlassen, der Baum wächst nicht</string>
+    <string name="paused">Pausiert</string>
+
+    <!-- Basics -->
+    <string name="more_actions">Weitere Aktionen</string>
+    <string name="mark_rest">Frei</string>
+    <string name="mark_work">Arbeit</string>
+    <string name="holiday_about">Feiertag</string>
+    <string name="makeup_about">Ersatzarbeitstag</string>
+    <string name="hours">%1$s h</string>
+    <string name="hours_minutes">%1$s h %2$s min</string>
+
+    <!-- NightScreen -->
+    <string name="time_to_sleep">Zeit zu schlafen</string>
+    <string name="put_phone_down">Leg das Handy weg</string>
+    <string name="lock_until_sleep">Gesperrt bis %1$s, noch %2$s.\nWas offen ist, hat Zeit bis morgen früh.</string>
+    <string name="lock_until_work">Gesperrt bis %1$s, noch %2$s.\nMach, was du dir vorgenommen hast.</string>
+    <string name="gray_until_sleep">Ab %1$s wieder in Farbe.\nWas offen ist, hat Zeit bis morgen früh.</string>
+    <string name="gray_until_work">Ab %1$s wieder in Farbe.\nMach, was du dir vorgenommen hast.</string>
+    <string name="locks_in">Sperre in %1$s s</string>
+    <string name="locks_now">Wird gesperrt</string>
+    <string name="locks_every">Sperrt nach jeweils %1$s Bildschirmzeit</string>
+    <string name="first_thing">Morgen früh als Erstes</string>
+    <string name="most_important_now">Jetzt am wichtigsten</string>
+    <string name="call">Anrufen</string>
+    <string name="turning_off">Wird ausgeschaltet…</string>
+    <string name="force_off">Graumodus heute ausschalten</string>
+    <plurals name="force_off_about">
+        <item quantity="one">Löse erst %2$s Rechenaufgaben. Gilt nur für heute. Geht diese Woche noch %1$d-mal.</item>
+        <item quantity="other">Löse erst %2$s Rechenaufgaben. Gilt nur für heute. Geht diese Woche noch %1$d-mal.</item>
+    </plurals>
+    <string name="force_off_used">Beide Male für diese Woche sind verbraucht. Heute bleibt der Graumodus an.</string>
+    <string name="calls_and_alarms">Anrufe und Wecker funktionieren weiter</string>
+    <string name="sums_title">Löse %1$s Rechenaufgaben, dann ist der Graumodus heute aus</string>
+    <string name="sums_done">%1$s richtig</string>
+    <string name="sums_wrong">Das stimmt nicht. Hier ist eine neue</string>
+    <string name="sums_at">Nr. %1$s</string>
+    <string name="backspace">Löschen</string>
+    <string name="confirm">OK</string>
+    <string name="force_off_cancel">Doch nicht</string>
+
+    <!-- Shell -->
+    <string name="unsaved_changes">Änderungen nicht gespeichert</string>
+    <string name="keep_editing">Weiter bearbeiten</string>
+    <string name="today">Heute</string>
+    <string name="toast_added">„%1$s“ hinzugefügt</string>
+    <string name="not_must">Keine Pflicht mehr</string>
+    <string name="now_must">Als Pflicht markiert</string>
+    <string name="move_where">Auf welchen Tag verschieben?</string>
+    <plurals name="move_many_where">
+        <item quantity="one">%1$d Aufgabe auf welchen Tag verschieben?</item>
+        <item quantity="other">%1$d Aufgaben auf welchen Tag verschieben?</item>
+    </plurals>
+    <string name="add_task">Aufgabe hinzufügen</string>
+
+    <!-- Task menu, import and reminders -->
+    <string name="close">Schließen</string>
+    <string name="move_to">Auf %1$s</string>
+    <string name="pick_date">Datum wählen</string>
+    <string name="mark_not_done">Als offen markieren</string>
+    <string name="still_running">Läuft noch</string>
+    <string name="set_must_today">Für heute zur Pflicht machen</string>
+    <string name="set_must_day">Für den Tag zur Pflicht machen</string>
+    <string name="flex_about">Andere Uhrzeit, nur dieses Mal</string>
+    <string name="skip_this_time">Dieses Mal überspringen</string>
+    <string name="delete_series">Löschen und nicht mehr wiederholen</string>
+    <string name="focus_on_which">Worauf fokussieren?</string>
+    <string name="focus_on_none">Ohne Aufgabe</string>
+    <string name="import_title">Importieren</string>
+    <string name="import_file">Aus einer Datei</string>
+    <string name="import_file_about">Kalender .ics, Tabelle .csv, Stundenplan oder Text</string>
+    <string name="import_clipboard">Aus der Zwischenablage</string>
+    <string name="import_clipboard_about">Kopiere einen Plan aus einem Chat oder Zellen aus einer Tabelle und importiere alles auf einmal</string>
+    <string name="export">Exportieren</string>
+    <plurals name="export_about">
+        <item quantity="one">%1$d offene Aufgabe. %2$s.</item>
+        <item quantity="other">%1$d offene Aufgaben. %2$s.</item>
+    </plurals>
+    <string name="save_file">Speichern</string>
+    <string name="share">Teilen</string>
+    <string name="strong_reminder">Deutliche Erinnerungen</string>
+    <string name="strong_reminder_about">Erscheinen über allem, was du gerade machst, und schalten den Bildschirm ein</string>
+    <string name="fix_overlay">Können nicht erscheinen, während du das Handy nutzt</string>
+    <string name="fix_overlay_about">„Über anderen Apps einblenden“ erlauben</string>
+    <string name="fix_wake">Können den Bildschirm nicht einschalten</string>
+    <string name="fix_wake_about">„Vollbildbenachrichtigungen“ erlauben</string>
+    <string name="morning_brief">Morgenübersicht</string>
+    <string name="morning_brief_about">%1$s, was heute ansteht</string>
+    <string name="evening_brief">Abendübersicht</string>
+    <string name="evening_brief_about">%1$s, was noch offen ist</string>
+    <string name="weekly_brief">Wochenrückblick</string>
+    <string name="weekly_brief_about">Montagmorgens: was du verpasst hast und was du ändern kannst</string>
+    <string name="nudge">Nachhaken, wenn nicht gestartet</string>
+    <string name="nudge_about">Einmal bei normalen Aufgaben, dreimal bei Pflicht und hoher Priorität</string>
+    <string name="nothing_selected">Nichts ausgewählt</string>
+    <plurals name="import_count">
+        <item quantity="one">%1$d Aufgabe importieren</item>
+        <item quantity="other">%1$d Aufgaben importieren</item>
+    </plurals>
+    <plurals name="import_found">
+        <item quantity="one">%2$s: %1$d Aufgabe</item>
+        <item quantity="other">%2$s: %1$d Aufgaben</item>
+    </plurals>
+    <plurals name="import_known">
+        <item quantity="one">%1$d schon vorhanden</item>
+        <item quantity="other">%1$d schon vorhanden</item>
+    </plurals>
+    <plurals name="import_past">
+        <item quantity="one">%1$d schon vorbei</item>
+        <item quantity="other">%1$d schon vorbei</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="one">%1$d nicht erkannt und übersprungen</item>
+        <item quantity="other">%1$d nicht erkannt und übersprungen</item>
+    </plurals>
+    <string name="comma">", "</string>
+    <string name="import_one">Importieren: %1$s</string>
+    <string name="already_here">Schon vorhanden</string>
+    <string name="in_the_past">Schon vorbei</string>
+
+    <!-- Tabs -->
+    <string name="tab_plan">Plan</string>
+    <string name="tab_focus">Fokus</string>
+    <string name="tab_sleep">Schlaf</string>
+
+    <!-- TaskRows -->
+    <string name="any_time">Ohne Uhrzeit</string>
+    <string name="any_length">Ohne Dauer</string>
+    <plurals name="repeat_streak">
+        <item quantity="one">%2$s, %1$d-mal in Folge</item>
+        <item quantity="other">%2$s, %1$d-mal in Folge</item>
+    </plurals>
+    <string name="state_running">Läuft: %1$s</string>
+    <string name="state_check_in">Starten: %1$s</string>
+    <string name="state_done">Erledigt: %1$s</string>
+    <string name="edit">Bearbeiten</string>
+    <string name="keyboard_done">fertig</string>
+
+    <!-- Pickers -->
+    <string name="tomorrow">Morgen</string>
+    <string name="next_monday">Montag</string>
+    <string name="no_date_choice">Ohne Datum</string>
+    <string name="last_month_arrow">Vorheriger Monat</string>
+    <string name="next_month_arrow">Nächster Monat</string>
+    <string name="unit_hours">h</string>
+    <string name="unit_minutes">min</string>
+    <string name="daily">Täglich</string>
+    <string name="workdays">Arbeitstage</string>
+    <string name="days_off">Freie Tage</string>
+    <string name="yearly">Jährlich</string>
+    <string name="no_repeat">Nie</string>
+    <string name="every">Alle</string>
+    <string name="unit_hour_short">Std.</string>
+    <string name="unit_day_short">Tage</string>
+    <string name="unit_week_short">Wo.</string>
+    <string name="unit_month_short">Mon.</string>
+    <string name="unit_year_short">Jahre</string>
+    <string name="on_day_of_month">Am %1$s.</string>
+    <string name="last_day">Letzter Tag</string>
+    <string name="until">Ende</string>
+    <string name="forever">Nie</string>
+    <string name="one_month">1 Mon.</string>
+    <string name="three_months">3 Mon.</string>
+    <string name="half_year">6 Mon.</string>
+    <string name="one_year">1 Jahr</string>
+    <string name="exclude">Außer</string>
+    <string name="none">Keine</string>
+    <string name="holidays">Feiertage</string>
+    <string name="if_hit">Dann</string>
+    <string name="skip">Auslassen</string>
+    <string name="postpone">Später</string>
+    <string name="bring_forward">Früher</string>
+    <string name="rule_rare_shift">So kommt die Aufgabe kaum vor. Wähle eine andere Ausnahme oder „Später“.</string>
+    <string name="rule_rare">So kommt die Aufgabe kaum vor. Wähle eine andere Ausnahme.</string>
+    <string name="rule_holidays">Lässt nur gesetzliche Feiertage aus. Wochenenden bleiben.</string>
+    <string name="rule_workdays">Nach dem offiziellen Feiertagskalender Chinas. Ersatzarbeitstage am Wochenende zählen als Arbeitstage.</string>
+    <string name="rule_unpublished">Der Kalender für %1$s steht noch nicht fest. Bis dahin zählen nur die gesetzlichen Feiertage.</string>
+    <string name="decrease">Verringern</string>
+    <string name="increase">Erhöhen</string>
+    <string name="automatic">Automatisch</string>
+    <string name="no_lead">Keine</string>
+    <string name="evening_before">Vortag 20:00</string>
+    <string name="lead_auto_none">Automatisch: Hier reicht eine Erinnerung zur Startzeit.</string>
+    <string name="lead_auto">Automatisch, je nach Aufgabe. Vorwarnung hier: %1$s.</string>
+    <string name="lead_none">Erinnert nur zur Startzeit.</string>
+    <string name="lead_about">So lange vorher kommt eine Vorwarnung, auch mehrere sind möglich. Zur Startzeit wirst du trotzdem erinnert.</string>
+    <string name="any_length_choice">Offen</string>
+    <string name="low">Niedrig</string>
+    <string name="medium">Mittel</string>
+    <string name="high">Hoch</string>
+    <string name="new_tag">Neues Label</string>
+    <string name="with_makeup">%1$s (Ersatzarbeitstag)</string>
+    <plurals name="only_left">
+        <item quantity="one">Letztes Mal: %2$s</item>
+        <item quantity="other">Nur noch %1$d-mal: %2$s</item>
+    </plurals>
+    <string name="from_to">%1$s bis %2$s</string>
+    <string name="holiday_skip">%1$s (%2$s) ist frei und wird ausgelassen.</string>
+    <string name="holiday_later">%1$s (%2$s) ist frei. Was darauf fällt, kommt später dran.</string>
+    <string name="holiday_earlier">%1$s (%2$s) ist frei. Was darauf fällt, kommt früher dran.</string>
+
+    <!-- TaskSheet -->
+    <string name="field_date">Datum</string>
+    <string name="field_time">Uhrzeit</string>
+    <string name="field_repeat">Wiederholung</string>
+    <string name="field_alerts">Erinnerung</string>
+    <string name="must_do">Pflicht</string>
+    <string name="field_duration">Dauer</string>
+    <string name="field_step">Erster Schritt</string>
+    <string name="field_note">Notiz</string>
+    <string name="field_tags">Labels</string>
+    <string name="field_priority">Priorität</string>
+    <string name="add_another">Noch eine</string>
+    <string name="add">Hinzufügen</string>
+    <string name="save">Speichern</string>
+    <string name="edit_task">Bearbeiten</string>
+    <string name="delete">Löschen</string>
+    <string name="changed_today">Für heute geändert. %1$s. Eine neue Uhrzeit hier gilt ab jetzt immer.</string>
+    <plurals name="looks_like_many">
+        <item quantity="one">Sieht nach %1$d Aufgabe aus</item>
+        <item quantity="other">Sieht nach %1$d Aufgaben aus</item>
+    </plurals>
+    <string name="split_up">Einzeln hinzufügen</string>
+    <string name="step_hint">Der kleinste erste Schritt, z. B. „Dokument öffnen“</string>
+    <string name="title_hint">Mo, Mi, Fr um 20 Uhr laufen</string>
+    <string name="clear">Leeren</string>
+    <string name="until_date">bis %1$s</string>
+    <string name="no_lead_set">Keine Vorwarnung</string>
+    <string name="priority_high">Hohe Priorität</string>
+    <string name="priority_medium">Mittlere Priorität</string>
+    <string name="priority_low">Niedrige Priorität</string>
+    <string name="note_is">Notiz: %1$s</string>
+    <string name="change">Ändern</string>
+    <string name="remove_it">%1$s entfernen</string>
+    <string name="warn_past">Diese Zeit ist schon vorbei.</string>
+    <string name="warn_overlap">Überschneidet sich mit „%1$s“ um %2$s.</string>
+    <string name="warn_asleep">Da solltest du schon schlafen. Ab %1$s wird der Bildschirm grau.</string>
+    <string name="warn_must_full">%1$s: schon %2$s Pflichtaufgaben. Diese zählt vorerst nicht dazu.</string>
+    <string name="coming_next">Als Nächstes: %1$s</string>
+    <string name="info_undated">Ohne Datum kommt die Aufgabe unter „Wenn Zeit ist“.</string>
+    <string name="info_type">Schreib einfach los. Datum, Uhrzeit, Wiederholung und Erinnerung werden erkannt.</string>
+    <string name="info_no_time">Ohne Uhrzeit steht die Aufgabe am selben Tag in der Morgenübersicht.</string>
+    <string name="alert_at_prep">Vorwarnung %1$s</string>
+    <string name="alert_at_due">Erinnerung %1$s</string>
+    <string name="alert_at_nudge">noch mal %1$s, falls nicht gestartet</string>
+    <plurals name="one_per_time">
+        <item quantity="one">%1$d Aufgabe wird angelegt</item>
+        <item quantity="other">%1$d Aufgaben werden angelegt</item>
+    </plurals>
+
+    <!-- FocusScreen -->
+    <string name="focus_intro">Je länger der Fokus, desto größer der Baum</string>
+    <string name="focus_today">Heute %1$s</string>
+    <plurals name="days_in_a_row">
+        <item quantity="one">%1$d Tag in Folge</item>
+        <item quantity="other">%1$d Tage in Folge</item>
+    </plurals>
+    <plurals name="focus_none_today">
+        <item quantity="one">Heute noch kein Baum, bisher %1$d</item>
+        <item quantity="other">Heute noch kein Baum, bisher %1$d</item>
+    </plurals>
+    <string name="strict_on">Verlassen stoppt</string>
+    <string name="strict_off">Läuft weiter</string>
+    <string name="unlock_in">Noch %1$s Fokus bis zum %2$s</string>
+    <string name="plant_a">Einen %1$s pflanzen</string>
+    <string name="switch_task">Wechseln</string>
+    <string name="no_limit_full">Ohne Zeitlimit</string>
+    <string name="no_limit">Offen</string>
+    <string name="start_open">Starten</string>
+    <string name="start_minutes">Starten, %1$s min</string>
+    <string name="still_locked">%1$s, noch nicht freigeschaltet</string>
+    <string name="look_around">Sieh dich um, der Fokus läuft weiter</string>
+    <string name="add_five">5 min mehr</string>
+    <string name="minutes_seconds">%1$s min %2$s s</string>
+    <string name="focused_for">%1$s fokussiert</string>
+    <string name="time_left">Noch %1$s</string>
+    <string name="tree_is_paused">Pausiert. Der Baum wächst nicht</string>
+    <string name="end_too_early">Noch unter %1$s min. Beendest du jetzt, gibt es keinen Baum</string>
+    <string name="end_size">Beendest du jetzt, bleibt der Baum so groß</string>
+    <string name="stretch">Steh auf, streck dich, trink etwas Wasser</string>
+    <string name="screen_off_ok">Leg das Handy weg. Der Baum wächst auch bei ausgeschaltetem Bildschirm</string>
+    <string name="two_minutes_short">Erst mal nur zwei Minuten</string>
+    <string name="grew_a">Ein %1$s ist gewachsen</string>
+    <string name="ask_end">Runde beenden?</string>
+    <string name="just_planted">Gerade einen %1$s gepflanzt</string>
+    <string name="growing_for">Dein %1$s wächst schon %2$s</string>
+    <string name="keep_going">Weitermachen</string>
+    <string name="add_fifteen">15 min mehr</string>
+    <string name="finish_up">Fertig</string>
+    <string name="not_finished">Nicht fertig</string>
+
+    <!-- ManageScreen -->
+    <string name="filter_open">Offen</string>
+    <string name="no_date">Ohne Datum</string>
+    <string name="filter_done">Erledigt</string>
+    <string name="all_tasks">Alle Aufgaben</string>
+    <string name="selected_before"></string>
+    <string name="selected_after">" ausgewählt"</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="select">Auswählen</string>
+    <string name="search_hint">Titel, Labels und Notizen suchen</string>
+    <string name="no_tasks">Noch keine Aufgaben</string>
+    <string name="not_found">Nichts gefunden</string>
+    <string name="select_none">Auswahl aufheben</string>
+    <string name="select_all">Alle auswählen</string>
+    <string name="act_done">Erledigt</string>
+    <string name="act_date">Verschieben</string>
+    <string name="overdue">Überfällig</string>
+    <string name="this_week">Diese Woche</string>
+    <string name="next_week">Nächste Woche</string>
+
+    <!-- PlanScreen -->
+    <string name="plan_from">"Ab %1$s  ·  Zurück zu heute"</string>
+    <string name="plan_empty">Nichts geplant. Tippe, um etwas hinzuzufügen</string>
+    <plurals name="open_count">
+        <item quantity="one">%1$d offen</item>
+        <item quantity="other">%1$d offen</item>
+    </plurals>
+    <string name="holiday_named">Feiertag: %1$s</string>
+    <string name="all_day">Ganzt.</string>
+    <string name="bed_at">%1$s Schlafenszeit</string>
+
+    <!-- HoldSheet -->
+    <string name="try_30s">30 s testen</string>
+    <string name="len_15m">15 min</string>
+    <string name="len_30m">30 min</string>
+    <string name="len_1h">1 h</string>
+    <string name="len_2h">2 h</string>
+    <string name="hold_title">Handy jetzt sperren</string>
+    <string name="hold_trial_about">Probier aus, wie es ist: Der Bildschirm wird grau, bleibt gesperrt und wird nach 30 Sekunden wieder freigegeben.</string>
+    <string name="hold_about">Der Bildschirm wird grau und bleibt bis %1$s gesperrt. Abbrechen geht nicht, und ein Neustart hilft auch nicht.\nAnrufe und Wecker funktionieren weiter.</string>
+    <string name="hold_failed">Sperren fehlgeschlagen. Der Wächter antwortet nicht. Prüfe in KernelSU, ob kantodo_guard aktiviert ist.</string>
+    <string name="hold_start">Sperre starten</string>
+    <string name="hold_starting">Wird gesperrt</string>
+    <string name="hold_press">Zum Sperren halten</string>
+
+    <!-- SleepScreen -->
+    <string name="lock_now">Jetzt sperren</string>
+    <string name="sleep_length">Schlaf</string>
+    <string name="hours_minutes_big">%1$s h %2$s min</string>
+    <string name="bedtime">Schlafen</string>
+    <string name="wake_up">Aufstehen</string>
+    <string name="every_night">Jede Nacht</string>
+    <string name="night_on">Zur Schlafenszeit wird der Bildschirm grau. Bis dahin kannst du das jederzeit ausschalten.</string>
+    <string name="night_off">Aus. Wenn du es einschaltest, wird der Bildschirm zur Schlafenszeit grau.</string>
+    <string name="discard">Verwerfen</string>
+    <string name="saving">Wird gespeichert</string>
+    <string name="lights_out_tonight">Licht aus um %1$s für %2$s Schlaf</string>
+    <string name="keep_locking">Sperrt, wenn du weitermachst</string>
+    <string name="keep_locking_value">Nach je 1 min Bildschirmzeit</string>
+    <string name="bed_reminder">Erinnerung vor dem Schlafen</string>
+    <string name="bed_reminder_value">30 und 5 min vorher</string>
+    <string name="never_interrupts">Unterbricht nie</string>
+    <string name="never_interrupts_value">Anrufe, Wecker, Navigation</string>
+    <string name="guard_checking">Verbindung zum Wächter…</string>
+    <string name="guard_no_root">Kein Root-Zugriff. Erlaube Kantodo in KernelSU unter „Superuser“ und komm dann zurück.</string>
+    <string name="guard_no_module">Das Wächtermodul ist nicht installiert. Installiere kantodo_guard in KernelSU unter „Module“ und starte dann neu.</string>
+    <string name="guard_outdated">Das Wächtermodul ist zu alt. Aktualisiere kantodo_guard in KernelSU und starte dann neu.</string>
+    <string name="guard_stopped">Der Wächter läuft nicht. Nach einem Neustart ist er wieder da.</string>
+    <string name="night_skipped">Der Graumodus ist für heute aus. Morgen läuft er wie gewohnt.</string>
+    <string name="guard_old_switch">Das Wächtermodul ist veraltet. Nach dem Update wirkt dieser Schalter sofort.</string>
+    <string name="night_started">Die Nacht hat schon begonnen. Umschalten wirkt erst ab morgen früh.</string>
+    <string name="night_stops_tomorrow">Heute Nacht gilt noch %1$s. Ab morgen früh ist es aus.</string>
+    <string name="night_changes_tomorrow">Heute Nacht gilt noch %1$s. Die Änderung gilt ab morgen früh.</string>
+    <string name="night_saves_now">Gilt, sobald du speicherst.</string>
+    <string name="night_loosen_tomorrow">Die Nacht hat schon begonnen. Lockern geht erst ab morgen früh, heute Nacht gilt noch %1$s.</string>
+    <string name="earlier_15">%1$s: 15 min früher</string>
+    <string name="later_15">%1$s: 15 min später</string>
+
+    <!-- SleepViews -->
+    <string name="no_sleep">Kein Schlaf</string>
+    <string name="night_spoken">Eingeschlafen um %1$s, aufgewacht um %2$s, %3$s geschlafen</string>
+    <string name="asleep">Eingeschlafen</string>
+    <string name="up_late">Zu lange wach</string>
+    <string name="be_on_time">Geh heute pünktlich ins Bett.</string>
+    <string name="short_by">%1$s zu wenig</string>
+    <string name="slept_enough">Genug geschlafen</string>
+    <string name="late_by">%1$s zu spät im Bett</string>
+    <string name="on_time_bed">Pünktlich im Bett</string>
+    <string name="played_late">%1$s min am Handy nach der Schlafenszeit</string>
+    <plurals name="night_checks">
+        <item quantity="one">Nachts %1$d-mal aufs Handy geschaut</item>
+        <item quantity="other">Nachts %1$d-mal aufs Handy geschaut</item>
+    </plurals>
+    <string name="slept_after_alarm">Nach dem Wecker weitergeschlafen</string>
+    <string name="as_usual">Etwa wie sonst</string>
+    <string name="track_sleep">Schlaf aufzeichnen</string>
+    <string name="track_sleep_about">Erkennt an Bildschirmzeit und Entsperrungen, wann du einschläfst und aufwachst. Die Daten bleiben auf deinem Handy.</string>
+    <string name="start_tracking">Aufzeichnung starten</string>
+    <string name="last_night">Letzte Nacht</string>
+    <string name="unit_points">Pkt.</string>
+    <string name="night_unknown">Noch nicht erkannt</string>
+    <string name="night_tomorrow">Kommt morgen früh, sobald du das Handy benutzt hast.</string>
+    <string name="night_from_tonight">Die Aufzeichnung beginnt heute Nacht.</string>
+    <string name="hardly_slept">Kaum geschlafen</string>
+    <string name="asleep_at">Schlaf ab %1$s</string>
+    <string name="awake_at">Wach ab %1$s</string>
+    <string name="sleep_report">Schlafbericht</string>
+
+    <!-- Hills -->
+    <string name="tonight">Heute Nacht</string>
+
+    <!-- Statistics sections -->
+    <string name="what_to_change">Was du ändern kannst</string>
+    <string name="change_now">Jetzt ändern</string>
+    <string name="see_nights">Nächte ansehen</string>
+    <string name="see_which">Ansehen</string>
+    <string name="figures">Kennzahlen</string>
+    <string name="adjust">Anpassen</string>
+    <string name="when_missed">Wann du am meisten verpasst</string>
+    <string name="excuse_all">Alle entschuldigen</string>
+    <string name="nothing_this_day">An diesem Tag wurde nichts erfasst.</string>
+    <string name="no_value">Keine Daten</string>
+    <string name="no_timed">Keine Aufgaben mit Uhrzeit</string>
+    <string name="on_time_of">%2$s von %1$s pünktlich</string>
+    <string name="see_late">Verspätete ansehen</string>
+    <string name="no_must">Noch keine Pflichtaufgaben</string>
+    <string name="done_of">%2$s von %1$s erledigt</string>
+    <string name="show_must_only">Nur Pflicht anzeigen</string>
+    <plurals name="days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="best_days">
+        <item quantity="one">Bestwert: %1$d Tag</item>
+        <item quantity="other">Bestwert: %1$d Tage</item>
+    </plurals>
+    <string name="no_delay">Keine</string>
+    <string name="of_the_late">Nur die verspäteten</string>
+    <string name="no_trees">Noch keine Bäume</string>
+    <plurals name="rounds_longest">
+        <item quantity="one">%1$d Runde, längste %2$s min</item>
+        <item quantity="other">%1$d Runden, längste %2$s min</item>
+    </plurals>
+    <string name="see_focus">Fokus pro Tag ansehen</string>
+    <plurals name="times">
+        <item quantity="one">%1$d-mal</item>
+        <item quantity="other">%1$d-mal</item>
+    </plurals>
+    <string name="set_bedtime_first">Erst Schlafenszeit einstellen</string>
+    <string name="nights_of">In %2$s von %1$s Nächten</string>
+    <string name="moved_ahead">Vor dem Tag verschoben</string>
+    <string name="not_missed">Zählt nicht als verpasst</string>
+    <string name="figures_empty">Alle ausgeblendet. Tippe auf „Anpassen“, um welche auszuwählen.</string>
+    <string name="how_counted">So wird gezählt</string>
+    <string name="slot_spoken">%1$s, %3$s von %2$s verpasst</string>
+    <string name="slot_hint">Verpasst / fällig, nur Aufgaben mit Uhrzeit</string>
+    <string name="rate_about">So funktioniert die Fehlquote</string>
+    <string name="rate_about_1">Fehlquote = verpasst ÷ fällig. Fällig sind Aufgaben mit Datum. Sie zählen, sobald der Tag vorbei ist. Was heute offen bleibt, gilt erst morgen als verpasst.\n</string>
+    <string name="rate_about_2">Was du erst an einem späteren Tag erledigst, gilt als nachgeholt. Übersprungene Aufgaben gelten als entschuldigt, vorab verlegte als verschoben. Beides ändert die Fehlquote nicht. Verschiebst du eine Aufgabe erst nach ihrem Tag, gilt dieser Tag trotzdem als verpasst.\n</string>
+    <string name="rate_about_3">Abhaken vergessen? Innerhalb von %1$s Tagen kannst du die Aufgabe als nachgeholt markieren. Krank oder verhindert? Innerhalb von %2$s Tagen kannst du sie entschuldigen.\n</string>
+    <string name="rate_about_4">Aufgaben, die mehrmals am Tag anfallen, etwa alle zwei Stunden Wasser trinken, stehen nur unter „Aufgaben“ und fließen nicht in die Summen ein. Aufgaben ohne Datum zählen nicht.</string>
+    <string name="nothing_due">In diesem Zeitraum war nichts fällig</string>
+    <string name="sort_by">Sortieren: %1$s</string>
+    <string name="collapse">Weniger anzeigen</string>
+    <string name="last_ten">Die letzten zehn anzeigen</string>
+    <string name="item_spoken">%1$s: %2$s fällig, %3$s verpasst, Fehlquote %4$s %%, Serie %5$s</string>
+    <plurals name="missed_in_a_row">
+        <item quantity="one">%1$d-mal in Folge verpasst</item>
+        <item quantity="other">%1$d-mal in Folge verpasst</item>
+    </plurals>
+    <string name="hourly_note">Mehrmals am Tag, nicht in den Summen</string>
+    <string name="recent_spoken">Zuletzt: %1$s</string>
+    <string name="letter_missed">V</string>
+    <string name="letter_late">N</string>
+    <string name="letter_excused">E</string>
+    <string name="item_counts">%1$s rechtzeitig, %2$s nachgeholt, %3$s entschuldigt, %4$s verschoben</string>
+    <string name="make_smaller">Kleiner machen</string>
+    <string name="see_records">Einträge ansehen</string>
+    <string name="show_only_this">Nur diese anzeigen</string>
+    <plurals name="can_excuse">
+        <item quantity="one">%1$d kann noch entschuldigt werden</item>
+        <item quantity="other">%1$d können noch entschuldigt werden</item>
+    </plurals>
+    <string name="excuse_these">Alle entschuldigen</string>
+    <string name="none_missed">Nichts verpasst. Gut so</string>
+    <string name="no_records_like_it">Keine solchen Einträge</string>
+    <string name="drop_filter">Filter entfernen</string>
+    <string name="only_showing">Nur %1$s</string>
+    <string name="handle">Ändern</string>
+    <string name="late_by_time">%1$s zu spät</string>
+    <string name="actually_done">Doch erledigt</string>
+    <string name="excuse">Entschuldigen</string>
+    <string name="planted_days">Tage mit Baum</string>
+    <plurals name="out_of_days">
+        <item quantity="one">Von %1$d Tag</item>
+        <item quantity="other">Von %1$d Tagen</item>
+    </plurals>
+    <string name="average_round">Schnitt pro Runde</string>
+    <string name="longest_minutes">Längste %1$s min</string>
+    <string name="average_day">Schnitt pro Tag</string>
+    <string name="empty_days_count">Auch Tage ohne Fokus</string>
+    <plurals name="previous_days">
+        <item quantity="one">Tag davor</item>
+        <item quantity="other">%1$d Tage davor</item>
+    </plurals>
+    <string name="more_by">Diesmal %1$s mehr</string>
+    <string name="less_by">Diesmal %1$s weniger</string>
+    <string name="spent_on">Wofür die Zeit draufging</string>
+    <string name="no_focus_records">Keine Fokusrunden</string>
+    <string name="every_round">Runden</string>
+    <string name="round_line">%1$s %2$s, %3$s</string>
+
+    <!-- SleepSection -->
+    <plurals name="archive_nights">
+        <item quantity="one">Archiv (%1$d)</item>
+        <item quantity="other">Archiv (%1$d)</item>
+    </plurals>
+    <string name="sleep_off_hint">Schalte die Aufzeichnung ein, um zu sehen, wie lange du jede Nacht schläfst.</string>
+    <string name="sleep_all_archived">In diesem Zeitraum zählt keine Nacht.</string>
+    <string name="sleep_no_records">Noch keine Einträge. Morgen früh geht es los, sobald du das Handy benutzt hast.</string>
+    <string name="edit_night">Nacht bearbeiten</string>
+    <string name="advice">Tipps</string>
+    <string name="naps">Nickerchen</string>
+    <plurals name="more_naps">
+        <item quantity="one">Noch %1$d</item>
+        <item quantity="other">Noch %1$d</item>
+    </plurals>
+    <string name="measures">Messwerte</string>
+    <string name="goal_is">Ziel %1$s</string>
+    <string name="before_bed">Vor dem Schlafen</string>
+    <string name="later_by_min">%1$s min später</string>
+    <string name="earlier_by_min">%1$s min früher</string>
+    <plurals name="app_nights">
+        <item quantity="one">%1$d Nacht · %2$s min</item>
+        <item quantity="other">%1$d Nächte · %2$s min</item>
+    </plurals>
+    <string name="each_night">Nächte</string>
+    <string name="nothing_this_night">In dieser Nacht wurde nichts erfasst</string>
+    <string name="see_night">Nacht ansehen</string>
+    <string name="points">%1$s Punkte</string>
+    <string name="yesterday">Gestern</string>
+    <string name="not_sure">Unsicher</string>
+    <string name="woken_by_alarm">Vom Wecker geweckt</string>
+    <string name="count_it">Zählen</string>
+    <string name="dont_count">Nicht zählen</string>
+    <string name="avg_onset">Einschlafen im Schnitt</string>
+    <string name="need_four_nights">Schwankung ab vier Nächten</string>
+    <string name="swing_of">Schwankt um %1$s</string>
+    <string name="avg_onset_about">Wann du im Schnitt einschläfst, gerechnet 12 Minuten nach dem Weglegen des Handys.</string>
+    <string name="avg_wake">Aufwachen im Schnitt</string>
+    <plurals name="nights_average">
+        <item quantity="one">Aus %1$d Nacht</item>
+        <item quantity="other">Aus %1$d Nächten</item>
+    </plurals>
+    <string name="avg_wake_about">Wecker, Entsperren oder Ziehen des Ladekabels, je nachdem, was zuerst kommt.</string>
+    <plurals name="nights">
+        <item quantity="one">%1$d Nacht</item>
+        <item quantity="other">%1$d Nächte</item>
+    </plurals>
+    <string name="no_bedtime">Erst Schlafenszeit einstellen</string>
+    <plurals name="of_nights">
+        <item quantity="one">von %1$d Nacht</item>
+        <item quantity="other">von %1$d Nächten</item>
+    </plurals>
+    <plurals name="nights_in_a_row">
+        <item quantity="one">%1$d in Folge</item>
+        <item quantity="other">%1$d in Folge</item>
+    </plurals>
+    <string name="on_time_bed_about">Höchstens eine halbe Stunde nach der geplanten Zeit eingeschlafen.</string>
+    <string name="sleep_debt">Schlafdefizit</string>
+    <string name="no_debt">Keins</string>
+    <string name="last_seven_nights">Letzte 7 Nächte</string>
+    <string name="sleep_debt_about">Der fehlende Schlaf jeder Nacht, zusammengezählt. Längerer Schlaf gleicht nur die Hälfte aus. Grundlage: %1$s pro Nacht.</string>
+    <string name="regularity">Regelmäßigkeit</string>
+    <string name="very_regular">Sehr regelmäßig</string>
+    <string name="fairly_regular">Recht regelmäßig</string>
+    <string name="irregular">Unregelmäßig</string>
+    <string name="need_more_nights">Nächte in Folge nötig</string>
+    <string name="regularity_about">Wie oft du zur selben Uhrzeit an zwei Tagen hintereinander beide Male schläfst oder beide Male wach bist. Höchstwert 100.</string>
+    <string name="jetlag">Wochenend-Jetlag</string>
+    <string name="later_than_workdays">Später als an Arbeitstagen</string>
+    <string name="earlier_than_workdays">Früher als an Arbeitstagen</string>
+    <string name="need_both_days">Arbeits- und freie Tage nötig</string>
+    <string name="jetlag_about">Wie viel später die Mitte deines Schlafs an freien Tagen liegt. Bei über einer Stunde fühlt sich der Montag wie Jetlag an.</string>
+    <string name="past_bedtime">Nach der Schlafenszeit</string>
+    <string name="per_night">Schnitt pro Nacht</string>
+    <string name="past_bedtime_about">Bildschirmzeit zwischen der Schlafenszeit und dem Weglegen des Handys.</string>
+    <string name="woke_at_night">Nachts aufgewacht</string>
+    <plurals name="snoozed">
+        <item quantity="one">%1$d-mal weitergeschlafen</item>
+        <item quantity="other">%1$d-mal weitergeschlafen</item>
+    </plurals>
+    <string name="unlocked_phone">Handy entsperrt</string>
+    <string name="woke_at_night_about">Wie oft du das Handy nach dem Einschlafen entsperrt hast. Benachrichtigungen, die den Bildschirm einschalten, zählen nicht.</string>
+    <string name="chronotype">Chronotyp</string>
+    <string name="natural_mid">Natürliche Schlafmitte %1$s</string>
+    <string name="chronotype_about">Berechnet aus der Mitte deines Schlafs an freien Tagen ohne Wecker, abzüglich des nachgeholten Schlafs.</string>
+    <string name="avg_score">Punkte im Schnitt</string>
+    <string name="out_of_100">Von 100</string>
+    <string name="score_about">Dauer 40, Pünktlichkeit 25, Ruhe 20, Handy rechtzeitig weg 15.</string>
+    <string name="up_all_night">Die ganze Nacht am Handy</string>
+    <string name="enough_goal">Genug. Ziel %1$s</string>
+    <string name="below_goal">%1$s unter dem Ziel</string>
+    <string name="awake_at_alarm">Wach ab %1$s (Wecker)</string>
+    <string name="score_length">Schlafdauer</string>
+    <string name="score_calm">Ruhige Nacht</string>
+    <string name="score_screen">Handy rechtzeitig weg</string>
+    <string name="against_plan">Gegenüber dem Plan</string>
+    <string name="late_fact">%1$s später</string>
+    <string name="early_fact">%1$s früher</string>
+    <string name="right_on_time">Auf die Minute</string>
+    <string name="still_using">Nach der Schlafenszeit genutzt</string>
+    <string name="used_before_bed">Vor dem Schlafen</string>
+    <string name="forced_locks">Vom Wächter gesperrt</string>
+    <string name="phone_moved">Handy im Schlaf bewegt</string>
+    <string name="awake_used">%1$s min am Handy</string>
+    <string name="awake_focused">Aufgestanden und %1$s min fokussiert</string>
+    <string name="awake_alarm">Wecker klingelte, weitergeschlafen</string>
+    <string name="awake_glance">Kurz draufgeschaut</string>
+    <string name="awake_moved">Bildschirm aus, %1$s min herumgetragen</string>
+    <string name="awake_desk">Am Computer, %1$s min</string>
+    <string name="why_edited">Von Hand bearbeitet</string>
+    <string name="why_screen">Der Bildschirm blieb an, aber ab %1$s hat ihn niemand berührt, das zählt als eingeschlafen</string>
+    <string name="why_sensed">Bewegung wurde die ganze Nacht aufgezeichnet</string>
+    <string name="why_onset">Das Handy lag früh weg, die Einschlafzeit ist geschätzt</string>
+    <string name="why_wake">Das Handy wurde erst spät benutzt, die Aufwachzeit ist geschätzt</string>
+    <string name="why_blind">Das Handy war zeitweise aus</string>
+    <string name="why_unsure">Auch ein anderer Zeitraum sieht nach Schlaf aus</string>
+    <string name="sentence">%1$s.</string>
+    <string name="how_measured">So wird gemessen</string>
+    <string name="how_measured_1">Sucht anhand von Bildschirm, Entsperrungen und App-Nutzung die längste ruhige Phase der Nacht.\n</string>
+    <string name="how_measured_2">Ist die Sensorik an, wird auch geprüft, ob das Handy bewegt oder der Bildschirm berührt wurde. So fällt auch auf, wenn du bei einem Video einschläfst.\n</string>
+    <string name="how_measured_3">Auch Nickerchen zählen, wenn genug dafür spricht: ein ruhiges Handy, eine kurze Nacht davor und eine Uhrzeit am Nachmittag. Im Zweifel fragt Kantodo nach und lernt aus deiner Antwort.\n</string>
+    <string name="how_measured_4">Fernsehen mit weggelegtem Handy sieht wie Schlaf aus. Stimmt eine Nacht nicht, tippe sie an und korrigiere sie.\n</string>
+    <string name="how_measured_5">Die Daten bleiben auf diesem Handy.</string>
+    <string name="save_night">Nacht speichern</string>
+    <string name="save_changes">Änderungen speichern</string>
+    <string name="put_back_stats">Wieder zählen</string>
+    <string name="skip_night">Nicht zählen</string>
+    <string name="reset_night">Zurücksetzen</string>
+    <string name="night_fill_in">Diese Nacht wurde nicht erkannt. Du kannst sie selbst eintragen.</string>
+    <string name="night_archived">Diese Nacht ist archiviert und zählt nicht.</string>
+    <string name="woke_up">Aufgewacht</string>
+    <string name="archive">Archiv</string>
+    <string name="archive_empty">Das Archiv ist leer.</string>
+    <string name="archive_about">Hier liegen Nächte, die nicht in die Statistik eingehen.</string>
+    <string name="archive_line">%1$s bis %2$s, %3$s</string>
+    <string name="put_back">Zurückholen</string>
+    <string name="earlier_30">%1$s: 30 min früher</string>
+    <string name="earlier_5">%1$s: 5 min früher</string>
+    <string name="later_5">%1$s: 5 min später</string>
+    <string name="later_30">%1$s: 30 min später</string>
+    <string name="need_title">Wie viel Schlaf pro Nacht?</string>
+    <string name="need_spoken">Schlafziel %1$s</string>
+    <string name="need_from_schedule">Übernommen aus deinen Schlafenszeiten.</string>
+    <string name="schedule_is">Deine Schlafenszeiten lassen %1$s zu.</string>
+    <plurals name="need_estimate">
+        <item quantity="one">%1$d Nacht ohne Wecker zeigt: Du brauchst etwa %2$s.</item>
+        <item quantity="other">%1$d Nächte ohne Wecker zeigen: Du brauchst etwa %2$s.</item>
+    </plurals>
+    <string name="change_to">Auf %1$s ändern</string>
+    <string name="use_schedule">Wieder Schlafenszeiten nutzen</string>
+    <string name="tracking_on_about">Prüft einmal jeden Morgen. Nichts läuft im Hintergrund</string>
+    <string name="tracking_off_about">Solange das aus ist, wird nichts gelesen</string>
+    <string name="sense_on">Die Sensorik für Bewegung und Berührung ist an.</string>
+    <string name="sense_waiting">Die Sensorik läuft noch nicht. Schau später noch mal nach.</string>
+    <string name="sense_update">Aktualisiere das Wächtermodul, um auch Bewegung und Berührung zu nutzen.</string>
+    <string name="lights_out">Licht aus</string>
+    <string name="tomorrow_night">Morgen</string>
+    <string name="sleep_need">Schlafbedarf</string>
+    <string name="ideal_schedule">Ideale Zeiten</string>
+    <string name="latest_rise">Spätestens an freien Tagen</string>
+    <string name="set_bedtime">Schlafenszeit einstellen</string>
+    <string name="set_goal">Schlafziel einstellen</string>
+
+    <!-- StatsScreen -->
+    <string name="stats_pick_view">Statistik, Ansicht wählen</string>
+    <string name="stats_more">Ziel, Kennzahlen und Export</string>
+    <plurals name="tasks">
+        <item quantity="one">%1$d Aufgabe</item>
+        <item quantity="other">%1$d Aufgaben</item>
+    </plurals>
+    <string name="day_counts">%1$s rechtzeitig, %2$s nachgeholt, %3$s verpasst</string>
+    <string name="no_record">Kein Eintrag</string>
+    <string name="slept_for">%1$s geschlafen</string>
+    <string name="used_for">%1$s genutzt, %2$s Unterhaltung</string>
+    <string name="date_range_short">%1$s bis %2$s</string>
+    <string name="date_range">%1$s – %2$s</string>
+    <string name="miss_rate">Fehlquote</string>
+    <string name="slept_that_night">Schlaf in dieser Nacht</string>
+    <string name="average_night">Schnitt pro Nacht</string>
+    <string name="fun_share">Unterhaltung</string>
+    <string name="nothing_planned">Nichts geplant</string>
+    <string name="no_records_yet">Noch keine Einträge</string>
+    <string name="see_whole_period">Ganzer Zeitraum</string>
+    <string name="nothing_this_day_short">An diesem Tag wurde nichts erfasst</string>
+    <string name="usage_chart_hint">Hier siehst du, wie lange du welche App nutzt</string>
+    <string name="average_use">Im Schnitt %1$s am Tag</string>
+    <plurals name="over_days">
+        <item quantity="one">%1$d Tag über dem Limit</item>
+        <item quantity="other">%1$d Tage über dem Limit</item>
+    </plurals>
+    <string name="attend_hint">Gib einer Aufgabe ein Datum. Sobald der Tag vorbei ist, erscheint sie hier</string>
+    <string name="nothing_due_day">An diesem Tag war nichts fällig</string>
+    <string name="due_and_missed">%1$s fällig, %2$s verpasst</string>
+    <string name="due_count">%1$s fällig</string>
+    <plurals name="same_as_before">
+        <item quantity="one">wie am Tag davor</item>
+        <item quantity="other">wie in den %1$d Tagen davor</item>
+    </plurals>
+    <plurals name="points_up">
+        <item quantity="one">%2$s Pkt. höher als am Tag davor</item>
+        <item quantity="other">%2$s Pkt. höher als in den %1$d Tagen davor</item>
+    </plurals>
+    <plurals name="points_down">
+        <item quantity="one">%2$s Pkt. niedriger als am Tag davor</item>
+        <item quantity="other">%2$s Pkt. niedriger als in den %1$d Tagen davor</item>
+    </plurals>
+    <string name="no_focus_day">Kein Fokus an diesem Tag</string>
+    <string name="planted_day">Ein Baum wurde gepflanzt</string>
+    <string name="no_trees_period">Keine Bäume in diesem Zeitraum</string>
+    <plurals name="rounds_average">
+        <item quantity="one">%1$d Runde, im Schnitt %2$s min</item>
+        <item quantity="other">%1$d Runden, im Schnitt %2$s min</item>
+    </plurals>
+    <string name="sleep_chart_hint">Schalte die Aufzeichnung ein, dann siehst du hier jede Nacht</string>
+    <string name="asleep_awake">Schlaf ab %1$s, wach ab %2$s</string>
+    <plurals name="average_of_nights">
+        <item quantity="one">Schnitt aus %1$d Nacht</item>
+        <item quantity="other">Schnitt aus %1$d Nächten</item>
+    </plurals>
+    <string name="average_asleep_awake">Im Schnitt Schlaf ab %1$s, wach ab %2$s</string>
+    <plurals name="slept_more">
+        <item quantity="one">%2$s mehr als am Tag davor</item>
+        <item quantity="other">%2$s mehr als in den %1$d Tagen davor</item>
+    </plurals>
+    <plurals name="slept_less">
+        <item quantity="one">%2$s weniger als am Tag davor</item>
+        <item quantity="other">%2$s weniger als in den %1$d Tagen davor</item>
+    </plurals>
+    <string name="period_back">Früherer Zeitraum</string>
+    <string name="pick_period">Zeitraum wählen</string>
+    <string name="period_forward">Späterer Zeitraum</string>
+    <string name="custom">Eigener</string>
+
+    <!-- StatsSheets -->
+    <string name="tap_first_day">Ersten Tag antippen</string>
+    <string name="view_period">%1$s ansehen</string>
+    <plurals name="view_period_days">
+        <item quantity="one">%2$s ansehen (%1$d Tag)</item>
+        <item quantity="other">%2$s ansehen (%1$d Tage)</item>
+    </plurals>
+    <string name="which_period">Welcher Zeitraum?</string>
+    <string name="this_month">Dieser Monat</string>
+    <string name="last_month">Letzter Monat</string>
+    <string name="last_7_days">Letzte 7 Tage</string>
+    <string name="last_30_days">Letzte 30 Tage</string>
+    <string name="last_90_days">Letzte 90 Tage</string>
+    <string name="this_week_period">Diese Woche</string>
+    <string name="last_week_period">Letzte Woche</string>
+    <string name="this_year">Dieses Jahr</string>
+    <string name="tap_last_day">Tippe auf den letzten Tag oder sieh dir nur diesen an</string>
+    <string name="tap_again">Tippe auf einen Tag, um neu zu wählen. Wische, um den Monat zu wechseln</string>
+    <string name="which_tasks">Welche Aufgaben?</string>
+    <string name="single_task">Eine einzelne Aufgabe</string>
+    <plurals name="recorded_times">
+        <item quantity="one">%1$d Eintrag</item>
+        <item quantity="other">%1$d Einträge</item>
+    </plurals>
+    <string name="miss_goal">Ziel für die Fehlquote</string>
+    <string name="percent_or_less">% oder weniger</string>
+    <string name="miss_goal_spoken">Ziel für die Fehlquote, %1$s Prozent</string>
+    <string name="goal_no_data">In den letzten 30 Tagen war nichts fällig. Leg jetzt ein Ziel fest, spätere Erinnerungen richten sich danach.</string>
+    <string name="goal_met">Fällig in den letzten 30 Tagen: %1$s. Verpassen darfst du %2$s, verpasst hast du %3$s. Damit liegst du im Ziel.</string>
+    <string name="goal_not_met">Fällig in den letzten 30 Tagen: %1$s. Verpassen darfst du %2$s, verpasst hast du %3$s, also %4$s zu viel.</string>
+    <string name="which_figures">Angezeigte Kennzahlen</string>
+    <string name="move_up">Nach vorn</string>
+    <string name="move_down">Nach hinten</string>
+    <string name="stats_title">Statistik</string>
+    <string name="goal_value">%1$s %% oder weniger</string>
+    <string name="all_hidden">Alle ausgeblendet</string>
+    <string name="figures_and_more">%1$s und mehr (%2$s insgesamt)</string>
+    <string name="fun_limit">Limit für Unterhaltung</string>
+    <string name="fun_limit_warn">%1$s %%, mit Warnung</string>
+    <string name="fun_limit_quiet">%1$s %%, ohne Warnung</string>
+    <string name="export_details">Details exportieren</string>
+    <string name="export_details_about">Alle Einträge, für Excel, Numbers oder Google Tabellen</string>
+    <string name="weekly_brief_short">Montagmorgens die Zahlen der letzten Woche</string>
+
+    <!-- StatsState -->
+    <string name="metric_attend">Aufgaben</string>
+    <string name="apps">Apps</string>
+    <string name="overview">Überblick</string>
+    <string name="section_items">Aufgaben</string>
+    <string name="section_records">Einträge</string>
+    <string name="scope_all">Alles</string>
+    <string name="scope_must">Pflicht</string>
+    <string name="kind_all">Alle</string>
+    <string name="missed">Verpasst</string>
+    <string name="made_up">Nachgeholt</string>
+    <string name="kind_tardy">Verspätet</string>
+    <string name="excused">Entschuldigt</string>
+    <string name="moved">Verschoben</string>
+    <string name="on_time">Rechtzeitig</string>
+    <string name="sort_name">Aufgabe</string>
+    <string name="sort_due">Fällig</string>
+    <string name="sort_streak">Serie</string>
+
+    <!-- App usage section -->
+    <string name="usage_title">Sieh, welche Apps du jeden Tag nutzt</string>
+    <string name="usage_about">Braucht Zugriff auf die Nutzungsdaten des Systems. Die Daten bleiben auf deinem Handy.</string>
+    <string name="turn_on">Einschalten</string>
+    <string name="usage_none">Noch nichts da. Nutze dein Handy eine Weile und schau dann wieder rein.</string>
+    <string name="usage_off">Schalte es ein, um zu sehen, wie lange du jede App nutzt.</string>
+    <string name="share_of_time">Aufteilung</string>
+    <string name="never_over">Nie über dem Limit</string>
+    <string name="not_over">Im Limit</string>
+    <string name="limit_is">Limit %1$s %%</string>
+    <string name="only_this_day">Nur diesen Tag anzeigen</string>
+    <string name="use_day_spoken">%1$s: %2$s insgesamt, %3$s %% Unterhaltung</string>
+    <string name="over_limit">über dem Limit</string>
+    <plurals name="rest_apps">
+        <item quantity="one">%1$d weitere</item>
+        <item quantity="other">%1$d weitere</item>
+    </plurals>
+    <string name="change_class">Kategorie ändern</string>
+    <string name="usage_how_1">Es zählt nur die Zeit, in der eine App auf dem Bildschirm ist. Startbildschirm, Sperrbildschirm und Kantodo selbst zählen nicht.\n</string>
+    <string name="usage_how_2">Anteil Unterhaltung = Unterhaltung ÷ gesamt. Das Limit ist ab %1$s %% überschritten, sobald %2$s min zusammenkommen.\n</string>
+    <string name="usage_how_3">Lernen und Sonstiges haben kein Limit. Ist eine App falsch eingeordnet, tippe sie an und ändere die Kategorie.</string>
+    <string name="fun_limit_spoken">Limit für Unterhaltung, %1$s Prozent</string>
+    <string name="fun_floor">Erst ab</string>
+    <string name="fun_floor_spoken">Zählt erst ab %1$s min Unterhaltung</string>
+    <string name="warn_over">Warnen, wenn ich drüber bin</string>
+    <string name="warn_over_about">Danach bei jeder weiteren halben Stunde</string>
+    <string name="class_about">Unterhaltung hat ein Limit. Lernen und Sonstiges nicht.</string>
+
+    <!-- FlexSheet -->
+    <string name="flex_apply">Übernehmen</string>
+    <string name="flex_reset">Zurücksetzen</string>
+    <string name="next_as_usual">Nächstes Mal wie immer</string>
+    <string name="push_back">Verschieben um</string>
+    <string name="this_time_length">Dauer dieses Mal</string>
+    <string name="all_later">Alle %1$s später</string>
+    <string name="all_earlier">Alle %1$s früher</string>
+    <string name="during_sleep">Das liegt in deiner Schlafenszeit.</string>
+    <plurals name="some_during_sleep">
+        <item quantity="one">%1$d Aufgabe fällt in deine Schlafenszeit.</item>
+        <item quantity="other">%1$d Aufgaben fallen in deine Schlafenszeit.</item>
+    </plurals>
+    <plurals name="rest_earlier">
+        <item quantity="one">%1$d spätere Aufgabe vorgezogen</item>
+        <item quantity="other">%1$d spätere Aufgaben vorgezogen</item>
+    </plurals>
+    <plurals name="rest_later">
+        <item quantity="one">%1$d spätere Aufgabe mit verschoben</item>
+        <item quantity="other">%1$d spätere Aufgaben mit verschoben</item>
+    </plurals>
+    <plurals name="rest_earlier_done">
+        <item quantity="one">%1$d spätere Aufgabe vorgezogen</item>
+        <item quantity="other">%1$d spätere Aufgaben vorgezogen</item>
+    </plurals>
+    <plurals name="rest_later_done">
+        <item quantity="one">%1$d spätere Aufgabe verschoben</item>
+        <item quantity="other">%1$d spätere Aufgaben verschoben</item>
+    </plurals>
+    <string name="reset_done">Wieder wie geplant</string>
+    <string name="today_at">Heute um %1$s</string>
+    <string name="today_for">Heute %1$s</string>
+    <string name="today_changed">Für heute geändert</string>
+    <string name="shorter">Kürzer</string>
+    <string name="longer">Länger</string>
+
+    <!-- TodayScreen -->
+    <string name="more_settings">Import, Export und Erinnerungen</string>
+    <string name="muted">Benachrichtigungen sind für Kantodo aus, Erinnerungen kommen also nicht an.</string>
+    <string name="open_settings">Einschalten</string>
+    <string name="see_which_apps">Apps ansehen</string>
+    <string name="today_fun">Unterhaltung liegt heute bei %1$s %%, bisher %2$s.</string>
+    <string name="look">Ansehen</string>
+    <string name="today_must">Pflicht heute</string>
+    <string name="empty_today">Tippe auf das Plus und trag ein, was heute am wichtigsten ist.</string>
+    <string name="no_must_today">Noch nichts. Halte deine wichtigste Aufgabe gedrückt, um sie zur Pflicht zu machen.</string>
+    <string name="move_to_today">Auf heute</string>
+    <string name="other_plans">Auch heute</string>
+    <string name="anytime">Wenn Zeit ist</string>
+    <string name="open_sleep">Schlafeinstellungen öffnen</string>
+    <string name="bed_when">Wann gehst du ins Bett?</string>
+    <string name="bed_when_about">Dann wird der Bildschirm pünktlich grau</string>
+    <string name="until_bed">Noch %1$s bis zum Schlafen</string>
+    <string name="gray_from_to">Grau ab %1$s, farbig ab %2$s</string>
+    <string name="open_stats">Statistik öffnen</string>
+    <string name="week_perfect">In 7 Tagen nichts verpasst</string>
+    <string name="week_missed">%1$s %% verpasst in 7 Tagen</string>
+    <string name="week_from_today">Gezählt wird ab heute</string>
+    <plurals name="week_all_done">
+        <item quantity="one">%1$d Aufgabe erledigt</item>
+        <item quantity="other">Alle %1$d Aufgaben erledigt</item>
+    </plurals>
+    <string name="week_counts">%2$s von %1$s verpasst</string>
+
+    <!-- Summaries -->
+    <string name="lead_on_time">Zur Startzeit</string>
+    <string name="lead_ahead">%1$s vorher</string>
+    <string name="brief_missed_more">Gestern %1$s verpasst: %2$s und mehr</string>
+    <string name="brief_missed">Gestern %1$s verpasst: %2$s</string>
+    <plurals name="brief_overdue">
+        <item quantity="one">Noch %1$d Aufgabe überfällig</item>
+        <item quantity="other">Noch %1$d Aufgaben überfällig</item>
+    </plurals>
+    <string name="brief_empty">Heute ist nichts geplant</string>
+    <string name="brief_empty_about">Nimm dir eine Minute und leg das Wichtigste fest.</string>
+    <plurals name="brief_must">
+        <item quantity="one">Heute %1$d Aufgabe, davon %2$s Pflicht</item>
+        <item quantity="other">Heute %1$d Aufgaben, davon %2$s Pflicht</item>
+    </plurals>
+    <plurals name="brief_today">
+        <item quantity="one">Heute %1$d Aufgabe</item>
+        <item quantity="other">Heute %1$d Aufgaben</item>
+    </plurals>
+    <plurals name="brief_also_overdue">
+        <item quantity="one">Dazu %1$d überfällig</item>
+        <item quantity="other">Dazu %1$d überfällig</item>
+    </plurals>
+    <string name="brief_focused">%1$s min fokussiert.</string>
+    <plurals name="brief_all_done">
+        <item quantity="one">Heute alles erledigt</item>
+        <item quantity="other">Heute alle %1$d erledigt</item>
+    </plurals>
+    <string name="rest_early">Ruh dich aus.</string>
+    <plurals name="brief_must_left">
+        <item quantity="one">Noch %1$d Pflichtaufgabe offen</item>
+        <item quantity="other">Noch %1$d Pflichtaufgaben offen</item>
+    </plurals>
+    <plurals name="brief_left">
+        <item quantity="one">Heute noch %1$d Aufgabe offen</item>
+        <item quantity="other">Heute noch %1$d Aufgaben offen</item>
+    </plurals>
+
+    <!-- ExchangeC -->
+    <string name="yes">Ja</string>
+
+    <!-- Repeat hints -->
+    <string name="hint_days_off">Auch an freien Tagen?</string>
+    <string name="hint_days_off_do">Nur an Arbeitstagen</string>
+    <string name="hint_holiday">Und an Feiertagen?</string>
+    <string name="hint_holiday_do">Feiertage auslassen</string>
+    <string name="hint_pay">Wenn der Tag frei ist?</string>
+    <string name="hint_pay_do">Auf den Arbeitstag davor</string>
+
+    <!-- Sleep advice -->
+    <plurals name="tip_sleepless">
+        <item quantity="one">In %1$d Nacht kaum geschlafen. Lass das Nickerchen aus und geh pünktlich ins Bett.</item>
+        <item quantity="other">In %1$d Nächten kaum geschlafen. Lass das Nickerchen aus und geh pünktlich ins Bett.</item>
+    </plurals>
+    <string name="tip_debt">In sieben Nächten fehlen dir %1$s. Geh früher ins Bett und hol es über ein paar Tage nach.</string>
+    <string name="tip_past_bed">Nach der Schlafenszeit noch %1$s min am Handy.</string>
+    <string name="tip_past_bed_app">Nach der Schlafenszeit noch %1$s min am Handy, meist in %2$s.</string>
+    <string name="tip_late">In %2$s von %1$s Nächten pünktlich im Bett, im Schnitt um %3$s eingeschlafen.</string>
+    <plurals name="tip_app">
+        <item quantity="one">In %1$d Nacht mit %2$s vor dem Schlafen bist du %3$s min später eingeschlafen.</item>
+        <item quantity="other">In %1$d Nächten mit %2$s vor dem Schlafen bist du im Schnitt %3$s min später eingeschlafen.</item>
+    </plurals>
+    <string name="tip_next_day">Nach einer kurzen Nacht verpasst du %1$s %% deiner Aufgaben, nach genug Schlaf %2$s %%.</string>
+    <string name="tip_jetlag">An freien Tagen verschiebt sich dein Schlaf um %1$s, wie ein Jetlag jede Woche.</string>
+    <string name="tip_swing">Deine Einschlafzeit schwankt um %1$s. Steh zuerst immer zur selben Zeit auf.</string>
+    <string name="tip_drift">Du schläfst jede Woche %1$s min später ein. Zeit, gegenzusteuern.</string>
+    <plurals name="tip_checks">
+        <item quantity="one">Nachts %1$d-mal aufs Handy geschaut. Leg es außer Reichweite.</item>
+        <item quantity="other">Nachts %1$d-mal aufs Handy geschaut. Leg es außer Reichweite.</item>
+    </plurals>
+    <plurals name="tip_snooze">
+        <item quantity="one">An %1$d Tag nach dem Wecker weitergeschlafen. Leg das Handy weiter weg.</item>
+        <item quantity="other">An %1$d Tagen nach dem Wecker weitergeschlafen. Leg das Handy weiter weg.</item>
+    </plurals>
+    <plurals name="tip_long_naps">
+        <item quantity="one">%1$d Nickerchen dauerte über eineinhalb Stunden, dann schläfst du abends schwerer ein. Eine halbe Stunde reicht.</item>
+        <item quantity="other">%1$d Nickerchen dauerten über eineinhalb Stunden, dann schläfst du abends schwerer ein. Eine halbe Stunde reicht.</item>
+    </plurals>
+    <string name="tip_short">Im Schnitt %1$s pro Nacht, %2$s zu wenig.</string>
+    <plurals name="tip_streak">
+        <item quantity="one">%1$d Nacht in Folge pünktlich. Bleib heute dran.</item>
+        <item quantity="other">%1$d Nächte in Folge pünktlich. Bleib heute dran.</item>
+    </plurals>
+    <string name="tip_better">Du schläfst %1$s mehr als vorher.</string>
+    <string name="can_sleep_full">Das ergibt %1$s Schlaf.</string>
+    <plurals name="rhythm_step">
+        <item quantity="one">Jede Nacht %2$s min früher. In %1$d Nacht bist du bei %3$s.</item>
+        <item quantity="other">Jede Nacht %2$s min früher. In %1$d Nächten bist du bei %3$s.</item>
+    </plurals>
+    <string name="rhythm_debt">Defizit %1$s, deshalb heute %2$s min früher.</string>
+    <string name="rhythm_unknown">Nach drei Nächten richtet es sich nach deinem Rhythmus.</string>
+    <string name="rhythm_good">Weiter so.</string>
+    <string name="go_to_bed_now">Jetzt ins Bett</string>
+    <string name="bed_before">Heute bis %1$s ins Bett</string>
+    <string name="can_sleep">%1$s Schlaf</string>
+    <string name="alarm_tomorrow">Wecker um %1$s</string>
+    <string name="morning_none">Letzte Nacht kaum geschlafen. Mach heute langsam und geh pünktlich ins Bett.</string>
+    <string name="morning_night">Eingeschlafen um %1$s, aufgewacht um %2$s, %3$s geschlafen</string>
+    <string name="morning_short">%1$s zu wenig</string>
+    <string name="morning_late">%1$s später als geplant</string>
+    <string name="morning_used">%1$s min am Handy nach der Schlafenszeit</string>
+    <string name="mostly">meist %1$s</string>
+    <string name="weekly_sleep">Im Schnitt %1$s Schlaf pro Nacht</string>
+    <string name="weekly_on_time">pünktlich in %2$s von %1$s Nächten</string>
+    <string name="type_early">Lerche</string>
+    <string name="type_late">Eule</string>
+    <string name="type_middle">Mischtyp</string>
+    <string name="level_sure">Das Ergebnis ist verlässlich.</string>
+    <string name="level_fair">Das Ergebnis stimmt ungefähr.</string>
+    <string name="level_guess">Das Ergebnis ist geschätzt.</string>
+
+    <!-- Discipline statistics -->
+    <plurals name="tip_missed">
+        <item quantity="one">„%2$s“ wurde %1$d-mal in Folge verpasst. Mach die Aufgabe kleiner, zum Beispiel nur 10 Minuten, oder versuch eine andere Uhrzeit.</item>
+        <item quantity="other">„%2$s“ wurde %1$d-mal in Folge verpasst. Mach die Aufgabe kleiner, zum Beispiel nur 10 Minuten, oder versuch eine andere Uhrzeit.</item>
+    </plurals>
+    <string name="tip_slot">%1$s klappt es am seltensten: %3$s von %2$s verpasst. Leg nichts Wichtiges auf diese Zeit.</string>
+    <string name="tip_delay">Mehr als die Hälfte deiner Aufgaben wurde zu spät fertig, im Schnitt %1$s. Plane sie etwas später ein oder lass dich früher vorwarnen.</string>
+    <plurals name="tip_moved">
+        <item quantity="one">%1$d-mal verschoben. Was immer wieder rutscht, kannst du aufteilen oder streichen.</item>
+        <item quantity="other">%1$d-mal verschoben. Was immer wieder rutscht, kannst du aufteilen oder streichen.</item>
+    </plurals>
+    <plurals name="tip_nights">
+        <item quantity="one">In %1$d Nacht hast du das Handy nach der Sperre immer wieder in die Hand genommen. Lade es außer Reichweite.</item>
+        <item quantity="other">In %1$d Nächten hast du das Handy nach der Sperre immer wieder in die Hand genommen. Lade es außer Reichweite.</item>
+    </plurals>
+    <string name="tip_improved">Deine Fehlquote ist um %1$s Punkte gesunken. Weiter so.</string>
+    <string name="weekly_made_up">%1$s nachgeholt</string>
+    <string name="weekly_up">%1$s Pkt. höher als in der Woche davor</string>
+    <string name="weekly_down">%1$s Pkt. niedriger als in der Woche davor</string>
+    <string name="weekly_most_missed">Am häufigsten verpasst: %1$s, %3$s von %2$s</string>
+    <string name="weekly_best">Am beständigsten: %1$s, %2$s-mal in Folge</string>
+    <string name="weekly_focus">%1$s fokussiert</string>
+    <string name="weekly_title_good">Letzte Woche %1$s %% verpasst, Ziel erreicht</string>
+    <string name="weekly_title">Letzte Woche %1$s %% verpasst, Ziel %2$s %%</string>
+    <plurals name="press_missed">
+        <item quantity="one">%1$d-mal in Folge verpasst.</item>
+        <item quantity="other">%1$d-mal in Folge verpasst.</item>
+    </plurals>
+    <string name="press_again">Letztes Mal verpasst. Diesmal nicht.</string>
+    <plurals name="press_streak">
+        <item quantity="one">%1$d-mal in Folge. Lass die Serie heute nicht reißen.</item>
+        <item quantity="other">%1$d-mal in Folge. Lass die Serie heute nicht reißen.</item>
+    </plurals>
+
+    <!-- App usage -->
+    <string name="zero_minutes">0 min</string>
+    <string name="under_a_minute">Unter 1 min</string>
+    <string name="fun_warning">Unterhaltung liegt heute bei %1$s %%</string>
+    <string name="so_far">Bisher %1$s</string>
+    <string name="fun_evening">Heute %1$s Unterhaltung, %2$s %%</string>
+
+    <!-- System -->
+    <string name="lang">de</string>
+    <string name="day_after">Übermorgen</string>
+    <string name="import_to">In Kantodo importieren</string>
+    <string name="focus_service">Misst Fokusrunden und pausiert, wenn du die App verlässt</string>
+    <string name="holiday_calendar">Feiertage in China</string>
+    <string name="holiday_calendar_about">Freie Tage und Ersatzarbeitstage nach dem offiziellen Kalender</string>
+    <string name="language">Sprache</string>
+    <string name="language_system">Systemsprache</string>
+    <string name="general">Allgemein</string>
+
+    <!-- Rules and labels -->
+    <string name="list_comma">", "</string>
+    <string name="sentence_gap">" "</string>
+    <string name="every_hour">Stündlich</string>
+    <string name="every_day">Täglich</string>
+    <string name="every_week">Wöchentlich</string>
+    <string name="every_month">Monatlich</string>
+    <string name="every_year">Jährlich</string>
+    <plurals name="every_n_minutes">
+        <item quantity="one">Jede Minute</item>
+        <item quantity="other">Alle %1$d Minuten</item>
+    </plurals>
+    <plurals name="every_n_hours">
+        <item quantity="one">Stündlich</item>
+        <item quantity="other">Alle %1$d Stunden</item>
+    </plurals>
+    <plurals name="every_n_days">
+        <item quantity="one">Täglich</item>
+        <item quantity="other">Alle %1$d Tage</item>
+    </plurals>
+    <plurals name="every_n_weeks">
+        <item quantity="one">Wöchentlich</item>
+        <item quantity="other">Alle %1$d Wochen</item>
+    </plurals>
+    <plurals name="every_n_months">
+        <item quantity="one">Monatlich</item>
+        <item quantity="other">Alle %1$d Monate</item>
+    </plurals>
+    <plurals name="every_n_years">
+        <item quantity="one">Jährlich</item>
+        <item quantity="other">Alle %1$d Jahre</item>
+    </plurals>
+    <string name="every_workday">Jeden Arbeitstag</string>
+    <string name="every_day_off">Jeden freien Tag</string>
+    <string name="every_weekend">Jedes Wochenende</string>
+    <string name="every_week_on">Wöchentlich %1$s</string>
+    <string name="n_weeks_on">%1$s %2$s</string>
+    <string name="month_on">%1$s am %2$s</string>
+    <string name="month_day">%1$s.</string>
+    <string name="month_last_day">letzten Tag</string>
+    <string name="nth_first">ersten %1$s</string>
+    <string name="nth_second">zweiten %1$s</string>
+    <string name="nth_third">dritten %1$s</string>
+    <string name="nth_fourth">vierten %1$s</string>
+    <string name="nth_fifth">fünften %1$s</string>
+    <string name="nth_last">letzten %1$s</string>
+    <string name="only_on">nur %1$s</string>
+    <string name="day_range">%1$s–%2$s</string>
+    <string name="except_skip">nicht an %1$s</string>
+    <string name="except_later">an %1$s später</string>
+    <string name="except_earlier">an %1$s früher</string>
+    <string name="except_workdays">Arbeitstagen</string>
+    <string name="except_days_off">freien Tagen</string>
+    <string name="except_holidays">Feiertagen</string>
+    <string name="part_morning">früh</string>
+    <string name="part_forenoon">vorm.</string>
+    <string name="part_afternoon">nachm.</string>
+    <string name="part_evening">abends</string>
+    <string name="day_and_part">%1$s %2$s</string>
+    <string name="fig_punctual">Pünktlich</string>
+    <string name="fig_punctual_about">Wie viele Aufgaben mit Uhrzeit am selben Tag und höchstens 30 Minuten nach dem geplanten Ende erledigt waren. Ohne Angabe gilt eine Dauer von 30 Minuten.</string>
+    <string name="fig_must">Pflicht erledigt</string>
+    <string name="fig_must_about">Wie viele Pflichtaufgaben am Ende erledigt wurden, auch die nachgeholten.</string>
+    <string name="fig_full">Perfekte Serie</string>
+    <string name="fig_full_about">Tage in Folge, an denen nichts verpasst wurde. Tage ohne Plan zählen nicht und unterbrechen die Serie nicht.</string>
+    <string name="fig_delay">Verspätung im Schnitt</string>
+    <string name="fig_delay_about">Wie viel zu spät die unpünktlichen Aufgaben im Schnitt fertig wurden.</string>
+    <string name="fig_focus">Fokus</string>
+    <string name="fig_focus_about">Alle Fokusrunden zusammengezählt. Runden unter 3 Minuten zählen nicht.</string>
+    <string name="fig_nights">Nachts am Handy</string>
+    <string name="fig_nights_about">In der Schlafenszeit wird das Handy nach jeder Minute Bildschirmzeit gesperrt. So oft ist das passiert.</string>
+    <string name="fig_moved">Verschoben</string>
+    <string name="fig_moved_about">Aufgaben, die vor ihrem Tag verschoben wurden. Sie gelten nicht als verpasst. Verschiebst du eine Aufgabe erst nach ihrem Tag, gilt dieser Tag trotzdem als verpasst.</string>
+    <string name="fig_leave">Entschuldigt</string>
+    <string name="fig_leave_about">Übersprungene oder nachträglich entschuldigte Aufgaben. Sie ändern die Fehlquote nicht.</string>
+    <string name="apps_fun">Unterhaltung</string>
+    <string name="apps_study">Lernen</string>
+    <string name="apps_other">Sonstiges</string>
+    <string name="tree_camphor">Kampferbaum</string>
+    <string name="tree_cherry">Kirschbaum</string>
+    <string name="tree_maple">Ahorn</string>
+    <string name="tree_ginkgo">Ginkgo</string>
+    <string name="csv_date">Datum</string>
+    <string name="csv_weekday">Wochentag</string>
+    <string name="csv_time">Uhrzeit</string>
+    <string name="csv_task">Aufgabe</string>
+    <string name="csv_result">Ergebnis</string>
+    <string name="csv_must">Pflicht</string>
+    <string name="csv_done_at">Erledigt um</string>
+    <string name="csv_late">Verspätung (min)</string>
+    <string name="tip_flight">Ausweis einpacken und früh einchecken.</string>
+    <string name="tip_train">Ausweis einpacken und genug Zeit für den Weg einplanen.</string>
+    <string name="tip_exam">Pack zuerst ein, was du brauchst.</string>
+    <string name="tip_deadline">Fang jetzt an, dann schaffst du es noch.</string>
+    <string name="tip_appointment">Schau nach, wie lange der Weg dauert.</string>
+    <string name="tip_meeting">Öffne schon mal, was du brauchst.</string>
+    <string name="tip_other">Komm zum Ende und stell dich auf das Nächste ein.</string>
+    <string name="holiday_new_year">Neujahr</string>
+    <string name="holiday_spring">Frühlingsfest</string>
+    <string name="holiday_qingming">Qingming-Fest</string>
+    <string name="holiday_labour">Tag der Arbeit</string>
+    <string name="holiday_dragon_boat">Drachenbootfest</string>
+    <string name="holiday_mid_autumn">Mondfest</string>
+    <string name="holiday_national">Nationalfeiertag</string>
+
+    <!-- Extra -->
+    <string name="reminders_title">Erinnerungen</string>
+    <string name="filter_repeating">Wiederkehrend</string>
+    <string name="today_short">Heute</string>
+    <string name="tonight_short">Heute</string>
+    <string name="sort_rate">Quote</string>
+</resources>

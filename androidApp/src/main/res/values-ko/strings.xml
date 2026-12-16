@@ -1,0 +1,1222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Messages -->
+    <string name="undo">실행 취소</string>
+    <string name="format_calendar">캘린더 파일</string>
+    <string name="format_calendar_about">휴대폰 캘린더, Outlook, Google 캘린더용</string>
+    <string name="format_table">스프레드시트</string>
+    <string name="format_table_about">Excel, Numbers, Sheets에서 열기</string>
+    <string name="format_text">텍스트</string>
+    <string name="format_text_about">채팅이나 Kantodo에 붙여넣기</string>
+    <string name="toast_finishes_at">%1$s에 완료돼요</string>
+    <string name="undo_check_in">시작 체크 취소</string>
+    <string name="toast_checked_in">시작 체크했어요. %1$s에 끝나요</string>
+    <string name="toast_next_time">다음: %1$s</string>
+    <string name="toast_deleted_one">“%1$s” 삭제했어요</string>
+    <plurals name="toast_deleted">
+        <item quantity="other">할 일 %1$d개를 삭제했어요</item>
+    </plurals>
+    <plurals name="toast_done">
+        <item quantity="other">%1$d개 완료</item>
+    </plurals>
+    <plurals name="toast_started">
+        <item quantity="other">%1$d개 시작 체크</item>
+    </plurals>
+    <string name="toast_already_running">이미 진행 중이에요</string>
+    <string name="toast_moved_one">%1$s로 옮겼어요</string>
+    <plurals name="toast_moved">
+        <item quantity="other">할 일 %1$d개를 %2$s로 옮겼어요</item>
+    </plurals>
+    <string name="toast_undated">‘시간 날 때’로 옮겼어요</string>
+    <string name="toast_last_time">마지막 반복이었어요</string>
+    <string name="toast_skipped">건너뛰었어요. 다음: %1$s</string>
+    <string name="toast_excused_one">“%1$s” 휴가 처리했어요</string>
+    <string name="toast_made_up_one">“%1$s” 늦게 완료로 표시했어요</string>
+    <plurals name="toast_excused">
+        <item quantity="other">할 일 %1$d개를 휴가 처리했어요</item>
+    </plurals>
+    <plurals name="toast_made_up">
+        <item quantity="other">할 일 %1$d개를 늦게 완료로 표시했어요</item>
+    </plurals>
+    <string name="import_cannot_open">이 파일을 열 수 없어요</string>
+    <string name="import_too_big">파일이 너무 커요. 최대 5MB까지 돼요</string>
+    <string name="import_nothing">할 일을 찾지 못했어요</string>
+    <plurals name="toast_imported">
+        <item quantity="other">할 일 %1$d개를 가져왔어요</item>
+    </plurals>
+    <string name="toast_saved">저장했어요</string>
+    <string name="toast_not_saved">파일을 저장하지 못했어요</string>
+    <string name="toast_finished">“%1$s” 완료했어요</string>
+    <string name="toast_planted">%1$s를 심었어요, %2$s</string>
+    <string name="toast_too_short">3분 미만이라 나무가 남지 않았어요</string>
+    <string name="seconds">%1$s초</string>
+    <string name="minutes">%1$s분</string>
+    <string name="toast_away">%1$s 동안 나가 있었어요. 이 시간은 빼고 계산해요</string>
+    <string name="toast_archived">보관했어요. 통계에서 빠져요</string>
+
+    <!-- MainActivity -->
+    <string name="no_file_picker">이 기기에는 파일 선택기가 없어요</string>
+    <string name="clipboard_empty">클립보드가 비어 있어요</string>
+    <string name="usage_access_steps">목록에서 Kantodo를 찾아 사용 기록 액세스를 켠 뒤 돌아오세요</string>
+    <string name="stats_file_name">Kantodo-통계-%1$s.csv</string>
+    <string name="no_app_for_it">열 수 있는 앱이 없어요</string>
+
+    <!-- AlertActivity -->
+    <plurals name="alert_waiting">
+        <item quantity="other">%1$d개 더 있음</item>
+    </plurals>
+    <string name="minutes_late">%1$s분 지났어요</string>
+    <string name="not_started">아직 시작하지 않았어요</string>
+    <string name="its_time">시간이 됐어요</string>
+    <string name="flex_title">오늘만 변경</string>
+    <string name="was_planned">원래 %1$s</string>
+    <string name="flex_ask_repeat">몇 시로 바꿀까요? 다음부터는 그대로예요.</string>
+    <string name="flex_ask">몇 시로 바꿀까요?</string>
+    <plurals name="flex_shift_later">
+        <item quantity="other">뒤의 할 일 %1$d개도 미루기</item>
+    </plurals>
+    <string name="flex_pick">직접 선택</string>
+    <string name="back">뒤로</string>
+    <string name="two_minutes">처음 2분만 해 보세요.</string>
+    <string name="first_step_is">첫 단계: %1$s</string>
+    <string name="start_focus">집중 시작</string>
+    <string name="check_in">시작 체크</string>
+    <string name="mark_done">완료</string>
+    <string name="in_minutes">%1$s분 뒤</string>
+    <string name="got_it">확인</string>
+
+    <!-- AlarmReceiver -->
+    <string name="brief_sleep_debt">요즘 잠이 부족해요. 오늘 밤은 일찍 누우세요</string>
+
+    <!-- Notifier -->
+    <string name="channel_tasks">할 일 알림</string>
+    <string name="channel_tasks_about">시작 전, 정시, 아직 시작하지 않았을 때 알려요</string>
+    <string name="channel_brief">요약 알림</string>
+    <string name="channel_brief_about">아침에는 오늘 할 일, 저녁에는 남은 일, 월요일에는 지난주 결과를 알려요</string>
+    <string name="channel_focus">집중 종료</string>
+    <string name="channel_focus_about">집중 시간이 끝났거나 도중에 나갔을 때 알려요</string>
+    <string name="channel_running">집중 중</string>
+    <string name="channel_running_about">집중하는 동안 알림창에 남은 시간을 표시해요</string>
+    <string name="too_much_fun">오락 한도 초과</string>
+    <string name="channel_usage_about">오늘 오락 앱 비율이 너무 높으면 알려요</string>
+    <string name="alert_prep_title">%1$s: %2$s</string>
+    <string name="alert_prep_step">첫 단계를 준비하세요: %1$s</string>
+    <string name="start_now">지금 시작</string>
+    <string name="alert_due_title">시간이 됐어요: %1$s</string>
+    <string name="alert_finish_title">완료: %1$s</string>
+    <string name="alert_finish_text">%1$s분이 지나 완료로 표시했어요.</string>
+    <string name="alert_nudge_title">아직 시작 안 함: %1$s</string>
+    <string name="minutes_late_full">%1$s분 지났어요.</string>
+    <string name="nudge_two_minutes">딱 2분만 해 보세요. 안 되면 그때 멈춰도 돼요.</string>
+    <string name="nudge_step">첫 단계만 해 보세요: %1$s</string>
+    <string name="skip_this_one">건너뛰기</string>
+    <string name="move_to_tomorrow">내일로 이동</string>
+    <string name="coming_up">곧 시작</string>
+    <plurals name="in_days">
+        <item quantity="other">%1$d일 뒤</item>
+    </plurals>
+    <string name="semicolon">"; "</string>
+    <string name="move_rest_tomorrow">남은 일 내일로 이동</string>
+    <string name="focus_grew">%1$s가 자랐어요, %2$s</string>
+    <string name="focus_over">집중이 끝났어요</string>
+    <string name="stretch_full">일어나서 몸을 풀고 물 한 잔 마셔요.</string>
+    <string name="ask_finished">“%1$s” 끝냈나요?</string>
+    <string name="tree_stopped">나무가 멈췄어요</string>
+    <string name="tree_stopped_about">Kantodo로 돌아오면 다시 자라요.</string>
+    <string name="checking_reminders">알림 확인 중</string>
+    <string name="free_focus">자유 집중</string>
+    <string name="pause">일시정지</string>
+    <string name="resume">계속</string>
+    <string name="end">종료</string>
+    <string name="tree_growing">나무가 자라는 중</string>
+    <string name="tree_paused_away">앱을 나가서 나무가 멈췄어요</string>
+    <string name="paused">일시정지됨</string>
+
+    <!-- Basics -->
+    <string name="more_actions">더보기</string>
+    <string name="mark_rest">휴무</string>
+    <string name="mark_work">근무</string>
+    <string name="holiday_about">휴일</string>
+    <string name="makeup_about">대체 근무일</string>
+    <string name="hours">%1$s시간</string>
+    <string name="hours_minutes">%1$s시간 %2$s분</string>
+
+    <!-- NightScreen -->
+    <string name="time_to_sleep">잘 시간이에요</string>
+    <string name="put_phone_down">휴대폰 내려놓기</string>
+    <string name="lock_until_sleep">%1$s에 잠금이 풀려요. %2$s 남았어요.\n못다 한 일은 내일 아침에 보세요.</string>
+    <string name="lock_until_work">%1$s에 잠금이 풀려요. %2$s 남았어요.\n이제 할 일을 하러 가세요.</string>
+    <string name="gray_until_sleep">%1$s에 색이 돌아와요.\n못다 한 일은 내일 아침에 보세요.</string>
+    <string name="gray_until_work">%1$s에 색이 돌아와요.\n이제 할 일을 하러 가세요.</string>
+    <string name="locks_in">%1$s초 뒤 잠겨요</string>
+    <string name="locks_now">곧 잠겨요</string>
+    <string name="locks_every">화면을 %1$s 쓸 때마다 잠겨요</string>
+    <string name="first_thing">일어나서 가장 먼저 할 일</string>
+    <string name="most_important_now">지금 가장 중요한 일</string>
+    <string name="call">전화</string>
+    <string name="turning_off">끄는 중…</string>
+    <string name="force_off">오늘 밤 회색 화면 끄기</string>
+    <plurals name="force_off_about">
+        <item quantity="other">먼저 계산 문제 %2$s개를 맞혀야 해요. 오늘 밤만 꺼지고, 7일 동안 %1$d번 더 쓸 수 있어요.</item>
+    </plurals>
+    <string name="force_off_used">7일에 두 번을 모두 써서 오늘 밤은 끌 수 없어요.</string>
+    <string name="calls_and_alarms">전화와 알람은 그대로 작동해요</string>
+    <string name="sums_title">%1$s문제를 맞히면 오늘 밤 회색 화면이 꺼져요</string>
+    <string name="sums_done">%1$s문제 맞힘</string>
+    <string name="sums_wrong">틀렸어요. 다른 문제로 바꿨어요</string>
+    <string name="sums_at">%1$s번 문제</string>
+    <string name="backspace">지우기</string>
+    <string name="confirm">확인</string>
+    <string name="force_off_cancel">끄지 않기</string>
+
+    <!-- Shell -->
+    <string name="unsaved_changes">변경 사항이 저장되지 않았어요</string>
+    <string name="keep_editing">계속 편집</string>
+    <string name="today">오늘</string>
+    <string name="toast_added">“%1$s” 추가했어요</string>
+    <string name="not_must">필수 해제</string>
+    <string name="now_must">필수로 설정</string>
+    <string name="move_where">언제로 옮길까요?</string>
+    <plurals name="move_many_where">
+        <item quantity="other">할 일 %1$d개를 언제로 옮길까요?</item>
+    </plurals>
+    <string name="add_task">할 일 추가</string>
+
+    <!-- Task menu, import and reminders -->
+    <string name="close">닫기</string>
+    <string name="move_to">%1$s로 이동</string>
+    <string name="pick_date">날짜 선택</string>
+    <string name="mark_not_done">미완료로 변경</string>
+    <string name="still_running">아직 진행 중</string>
+    <string name="set_must_today">오늘의 필수로 설정</string>
+    <string name="set_must_day">그날의 필수로 설정</string>
+    <string name="flex_about">이번만 다른 시간에, 다음부터는 그대로</string>
+    <string name="skip_this_time">이번만 건너뛰기</string>
+    <string name="delete_series">삭제하고 반복 중단</string>
+    <string name="focus_on_which">어떤 할 일에 집중할까요?</string>
+    <string name="focus_on_none">할 일 없이 집중</string>
+    <string name="import_title">가져오기</string>
+    <string name="import_file">파일에서 가져오기</string>
+    <string name="import_file_about">캘린더 .ics, 스프레드시트 .csv, 시간표, 텍스트</string>
+    <string name="import_clipboard">클립보드에서 가져오기</string>
+    <string name="import_clipboard_about">채팅 속 일정이나 스프레드시트 셀을 복사해 한 번에 가져와요</string>
+    <string name="export">내보내기</string>
+    <plurals name="export_about">
+        <item quantity="other">미완료 할 일 %1$d개. %2$s.</item>
+    </plurals>
+    <string name="save_file">파일로 저장</string>
+    <string name="share">공유</string>
+    <string name="strong_reminder">강력 알림</string>
+    <string name="strong_reminder_about">다른 앱 위에 바로 띄우고, 꺼진 화면도 켜요</string>
+    <string name="fix_overlay">휴대폰 사용 중에는 띄울 수 없어요</string>
+    <string name="fix_overlay_about">‘다른 앱 위에 표시’를 허용하세요</string>
+    <string name="fix_wake">꺼진 화면을 켤 수 없어요</string>
+    <string name="fix_wake_about">‘전체 화면 알림’을 허용하세요</string>
+    <string name="morning_brief">아침 요약</string>
+    <string name="morning_brief_about">%1$s, 오늘 할 일</string>
+    <string name="evening_brief">저녁 요약</string>
+    <string name="evening_brief_about">%1$s, 남은 할 일</string>
+    <string name="weekly_brief">주간 요약</string>
+    <string name="weekly_brief_about">월요일 아침, 지난주에 놓친 일과 고칠 점</string>
+    <string name="nudge">시작하지 않으면 다시 알림</string>
+    <string name="nudge_about">일반 할 일은 한 번, 필수와 높은 우선순위는 세 번</string>
+    <string name="nothing_selected">선택한 항목 없음</string>
+    <plurals name="import_count">
+        <item quantity="other">%1$d개 가져오기</item>
+    </plurals>
+    <plurals name="import_found">
+        <item quantity="other">%2$s에서 %1$d개 찾았어요</item>
+    </plurals>
+    <plurals name="import_known">
+        <item quantity="other">이미 있는 항목 %1$d개</item>
+    </plurals>
+    <plurals name="import_past">
+        <item quantity="other">지난 항목 %1$d개</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="other">인식하지 못해 건너뛴 항목 %1$d개</item>
+    </plurals>
+    <string name="comma">", "</string>
+    <string name="import_one">가져오기: %1$s</string>
+    <string name="already_here">이미 있음</string>
+    <string name="in_the_past">지난 일정</string>
+
+    <!-- Tabs -->
+    <string name="tab_plan">계획</string>
+    <string name="tab_focus">집중</string>
+    <string name="tab_sleep">수면</string>
+
+    <!-- TaskRows -->
+    <string name="any_time">시간 미정</string>
+    <string name="any_length">소요 시간 미정</string>
+    <plurals name="repeat_streak">
+        <item quantity="other">%2$s, %1$d회 연속</item>
+    </plurals>
+    <string name="state_running">진행 중: %1$s</string>
+    <string name="state_check_in">시작 체크: %1$s</string>
+    <string name="state_done">완료: %1$s</string>
+    <string name="edit">편집</string>
+    <string name="keyboard_done">완료</string>
+
+    <!-- Pickers -->
+    <string name="tomorrow">내일</string>
+    <string name="next_monday">다음 주 월요일</string>
+    <string name="no_date_choice">날짜 미정</string>
+    <string name="last_month_arrow">이전 달</string>
+    <string name="next_month_arrow">다음 달</string>
+    <string name="unit_hours">시간</string>
+    <string name="unit_minutes">분</string>
+    <string name="daily">매일</string>
+    <string name="workdays">평일</string>
+    <string name="days_off">쉬는 날</string>
+    <string name="yearly">매년</string>
+    <string name="no_repeat">반복 안 함</string>
+    <string name="every">간격</string>
+    <string name="unit_hour_short">시간</string>
+    <string name="unit_day_short">일</string>
+    <string name="unit_week_short">주</string>
+    <string name="unit_month_short">개월</string>
+    <string name="unit_year_short">년</string>
+    <string name="on_day_of_month">%1$s일</string>
+    <string name="last_day">마지막 날</string>
+    <string name="until">기간</string>
+    <string name="forever">계속</string>
+    <string name="one_month">1개월</string>
+    <string name="three_months">3개월</string>
+    <string name="half_year">6개월</string>
+    <string name="one_year">1년</string>
+    <string name="exclude">제외</string>
+    <string name="none">없음</string>
+    <string name="holidays">공휴일</string>
+    <string name="if_hit">겹치면</string>
+    <string name="skip">건너뛰기</string>
+    <string name="postpone">미루기</string>
+    <string name="bring_forward">당기기</string>
+    <string name="rule_rare_shift">이러면 거의 반복되지 않아요. 다른 날을 제외하거나 ‘미루기’를 고르세요.</string>
+    <string name="rule_rare">이러면 거의 반복되지 않아요. 다른 날을 제외하세요.</string>
+    <string name="rule_holidays">법정 공휴일만 제외해요. 일반 주말은 그대로 반복돼요.</string>
+    <string name="rule_workdays">중국 정부의 공휴일 일정을 따라요. 대체 근무하는 주말은 평일로 계산해요.</string>
+    <string name="rule_unpublished">%1$s년 일정은 아직 발표되지 않아 우선 법정 공휴일 당일만 반영해요.</string>
+    <string name="decrease">줄이기</string>
+    <string name="increase">늘리기</string>
+    <string name="automatic">자동</string>
+    <string name="no_lead">없음</string>
+    <string name="evening_before">전날 20:00</string>
+    <string name="lead_auto_none">자동: 이 할 일은 정시 알림이면 충분해요.</string>
+    <string name="lead_auto">자동: 내용에 맞춰 정해요. 이 할 일은 %1$s에 미리 알려요.</string>
+    <string name="lead_none">정시에만 알려요.</string>
+    <string name="lead_about">이만큼 미리 알려요. 여러 개를 고를 수 있고, 정시에도 다시 알려요.</string>
+    <string name="any_length_choice">미정</string>
+    <string name="low">낮음</string>
+    <string name="medium">중간</string>
+    <string name="high">높음</string>
+    <string name="new_tag">새 태그</string>
+    <string name="with_makeup">%1$s (대체 근무일)</string>
+    <plurals name="only_left">
+        <item quantity="other">%1$d번 남음: %2$s</item>
+    </plurals>
+    <string name="from_to">%1$s~%2$s</string>
+    <string name="holiday_skip">%1$s(%2$s) 휴일은 건너뛰어요.</string>
+    <string name="holiday_later">%1$s(%2$s) 휴일과 겹치면 뒤로 미뤄요.</string>
+    <string name="holiday_earlier">%1$s(%2$s) 휴일과 겹치면 앞으로 당겨요.</string>
+
+    <!-- TaskSheet -->
+    <string name="field_date">날짜</string>
+    <string name="field_time">시간</string>
+    <string name="field_repeat">반복</string>
+    <string name="field_alerts">알림</string>
+    <string name="must_do">필수</string>
+    <string name="field_duration">소요 시간</string>
+    <string name="field_step">첫 단계</string>
+    <string name="field_note">메모</string>
+    <string name="field_tags">태그</string>
+    <string name="field_priority">우선순위</string>
+    <string name="add_another">하나 더 추가</string>
+    <string name="add">추가</string>
+    <string name="save">저장</string>
+    <string name="edit_task">편집</string>
+    <string name="delete">삭제</string>
+    <string name="changed_today">오늘만 바꾼 일정이에요(%1$s). 여기서 시간을 바꾸면 앞으로 계속 적용돼요.</string>
+    <plurals name="looks_like_many">
+        <item quantity="other">할 일 %1$d개로 보여요</item>
+    </plurals>
+    <string name="split_up">따로 추가</string>
+    <string name="step_hint">가장 작은 첫 단계(예: 문서 열기)</string>
+    <string name="title_hint">매주 월수금 저녁 8시 러닝</string>
+    <string name="clear">지우기</string>
+    <string name="until_date">%1$s까지</string>
+    <string name="no_lead_set">미리 알림 없음</string>
+    <string name="priority_high">우선순위 높음</string>
+    <string name="priority_medium">우선순위 중간</string>
+    <string name="priority_low">우선순위 낮음</string>
+    <string name="note_is">메모: %1$s</string>
+    <string name="change">변경</string>
+    <string name="remove_it">%1$s 제거</string>
+    <string name="warn_past">이미 지난 시간이에요.</string>
+    <string name="warn_overlap">%2$s “%1$s” 일정과 겹쳐요.</string>
+    <string name="warn_asleep">이미 잘 시간이에요. %1$s부터 화면이 회색으로 바뀌어요.</string>
+    <string name="warn_must_full">%1$s 필수가 이미 %2$s개라 이 할 일은 아직 필수로 세지 않아요.</string>
+    <string name="coming_next">다음: %1$s</string>
+    <string name="info_undated">날짜가 없어 ‘시간 날 때’에 들어가요.</string>
+    <string name="info_type">그냥 입력하세요. 날짜, 시간, 반복, 알림을 자동으로 인식해요.</string>
+    <string name="info_no_time">시간을 정하지 않아 그날 아침 요약에 들어가요.</string>
+    <string name="alert_at_prep">%1$s 미리 알림</string>
+    <string name="alert_at_due">%1$s 정시 알림</string>
+    <string name="alert_at_nudge">시작하지 않으면 %1$s에 다시 알림</string>
+    <plurals name="one_per_time">
+        <item quantity="other">할 일 %1$d개로 추가</item>
+    </plurals>
+
+    <!-- FocusScreen -->
+    <string name="focus_intro">오래 집중할수록 나무가 크게 자라요</string>
+    <string name="focus_today">오늘 %1$s</string>
+    <plurals name="days_in_a_row">
+        <item quantity="other">%1$d일 연속</item>
+    </plurals>
+    <plurals name="focus_none_today">
+        <item quantity="other">오늘은 아직 나무가 없어요. 지금까지 %1$d그루</item>
+    </plurals>
+    <string name="strict_on">나가면 멈춤</string>
+    <string name="strict_off">나가도 계속</string>
+    <string name="unlock_in">%1$s 더 집중하면 %2$s를 심을 수 있어요</string>
+    <string name="plant_a">%1$s 심기</string>
+    <string name="switch_task">변경</string>
+    <string name="no_limit_full">시간 제한 없음</string>
+    <string name="no_limit">무제한</string>
+    <string name="start_open">집중 시작</string>
+    <string name="start_minutes">%1$s분 집중 시작</string>
+    <string name="still_locked">%1$s, 잠김</string>
+    <string name="look_around">다른 화면 보기, 집중은 계속돼요</string>
+    <string name="add_five">5분 추가</string>
+    <string name="minutes_seconds">%1$s분 %2$s초</string>
+    <string name="focused_for">%1$s 동안 집중했어요</string>
+    <string name="time_left">%1$s 남음</string>
+    <string name="tree_is_paused">멈춤. 나무가 자라지 않아요</string>
+    <string name="end_too_early">%1$s분 미만이라 지금 끝내면 나무가 남지 않아요</string>
+    <string name="end_size">지금 끝내면 나무는 이 크기로 남아요</string>
+    <string name="stretch">일어나서 몸을 풀고 물 한 잔 마셔요</string>
+    <string name="screen_off_ok">휴대폰을 내려놓으세요. 화면이 꺼져도 자라요</string>
+    <string name="two_minutes_short">처음 2분만 해 보세요</string>
+    <string name="grew_a">%1$s가 다 자랐어요</string>
+    <string name="ask_end">집중을 끝낼까요?</string>
+    <string name="just_planted">%1$s를 막 심었어요</string>
+    <string name="growing_for">%1$s, %2$s째 자라는 중</string>
+    <string name="keep_going">계속 집중</string>
+    <string name="add_fifteen">15분 추가</string>
+    <string name="finish_up">마치기</string>
+    <string name="not_finished">미완료</string>
+
+    <!-- ManageScreen -->
+    <string name="filter_open">미완료</string>
+    <string name="no_date">날짜 미정</string>
+    <string name="filter_done">완료</string>
+    <string name="all_tasks">모든 할 일</string>
+    <string name="selected_before"></string>
+    <string name="selected_after">개 선택</string>
+    <string name="cancel">취소</string>
+    <string name="select">선택</string>
+    <string name="search_hint">제목, 태그, 메모 검색</string>
+    <string name="no_tasks">아직 할 일이 없어요</string>
+    <string name="not_found">검색 결과가 없어요</string>
+    <string name="select_none">전체 해제</string>
+    <string name="select_all">전체 선택</string>
+    <string name="act_done">완료</string>
+    <string name="act_date">날짜 변경</string>
+    <string name="overdue">밀린 할 일</string>
+    <string name="this_week">이번 주</string>
+    <string name="next_week">다음 주</string>
+
+    <!-- PlanScreen -->
+    <string name="plan_from">"%1$s부터  ·  오늘로 돌아가기"</string>
+    <string name="plan_empty">계획이 없어요. 눌러서 추가하세요</string>
+    <plurals name="open_count">
+        <item quantity="other">미완료 %1$d개</item>
+    </plurals>
+    <string name="holiday_named">%1$s 연휴</string>
+    <string name="all_day">종일</string>
+    <string name="bed_at">%1$s 취침</string>
+
+    <!-- HoldSheet -->
+    <string name="try_30s">30초 체험</string>
+    <string name="len_15m">15분</string>
+    <string name="len_30m">30분</string>
+    <string name="len_1h">1시간</string>
+    <string name="len_2h">2시간</string>
+    <string name="hold_title">지금 휴대폰 잠그기</string>
+    <string name="hold_trial_about">먼저 체험해 보세요. 화면이 회색으로 바뀌고 잠금 화면에 머물다가 30초 뒤 저절로 풀려요.</string>
+    <string name="hold_about">화면이 회색으로 바뀌고 %1$s까지 잠금 화면에 머물러요. 도중에 취소할 수 없고, 휴대폰을 다시 시작해도 이어져요.\n전화와 알람은 그대로 쓸 수 있어요.</string>
+    <string name="hold_failed">잠그지 못했어요. 가드가 응답하지 않아요. KernelSU에서 kantodo_guard가 켜져 있는지 확인하세요.</string>
+    <string name="hold_start">잠금 시작</string>
+    <string name="hold_starting">잠그는 중</string>
+    <string name="hold_press">길게 눌러 잠그기</string>
+
+    <!-- SleepScreen -->
+    <string name="lock_now">지금 잠금</string>
+    <string name="sleep_length">수면 시간</string>
+    <string name="hours_minutes_big">%1$s시간 %2$s분</string>
+    <string name="bedtime">취침</string>
+    <string name="wake_up">기상</string>
+    <string name="every_night">매일 밤 실행</string>
+    <string name="night_on">취침 시간이 되면 화면이 회색으로 바뀌어요. 시작 전에는 언제든 끌 수 있어요.</string>
+    <string name="night_off">꺼져 있어요. 켜면 취침 시간에 화면이 회색으로 바뀌어요.</string>
+    <string name="discard">변경 취소</string>
+    <string name="saving">저장 중</string>
+    <string name="lights_out_tonight">오늘 밤 %1$s에 누우면 %2$s 잘 수 있어요</string>
+    <string name="keep_locking">계속 쓰면 잠금</string>
+    <string name="keep_locking_value">화면 사용 1분마다</string>
+    <string name="bed_reminder">취침 전 알림</string>
+    <string name="bed_reminder_value">30분, 5분 전</string>
+    <string name="never_interrupts">항상 허용</string>
+    <string name="never_interrupts_value">통화, 알람, 내비게이션</string>
+    <string name="guard_checking">가드에 연결하는 중…</string>
+    <string name="guard_no_root">루트 권한이 없어요. KernelSU의 ‘슈퍼유저’에서 Kantodo를 허용한 뒤 돌아오세요.</string>
+    <string name="guard_no_module">가드 모듈이 설치되지 않았어요. KernelSU의 ‘모듈’에서 kantodo_guard를 설치한 뒤 휴대폰을 다시 시작하세요.</string>
+    <string name="guard_outdated">가드 모듈이 너무 오래됐어요. KernelSU에서 kantodo_guard를 업데이트한 뒤 휴대폰을 다시 시작하세요.</string>
+    <string name="guard_stopped">가드가 실행되고 있지 않아요. 휴대폰을 다시 시작하면 자동으로 실행돼요.</string>
+    <string name="night_skipped">오늘 밤 회색 화면은 껐어요. 내일 밤부터는 평소대로 켜져요.</string>
+    <string name="guard_old_switch">가드 모듈이 이전 버전이에요. 업데이트하면 이 스위치가 바로 적용돼요.</string>
+    <string name="night_started">오늘 밤은 이미 시작됐어요. 이 스위치는 내일 아침부터 적용돼요.</string>
+    <string name="night_stops_tomorrow">오늘 밤은 %1$s 그대로 실행되고, 내일 아침부터 꺼져요.</string>
+    <string name="night_changes_tomorrow">오늘 밤은 %1$s 그대로예요. 변경 사항은 내일 아침부터 적용돼요.</string>
+    <string name="night_saves_now">저장하면 바로 적용돼요.</string>
+    <string name="night_loosen_tomorrow">오늘 밤은 이미 시작돼 %1$s 그대로예요. 느슨하게 바꾼 일정은 내일 아침부터 적용돼요.</string>
+    <string name="earlier_15">%1$s 15분 앞당기기</string>
+    <string name="later_15">%1$s 15분 늦추기</string>
+
+    <!-- SleepViews -->
+    <string name="no_sleep">수면 없음</string>
+    <string name="night_spoken">%1$s에 잠들어 %2$s에 깼고 %3$s 잤어요</string>
+    <string name="asleep">잠듦</string>
+    <string name="up_late">취침 시간 넘김</string>
+    <string name="be_on_time">오늘 밤은 제때 누우세요.</string>
+    <string name="short_by">%1$s 부족</string>
+    <string name="slept_enough">충분히 잠</string>
+    <string name="late_by">%1$s 늦게 취침</string>
+    <string name="on_time_bed">제때 취침</string>
+    <string name="played_late">취침 시간 이후 %1$s분 사용</string>
+    <plurals name="night_checks">
+        <item quantity="other">밤에 휴대폰 %1$d번 확인</item>
+    </plurals>
+    <string name="slept_after_alarm">알람 후 다시 잠</string>
+    <string name="as_usual">평소와 비슷함</string>
+    <string name="track_sleep">수면 기록</string>
+    <string name="track_sleep_about">화면 켜짐과 잠금 해제 기록으로 언제 잠들고 깼는지 알아내요. 데이터는 휴대폰에만 남아요.</string>
+    <string name="start_tracking">기록 시작</string>
+    <string name="last_night">어젯밤</string>
+    <string name="unit_points">점</string>
+    <string name="night_unknown">아직 알 수 없어요</string>
+    <string name="night_tomorrow">내일 아침 휴대폰을 쓰고 나면 표시돼요.</string>
+    <string name="night_from_tonight">오늘 밤부터 기록해요.</string>
+    <string name="hardly_slept">거의 못 잤어요</string>
+    <string name="asleep_at">%1$s에 잠듦</string>
+    <string name="awake_at">%1$s에 깸</string>
+    <string name="sleep_report">수면 리포트</string>
+
+    <!-- Hills -->
+    <string name="tonight">오늘 밤</string>
+
+    <!-- Statistics sections -->
+    <string name="what_to_change">고칠 점</string>
+    <string name="change_now">지금 수정</string>
+    <string name="see_nights">어느 밤인지 보기</string>
+    <string name="see_which">목록 보기</string>
+    <string name="figures">지표</string>
+    <string name="adjust">편집</string>
+    <string name="when_missed">자주 놓치는 때</string>
+    <string name="excuse_all">모두 휴가 처리</string>
+    <string name="nothing_this_day">이날은 기록이 없어요.</string>
+    <string name="no_value">아직 없음</string>
+    <string name="no_timed">시간을 정한 할 일 없음</string>
+    <string name="on_time_of">%1$s개 중 %2$s개 정시</string>
+    <string name="see_late">지연된 할 일 보기</string>
+    <string name="no_must">설정한 필수 없음</string>
+    <string name="done_of">%1$s개 중 %2$s개 완료</string>
+    <string name="show_must_only">필수만 보기</string>
+    <plurals name="days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <plurals name="best_days">
+        <item quantity="other">최장 %1$d일</item>
+    </plurals>
+    <string name="no_delay">없음</string>
+    <string name="of_the_late">정시를 넘긴 할 일 기준</string>
+    <string name="no_trees">심은 나무 없음</string>
+    <plurals name="rounds_longest">
+        <item quantity="other">%1$d회, 최장 %2$s분</item>
+    </plurals>
+    <string name="see_focus">날짜별 집중 보기</string>
+    <plurals name="times">
+        <item quantity="other">%1$d회</item>
+    </plurals>
+    <string name="set_bedtime_first">취침 시간을 정하면 기록 시작</string>
+    <string name="nights_of">%1$s일 중 %2$s일</string>
+    <string name="moved_ahead">그날 전에 미룬 일정</string>
+    <string name="not_missed">놓침으로 세지 않음</string>
+    <string name="figures_empty">모두 숨겼어요. ‘편집’을 눌러 고르세요.</string>
+    <string name="how_counted">계산 방식</string>
+    <string name="slot_spoken">%1$s, %2$s회 중 %3$s회 놓침</string>
+    <string name="slot_hint">놓침 / 예정, 시간을 정한 할 일만</string>
+    <string name="rate_about">놓침률 계산 방식</string>
+    <string name="rate_about_1">놓침률 = 놓친 일 ÷ 예정된 일. 예정된 일은 날짜를 정한 할 일이고, 그날이 지나야 계산돼요. 오늘 못 한 일은 내일부터 놓침으로 기록돼요.\n</string>
+    <string name="rate_about_2">하루 이상 지나서 끝내면 늦게 완료예요. 건너뛰면 휴가, 미리 날짜를 바꾸면 일정 변경이고, 둘 다 놓침률에 들어가지 않아요. 날짜가 지난 뒤에 옮기면 원래 날은 그대로 놓침이에요.\n</string>
+    <string name="rate_about_3">완료 표시를 잊었다면 %1$s일 안에 늦게 완료로 바꿀 수 있어요. 아프거나 일이 있었다면 %2$s일 안에 휴가 처리할 수 있어요.\n</string>
+    <string name="rate_about_4">하루에 여러 번 하는 일(예: 2시간마다 물 마시기)은 ‘할 일별’에만 나오고 합계에서는 빠져요. 날짜가 없는 할 일은 세지 않아요.</string>
+    <string name="nothing_due">이 기간에는 예정된 일이 없어요</string>
+    <string name="sort_by">%1$s 기준 정렬</string>
+    <string name="collapse">접기</string>
+    <string name="last_ten">최근 10회 보기</string>
+    <string name="item_spoken">%1$s, 예정 %2$s회, 놓침 %3$s회, 놓침률 %4$s%%, %5$s회 연속</string>
+    <plurals name="missed_in_a_row">
+        <item quantity="other">%1$d회 연속 놓침</item>
+    </plurals>
+    <string name="hourly_note">하루 여러 번, 합계 제외</string>
+    <string name="recent_spoken">최근: %1$s</string>
+    <string name="letter_missed">놓</string>
+    <string name="letter_late">늦</string>
+    <string name="letter_excused">휴</string>
+    <string name="item_counts">제때 %1$s, 늦게 완료 %2$s, 휴가 %3$s, 일정 변경 %4$s</string>
+    <string name="make_smaller">더 작게 줄이기</string>
+    <string name="see_records">기록 보기</string>
+    <string name="show_only_this">이것만 보기</string>
+    <plurals name="can_excuse">
+        <item quantity="other">%1$d개는 아직 휴가 처리할 수 있어요</item>
+    </plurals>
+    <string name="excuse_these">모두 휴가 처리</string>
+    <string name="none_missed">놓친 일이 없어요. 잘했어요</string>
+    <string name="no_records_like_it">해당하는 기록이 없어요</string>
+    <string name="drop_filter">필터 해제</string>
+    <string name="only_showing">%1$s만 보기</string>
+    <string name="handle">변경</string>
+    <string name="late_by_time">%1$s 늦음</string>
+    <string name="actually_done">사실 했어요</string>
+    <string name="excuse">휴가 처리</string>
+    <string name="planted_days">나무 심은 날</string>
+    <plurals name="out_of_days">
+        <item quantity="other">전체 %1$d일</item>
+    </plurals>
+    <string name="average_round">회당 평균</string>
+    <string name="longest_minutes">최장 %1$s분</string>
+    <string name="average_day">하루 평균</string>
+    <string name="empty_days_count">집중하지 않은 날 포함</string>
+    <plurals name="previous_days">
+        <item quantity="other">이전 %1$d일</item>
+    </plurals>
+    <string name="more_by">이번에 %1$s 늘어남</string>
+    <string name="less_by">이번에 %1$s 줄어듦</string>
+    <string name="spent_on">집중한 할 일</string>
+    <string name="no_focus_records">집중 기록이 없어요</string>
+    <string name="every_round">집중 기록</string>
+    <string name="round_line">%1$s %2$s, %3$s</string>
+
+    <!-- SleepSection -->
+    <plurals name="archive_nights">
+        <item quantity="other">보관함 %1$d일</item>
+    </plurals>
+    <string name="sleep_off_hint">켜면 매일 밤 얼마나 잤는지 여기에 나와요.</string>
+    <string name="sleep_all_archived">이 기간에는 통계에 넣을 밤이 없어요.</string>
+    <string name="sleep_no_records">아직 기록이 없어요. 내일 아침 휴대폰을 쓰고 나면 표시돼요.</string>
+    <string name="edit_night">이날 밤 편집</string>
+    <string name="advice">조언</string>
+    <string name="naps">낮잠</string>
+    <plurals name="more_naps">
+        <item quantity="other">%1$d회 더 있음</item>
+    </plurals>
+    <string name="measures">지표</string>
+    <string name="goal_is">목표 %1$s</string>
+    <string name="before_bed">자기 전 쓴 앱</string>
+    <string name="later_by_min">%1$s분 늦게 잠</string>
+    <string name="earlier_by_min">%1$s분 일찍 잠</string>
+    <plurals name="app_nights">
+        <item quantity="other">%1$d일 · %2$s분</item>
+    </plurals>
+    <string name="each_night">날짜별 수면</string>
+    <string name="nothing_this_night">이날 밤은 기록이 없어요</string>
+    <string name="see_night">이날 밤 보기</string>
+    <string name="points">%1$s점</string>
+    <string name="yesterday">어제</string>
+    <string name="not_sure">불확실</string>
+    <string name="woken_by_alarm">알람으로 깸</string>
+    <string name="count_it">포함</string>
+    <string name="dont_count">제외</string>
+    <string name="avg_onset">평균 잠든 시각</string>
+    <string name="need_four_nights">변동 폭은 4일부터 표시</string>
+    <string name="swing_of">변동 폭 %1$s</string>
+    <string name="avg_onset_about">매일 밤 잠든 시각의 평균이에요. 휴대폰을 내려놓고 12분 뒤에 잠든 것으로 계산해요.</string>
+    <string name="avg_wake">평균 깬 시각</string>
+    <plurals name="nights_average">
+        <item quantity="other">%1$d일 평균</item>
+    </plurals>
+    <string name="avg_wake_about">알람, 잠금 해제, 충전기 분리 중 가장 먼저 일어난 때를 깬 시각으로 봐요.</string>
+    <plurals name="nights">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <string name="no_bedtime">취침 시간을 먼저 설정</string>
+    <plurals name="of_nights">
+        <item quantity="other">%1$d일 중</item>
+    </plurals>
+    <plurals name="nights_in_a_row">
+        <item quantity="other">%1$d일 연속</item>
+    </plurals>
+    <string name="on_time_bed_about">계획한 시간에서 30분 안에 잠들면 제때 취침이에요.</string>
+    <string name="sleep_debt">수면 빚</string>
+    <string name="no_debt">없음</string>
+    <string name="last_seven_nights">최근 7일</string>
+    <string name="sleep_debt_about">매일 밤 모자란 잠을 더한 값이에요. 더 잔 시간은 절반만 갚은 것으로 쳐요. 하루 %1$s 기준이에요.</string>
+    <string name="regularity">규칙성</string>
+    <string name="very_regular">매우 규칙적</string>
+    <string name="fairly_regular">꽤 규칙적</string>
+    <string name="irregular">불규칙</string>
+    <string name="need_more_nights">며칠 연속 기록 필요</string>
+    <string name="regularity_about">24시간 간격으로 같은 시각에 자거나 깨어 있는 상태가 얼마나 일치하는지예요. 100점 만점이에요.</string>
+    <string name="jetlag">쉬는 날 시차</string>
+    <string name="later_than_workdays">평일보다 늦음</string>
+    <string name="earlier_than_workdays">평일보다 빠름</string>
+    <string name="need_both_days">평일과 쉬는 날 기록 필요</string>
+    <string name="jetlag_about">쉬는 날 수면 중간 시각이 평일보다 얼마나 늦은지예요. 1시간이 넘으면 월요일이 시차 적응처럼 힘들어요.</string>
+    <string name="past_bedtime">취침 시간 이후 사용</string>
+    <string name="per_night">하룻밤 평균</string>
+    <string name="past_bedtime_about">취침 시간부터 휴대폰을 내려놓을 때까지 화면을 켜 둔 시간이에요.</string>
+    <string name="woke_at_night">밤에 깸</string>
+    <plurals name="snoozed">
+        <item quantity="other">알람 후 다시 잠 %1$d회</item>
+    </plurals>
+    <string name="unlocked_phone">휴대폰 잠금 해제 기준</string>
+    <string name="woke_at_night_about">잠든 뒤 휴대폰 잠금을 푼 횟수예요. 알림으로 화면이 켜진 건 세지 않아요.</string>
+    <string name="chronotype">수면 유형</string>
+    <string name="natural_mid">자연 수면 중간 시각 %1$s</string>
+    <string name="chronotype_about">알람 없이 잔 쉬는 날의 수면 중간 시각으로 계산하고, 몰아 잔 시간은 뺐어요.</string>
+    <string name="avg_score">평균 점수</string>
+    <string name="out_of_100">100점 만점</string>
+    <string name="score_about">수면 시간 40, 제때 취침 25, 편안한 밤 20, 제때 휴대폰 내려놓기 15.</string>
+    <string name="up_all_night">밤새 휴대폰을 썼어요</string>
+    <string name="enough_goal">충분히 잤어요. 목표 %1$s</string>
+    <string name="below_goal">목표보다 %1$s 부족해요</string>
+    <string name="awake_at_alarm">%1$s에 깸 (알람)</string>
+    <string name="score_length">수면 시간</string>
+    <string name="score_calm">편안한 밤</string>
+    <string name="score_screen">제때 휴대폰 내려놓기</string>
+    <string name="against_plan">계획 대비</string>
+    <string name="late_fact">%1$s 늦음</string>
+    <string name="early_fact">%1$s 빠름</string>
+    <string name="right_on_time">딱 맞음</string>
+    <string name="still_using">취침 시간 이후 사용</string>
+    <string name="used_before_bed">자기 전 사용</string>
+    <string name="forced_locks">강제 잠금</string>
+    <string name="phone_moved">잠든 뒤 휴대폰 움직임</string>
+    <string name="awake_used">휴대폰 %1$s분 사용</string>
+    <string name="awake_focused">일어나서 %1$s분 집중</string>
+    <string name="awake_alarm">알람이 울린 뒤 다시 잠</string>
+    <string name="awake_glance">잠깐 확인</string>
+    <string name="awake_moved">화면을 끈 채 %1$s분 들고 다님</string>
+    <string name="awake_desk">컴퓨터 %1$s분 사용</string>
+    <string name="why_edited">직접 수정했어요</string>
+    <string name="why_screen">화면은 켜져 있었지만 %1$s부터 만진 흔적이 없어 그때 잠든 것으로 봤어요</string>
+    <string name="why_sensed">밤새 움직임을 기록했어요</string>
+    <string name="why_onset">휴대폰을 일찍 내려놓아서 잠든 시각은 추정이에요</string>
+    <string name="why_wake">휴대폰을 한참 뒤에 만져서 깬 시각은 추정이에요</string>
+    <string name="why_blind">밤중에 휴대폰이 꺼져 있던 때가 있어요</string>
+    <string name="why_unsure">잠든 것처럼 보이는 구간이 더 있어요</string>
+    <string name="sentence">%1$s.</string>
+    <string name="how_measured">측정 방식</string>
+    <string name="how_measured_1">화면 켜짐, 잠금 해제, 앱 사용 기록에서 밤중 가장 길게 조용했던 구간을 찾아요.\n</string>
+    <string name="how_measured_2">감지를 켜면 휴대폰이 움직였는지, 화면을 만졌는지도 확인해요. 영상을 틀어 놓고 잠들어도 알 수 있어요.\n</string>
+    <string name="how_measured_3">낮잠도 기록해요. 휴대폰이 가만히 있었는지, 전날 잠이 부족했는지, 오후 시간대인지를 함께 봐요. 확실하지 않으면 물어보고, 답은 다음에 참고해요.\n</string>
+    <string name="how_measured_4">휴대폰을 두고 TV를 보면 잠든 것으로 보일 수 있어요. 잘못된 날은 눌러서 고치세요.\n</string>
+    <string name="how_measured_5">데이터는 이 휴대폰에만 저장돼요.</string>
+    <string name="save_night">이날 밤 저장</string>
+    <string name="save_changes">변경 사항 저장</string>
+    <string name="put_back_stats">통계에 포함</string>
+    <string name="skip_night">통계에서 제외</string>
+    <string name="reset_night">자동으로 되돌리기</string>
+    <string name="night_fill_in">이날 밤은 인식하지 못했어요. 직접 입력할 수 있어요.</string>
+    <string name="night_archived">이날 밤은 보관함에 있어 통계에서 빠져요.</string>
+    <string name="woke_up">깸</string>
+    <string name="archive">보관함</string>
+    <string name="archive_empty">보관함이 비어 있어요.</string>
+    <string name="archive_about">통계에서 제외한 밤을 여기에 모아 둬요.</string>
+    <string name="archive_line">%1$s~%2$s, %3$s</string>
+    <string name="put_back">되돌리기</string>
+    <string name="earlier_30">%1$s 30분 앞당기기</string>
+    <string name="earlier_5">%1$s 5분 앞당기기</string>
+    <string name="later_5">%1$s 5분 늦추기</string>
+    <string name="later_30">%1$s 30분 늦추기</string>
+    <string name="need_title">하룻밤에 얼마나 자고 싶나요?</string>
+    <string name="need_spoken">수면 목표 %1$s</string>
+    <string name="need_from_schedule">설정한 수면 일정의 길이로 계산해요.</string>
+    <string name="schedule_is">설정한 수면 일정은 %1$s이에요.</string>
+    <plurals name="need_estimate">
+        <item quantity="other">알람 없이 깬 %1$d일을 보면 %2$s 정도 자야 해요.</item>
+    </plurals>
+    <string name="change_to">%1$s으로 변경</string>
+    <string name="use_schedule">수면 일정 기준으로 되돌리기</string>
+    <string name="tracking_on_about">매일 아침 한 번만 확인하고, 백그라운드에서 실행되지 않아요</string>
+    <string name="tracking_off_about">꺼져 있으면 아무 기록도 읽지 않아요</string>
+    <string name="sense_on">움직임과 터치 감지가 켜져 있어요.</string>
+    <string name="sense_waiting">감지가 아직 시작되지 않았어요. 나중에 다시 확인하세요.</string>
+    <string name="sense_update">가드 모듈을 업데이트하면 움직임과 터치도 함께 판단해요.</string>
+    <string name="lights_out">눕기</string>
+    <string name="tomorrow_night">내일 밤</string>
+    <string name="sleep_need">필요한 수면</string>
+    <string name="ideal_schedule">이상적인 수면 일정</string>
+    <string name="latest_rise">쉬는 날 가장 늦은 기상</string>
+    <string name="set_bedtime">취침 시간 설정</string>
+    <string name="set_goal">수면 목표 설정</string>
+
+    <!-- StatsScreen -->
+    <string name="stats_pick_view">통계, 볼 항목 선택</string>
+    <string name="stats_more">목표, 지표, 내보내기</string>
+    <plurals name="tasks">
+        <item quantity="other">%1$d개</item>
+    </plurals>
+    <string name="day_counts">제때 %1$s, 늦게 완료 %2$s, 놓침 %3$s</string>
+    <string name="no_record">기록 없음</string>
+    <string name="slept_for">%1$s 수면</string>
+    <string name="used_for">%1$s 사용, 오락 %2$s</string>
+    <string name="date_range_short">%1$s~%2$s일</string>
+    <string name="date_range">%1$s ~ %2$s</string>
+    <string name="miss_rate">놓침률</string>
+    <string name="slept_that_night">이날 밤 수면</string>
+    <string name="average_night">하룻밤 평균 수면</string>
+    <string name="fun_share">오락 비율</string>
+    <string name="nothing_planned">계획 없음</string>
+    <string name="no_records_yet">아직 기록 없음</string>
+    <string name="see_whole_period">전체 기간</string>
+    <string name="nothing_this_day_short">이날은 기록이 없어요</string>
+    <string name="usage_chart_hint">앱마다 하루에 얼마나 썼는지 여기에 나와요</string>
+    <string name="average_use">하루 평균 %1$s 사용</string>
+    <plurals name="over_days">
+        <item quantity="other">%1$d일 한도 초과</item>
+    </plurals>
+    <string name="attend_hint">할 일에 날짜를 정하면 그날이 지난 뒤 여기에 나와요</string>
+    <string name="nothing_due_day">이날은 예정된 일이 없어요</string>
+    <string name="due_and_missed">예정 %1$s개, 놓침 %2$s개</string>
+    <string name="due_count">예정 %1$s개</string>
+    <plurals name="same_as_before">
+        <item quantity="other">이전 %1$d일과 같음</item>
+    </plurals>
+    <plurals name="points_up">
+        <item quantity="other">이전 %1$d일보다 %2$s포인트 높음</item>
+    </plurals>
+    <plurals name="points_down">
+        <item quantity="other">이전 %1$d일보다 %2$s포인트 낮음</item>
+    </plurals>
+    <string name="no_focus_day">이날은 집중하지 않았어요</string>
+    <string name="planted_day">나무를 심었어요</string>
+    <string name="no_trees_period">이 기간에는 심은 나무가 없어요</string>
+    <plurals name="rounds_average">
+        <item quantity="other">%1$d회, 회당 평균 %2$s분</item>
+    </plurals>
+    <string name="sleep_chart_hint">수면 기록을 켜면 매일 밤 잔 시간이 여기에 나와요</string>
+    <string name="asleep_awake">%1$s에 잠듦, %2$s에 깸</string>
+    <plurals name="average_of_nights">
+        <item quantity="other">%1$d일 평균</item>
+    </plurals>
+    <string name="average_asleep_awake">평균 %1$s에 잠듦, %2$s에 깸</string>
+    <plurals name="slept_more">
+        <item quantity="other">이전 %1$d일보다 %2$s 더 잠</item>
+    </plurals>
+    <plurals name="slept_less">
+        <item quantity="other">이전 %1$d일보다 %2$s 덜 잠</item>
+    </plurals>
+    <string name="period_back">이전 기간</string>
+    <string name="pick_period">기간 선택</string>
+    <string name="period_forward">다음 기간</string>
+    <string name="custom">직접 선택</string>
+
+    <!-- StatsSheets -->
+    <string name="tap_first_day">첫날을 누르세요</string>
+    <string name="view_period">%1$s 보기</string>
+    <plurals name="view_period_days">
+        <item quantity="other">%2$s 보기(%1$d일)</item>
+    </plurals>
+    <string name="which_period">어느 기간을 볼까요?</string>
+    <string name="this_month">이번 달</string>
+    <string name="last_month">지난달</string>
+    <string name="last_7_days">최근 7일</string>
+    <string name="last_30_days">최근 30일</string>
+    <string name="last_90_days">최근 90일</string>
+    <string name="this_week_period">이번 주</string>
+    <string name="last_week_period">지난주</string>
+    <string name="this_year">올해</string>
+    <string name="tap_last_day">마지막 날을 누르거나 이날만 보세요</string>
+    <string name="tap_again">날짜를 눌러 다시 고르고, 옆으로 밀어 달을 바꾸세요</string>
+    <string name="which_tasks">어떤 할 일을 볼까요?</string>
+    <string name="single_task">할 일 하나만 보기</string>
+    <plurals name="recorded_times">
+        <item quantity="other">기록 %1$d회</item>
+    </plurals>
+    <string name="miss_goal">놓침률 목표</string>
+    <string name="percent_or_less">% 이하</string>
+    <string name="miss_goal_spoken">놓침률 목표 %1$s퍼센트</string>
+    <string name="goal_no_data">최근 30일 동안 예정된 일이 없었어요. 지금 정해 두면 앞으로 이 목표에 맞춰 알려요.</string>
+    <string name="goal_met">최근 30일 동안 예정된 일 %1$s개 중 %2$s개까지 놓쳐도 돼요. 지금 %3$s개를 놓쳐 목표를 지키고 있어요.</string>
+    <string name="goal_not_met">최근 30일 동안 예정된 일 %1$s개 중 %2$s개까지 놓쳐도 돼요. 지금 %3$s개를 놓쳐 %4$s개를 넘겼어요.</string>
+    <string name="which_figures">표시할 지표</string>
+    <string name="move_up">앞으로 이동</string>
+    <string name="move_down">뒤로 이동</string>
+    <string name="stats_title">통계</string>
+    <string name="goal_value">%1$s%% 이하</string>
+    <string name="all_hidden">모두 숨김</string>
+    <string name="figures_and_more">%1$s 등 %2$s개</string>
+    <string name="fun_limit">오락 한도</string>
+    <string name="fun_limit_warn">%1$s%%, 넘으면 알림</string>
+    <string name="fun_limit_quiet">%1$s%%, 알림 없음</string>
+    <string name="export_details">상세 기록 내보내기</string>
+    <string name="export_details_about">모든 기록을 Excel, Numbers, Sheets용으로 저장</string>
+    <string name="weekly_brief_short">월요일 아침에 지난주 결과를 알려요</string>
+
+    <!-- StatsState -->
+    <string name="metric_attend">할 일</string>
+    <string name="apps">앱</string>
+    <string name="overview">개요</string>
+    <string name="section_items">할 일별</string>
+    <string name="section_records">기록</string>
+    <string name="scope_all">모든 할 일</string>
+    <string name="scope_must">필수만</string>
+    <string name="kind_all">전체</string>
+    <string name="missed">놓침</string>
+    <string name="made_up">늦게 완료</string>
+    <string name="kind_tardy">지연</string>
+    <string name="excused">휴가</string>
+    <string name="moved">일정 변경</string>
+    <string name="on_time">제때</string>
+    <string name="sort_name">할 일</string>
+    <string name="sort_due">예정</string>
+    <string name="sort_streak">연속</string>
+
+    <!-- App usage section -->
+    <string name="usage_title">매일 어떤 앱을 썼는지 보기</string>
+    <string name="usage_about">시스템의 사용 기록을 읽어야 해요. 데이터는 휴대폰에만 남아요.</string>
+    <string name="turn_on">켜기</string>
+    <string name="usage_none">아직 기록이 없어요. 휴대폰을 잠시 쓰고 다시 확인하세요.</string>
+    <string name="usage_off">켜면 앱마다 하루에 얼마나 썼는지 볼 수 있어요.</string>
+    <string name="share_of_time">비율</string>
+    <string name="never_over">한도를 넘은 날 없음</string>
+    <string name="not_over">한도 이내</string>
+    <string name="limit_is">한도 %1$s%%</string>
+    <string name="only_this_day">이날만 보기</string>
+    <string name="use_day_spoken">%1$s, %2$s 사용, 오락 %3$s%%</string>
+    <string name="over_limit">한도 초과</string>
+    <plurals name="rest_apps">
+        <item quantity="other">%1$d개 더 보기</item>
+    </plurals>
+    <string name="change_class">분류 변경</string>
+    <string name="usage_how_1">앱이 화면에 떠 있던 시간만 세요. 홈 화면, 잠금 화면, Kantodo는 빼요.\n</string>
+    <string name="usage_how_2">오락 비율 = 오락 ÷ 전체. %1$s%% 이상이면서 %2$s분을 채우면 한도 초과예요.\n</string>
+    <string name="usage_how_3">학습과 기타 앱에는 한도가 없어요. 분류가 잘못됐으면 앱을 눌러 바꾸세요.</string>
+    <string name="fun_limit_spoken">오락 한도 %1$s퍼센트</string>
+    <string name="fun_floor">최소 사용 시간</string>
+    <string name="fun_floor_spoken">오락을 %1$s분 넘게 쓰면 계산</string>
+    <string name="warn_over">한도를 넘으면 알림</string>
+    <string name="warn_over_about">그 뒤로 30분 늘 때마다 다시 알려요</string>
+    <string name="class_about">오락에는 한도가 있어요. 학습과 기타 앱에는 없어요.</string>
+
+    <!-- FlexSheet -->
+    <string name="flex_apply">적용</string>
+    <string name="flex_reset">원래대로</string>
+    <string name="next_as_usual">다음부터는 그대로</string>
+    <string name="push_back">뒤로 미루기</string>
+    <string name="this_time_length">이번 소요 시간</string>
+    <string name="all_later">모두 %1$s 뒤로</string>
+    <string name="all_earlier">모두 %1$s 앞으로</string>
+    <string name="during_sleep">수면 시간과 겹쳐요.</string>
+    <plurals name="some_during_sleep">
+        <item quantity="other">할 일 %1$d개가 수면 시간과 겹쳐요.</item>
+    </plurals>
+    <plurals name="rest_earlier">
+        <item quantity="other">이후 %1$d개도 앞당김</item>
+    </plurals>
+    <plurals name="rest_later">
+        <item quantity="other">이후 %1$d개도 미룸</item>
+    </plurals>
+    <plurals name="rest_earlier_done">
+        <item quantity="other">이후 할 일 %1$d개를 앞당겼어요</item>
+    </plurals>
+    <plurals name="rest_later_done">
+        <item quantity="other">이후 할 일 %1$d개를 미뤘어요</item>
+    </plurals>
+    <string name="reset_done">원래 계획으로 되돌림</string>
+    <string name="today_at">오늘 %1$s에 시작</string>
+    <string name="today_for">오늘 %1$s 동안</string>
+    <string name="today_changed">오늘만 변경됨</string>
+    <string name="shorter">더 짧게</string>
+    <string name="longer">더 길게</string>
+
+    <!-- TodayScreen -->
+    <string name="more_settings">가져오기, 내보내기, 알림 설정</string>
+    <string name="muted">Kantodo 알림이 꺼져 있어서 알림을 받을 수 없어요.</string>
+    <string name="open_settings">켜기</string>
+    <string name="see_which_apps">어떤 앱인지 보기</string>
+    <string name="today_fun">오늘 오락 비율은 %1$s%%, 지금까지 %2$s 썼어요.</string>
+    <string name="look">보기</string>
+    <string name="today_must">오늘의 필수 할 일</string>
+    <string name="empty_today">더하기 버튼을 눌러 오늘 가장 중요한 일 하나를 적으세요.</string>
+    <string name="no_must_today">아직 없어요. 가장 중요한 할 일을 길게 눌러 필수로 설정하세요.</string>
+    <string name="move_to_today">오늘로 이동</string>
+    <string name="other_plans">그 밖의 할 일</string>
+    <string name="anytime">시간 날 때</string>
+    <string name="open_sleep">수면 설정 열기</string>
+    <string name="bed_when">몇 시에 자나요?</string>
+    <string name="bed_when_about">설정하면 그 시간에 화면이 회색으로 바뀌어요</string>
+    <string name="until_bed">취침까지 %1$s</string>
+    <string name="gray_from_to">%1$s 회색 화면, %2$s 해제</string>
+    <string name="open_stats">통계 열기</string>
+    <string name="week_perfect">7일 동안 놓친 일 없음</string>
+    <string name="week_missed">최근 7일 놓침률 %1$s%%</string>
+    <string name="week_from_today">오늘부터 기록해요</string>
+    <plurals name="week_all_done">
+        <item quantity="other">%1$d개 모두 완료</item>
+    </plurals>
+    <string name="week_counts">예정 %1$s개, 놓침 %2$s개</string>
+
+    <!-- Summaries -->
+    <string name="lead_on_time">정시</string>
+    <string name="lead_ahead">%1$s 전</string>
+    <string name="brief_missed_more">어제 놓친 일 %1$s개: %2$s 등</string>
+    <string name="brief_missed">어제 놓친 일 %1$s개: %2$s</string>
+    <plurals name="brief_overdue">
+        <item quantity="other">밀린 할 일 %1$d개가 남아 있어요</item>
+    </plurals>
+    <string name="brief_empty">오늘은 계획이 없어요</string>
+    <string name="brief_empty_about">1분만 들여 가장 중요한 일 하나를 정하세요.</string>
+    <plurals name="brief_must">
+        <item quantity="other">오늘 할 일 %1$d개, 필수 %2$s개</item>
+    </plurals>
+    <plurals name="brief_today">
+        <item quantity="other">오늘 할 일 %1$d개</item>
+    </plurals>
+    <plurals name="brief_also_overdue">
+        <item quantity="other">밀린 할 일 %1$d개 더 있음</item>
+    </plurals>
+    <string name="brief_focused">%1$s분 집중했어요.</string>
+    <plurals name="brief_all_done">
+        <item quantity="other">오늘 할 일 %1$d개를 모두 끝냈어요</item>
+    </plurals>
+    <string name="rest_early">일찍 쉬세요.</string>
+    <plurals name="brief_must_left">
+        <item quantity="other">필수 할 일 %1$d개가 남았어요</item>
+    </plurals>
+    <plurals name="brief_left">
+        <item quantity="other">오늘 할 일 %1$d개가 남았어요</item>
+    </plurals>
+
+    <!-- ExchangeC -->
+    <string name="yes">예</string>
+
+    <!-- Repeat hints -->
+    <string name="hint_days_off">쉬는 날에도 할까요?</string>
+    <string name="hint_days_off_do">평일만</string>
+    <string name="hint_holiday">공휴일과 겹치면?</string>
+    <string name="hint_holiday_do">공휴일 건너뛰기</string>
+    <string name="hint_pay">쉬는 날과 겹치면?</string>
+    <string name="hint_pay_do">직전 평일로 당기기</string>
+
+    <!-- Sleep advice -->
+    <plurals name="tip_sleepless">
+        <item quantity="other">거의 못 잔 날이 %1$d일 있어요. 낮에 몰아 자지 말고 밤에 제때 누우세요.</item>
+    </plurals>
+    <string name="tip_debt">7일 동안 잠이 %1$s 부족했어요. 일찍 누워서 며칠에 나눠 채우세요.</string>
+    <string name="tip_past_bed">취침 시간이 지나고도 휴대폰을 %1$s분 더 썼어요.</string>
+    <string name="tip_past_bed_app">취침 시간이 지나고도 휴대폰을 %1$s분 더 썼어요(주로 %2$s).</string>
+    <string name="tip_late">%1$s일 중 %2$s일만 제때 취침했고, 평균 %3$s에 잠들었어요.</string>
+    <plurals name="tip_app">
+        <item quantity="other">자기 전에 %2$s 앱을 쓴 %1$d일은 평균 %3$s분 늦게 잠들었어요.</item>
+    </plurals>
+    <string name="tip_next_day">덜 잔 다음 날은 놓침률이 %1$s%%, 충분히 잔 다음 날은 %2$s%%예요.</string>
+    <string name="tip_jetlag">쉬는 날에는 수면 시간이 %1$s 밀려요. 매주 시차를 겪는 셈이에요.</string>
+    <string name="tip_swing">잠드는 시각이 %1$s씩 들쭉날쭉해요. 일어나는 시간부터 고정하세요.</string>
+    <string name="tip_drift">잠드는 시각이 매주 %1$s분씩 늦어져요. 이제 앞당길 때예요.</string>
+    <plurals name="tip_checks">
+        <item quantity="other">밤에 휴대폰을 %1$d번 봤어요. 손이 닿지 않는 곳에 두세요.</item>
+    </plurals>
+    <plurals name="tip_snooze">
+        <item quantity="other">알람이 울린 뒤 다시 잔 날이 %1$d일이에요. 휴대폰을 더 멀리 두세요.</item>
+    </plurals>
+    <plurals name="tip_long_naps">
+        <item quantity="other">1시간 30분 넘게 낮잠을 %1$d번 잤어요. 그러면 밤에 잠들기 더 어려워요. 낮잠은 30분이면 충분해요.</item>
+    </plurals>
+    <string name="tip_short">하루 평균 %1$s 잤어요. %2$s 부족해요.</string>
+    <plurals name="tip_streak">
+        <item quantity="other">%1$d일 연속 제때 취침했어요. 오늘 밤도 이어 가세요.</item>
+    </plurals>
+    <string name="tip_better">이전보다 %1$s 더 자고 있어요.</string>
+    <string name="can_sleep_full">%1$s 잘 수 있어요.</string>
+    <plurals name="rhythm_step">
+        <item quantity="other">매일 밤 %2$s분씩 앞당기면 %1$d일 뒤 %3$s에 잠들 수 있어요.</item>
+    </plurals>
+    <string name="rhythm_debt">수면 빚이 %1$s 있으니 오늘 밤은 %2$s분 일찍 누우세요.</string>
+    <string name="rhythm_unknown">3일만 기록하면 내 리듬에 맞춰 조정해요.</string>
+    <string name="rhythm_good">지금처럼 유지하세요.</string>
+    <string name="go_to_bed_now">지금 눕기</string>
+    <string name="bed_before">오늘 밤 %1$s 전에 눕기</string>
+    <string name="can_sleep">%1$s 수면 가능</string>
+    <string name="alarm_tomorrow">내일 아침 %1$s 알람</string>
+    <string name="morning_none">어젯밤에 거의 못 잤어요. 오늘은 무리하지 말고 밤에 제때 누우세요.</string>
+    <string name="morning_night">어젯밤 %1$s에 잠들어 %2$s에 깸, %3$s 수면</string>
+    <string name="morning_short">필요한 잠보다 %1$s 부족</string>
+    <string name="morning_late">계획보다 %1$s 늦음</string>
+    <string name="morning_used">취침 시간 이후 휴대폰 %1$s분 사용</string>
+    <string name="mostly">주로 %1$s</string>
+    <string name="weekly_sleep">하룻밤 평균 %1$s 수면</string>
+    <string name="weekly_on_time">%1$s일 중 %2$s일 제때 취침</string>
+    <string name="type_early">아침형</string>
+    <string name="type_late">저녁형</string>
+    <string name="type_middle">중간형</string>
+    <string name="level_sure">정확한 결과예요.</string>
+    <string name="level_fair">대체로 정확한 결과예요.</string>
+    <string name="level_guess">추정한 결과예요.</string>
+
+    <!-- Discipline statistics -->
+    <plurals name="tip_missed">
+        <item quantity="other">“%2$s” 할 일을 %1$d번 연속 놓쳤어요. 10분만 하는 식으로 줄이거나 시간을 바꿔 보세요.</item>
+    </plurals>
+    <string name="tip_slot">%1$s에 가장 자주 놓쳐요. %2$s번 중 %3$s번이에요. 중요한 일은 이때를 피하세요.</string>
+    <string name="tip_delay">끝낸 일의 절반 이상이 제시간을 넘겼고 평균 %1$s 늦었어요. 시작 시간을 조금 늦추거나 미리 알림을 앞당기세요.</string>
+    <plurals name="tip_moved">
+        <item quantity="other">일정을 %1$d번 변경했어요. 자꾸 미루는 일은 작게 나누거나 지우세요.</item>
+    </plurals>
+    <plurals name="tip_nights">
+        <item quantity="other">잠긴 뒤에도 휴대폰을 계속 집어 든 날이 %1$d일이에요. 손이 닿지 않는 곳에서 충전해 보세요.</item>
+    </plurals>
+    <string name="tip_improved">놓침률이 이전 기간보다 %1$s포인트 낮아졌어요. 이대로 계속하세요.</string>
+    <string name="weekly_made_up">늦게 완료 %1$s개</string>
+    <string name="weekly_up">그 전주보다 %1$s포인트 높음</string>
+    <string name="weekly_down">그 전주보다 %1$s포인트 낮음</string>
+    <string name="weekly_most_missed">가장 많이 놓친 일: %1$s, %2$s회 중 %3$s회</string>
+    <string name="weekly_best">가장 꾸준한 일: %1$s, %2$s회 연속</string>
+    <string name="weekly_focus">%1$s 집중</string>
+    <string name="weekly_title_good">지난주 놓침률 %1$s%%, 목표 달성</string>
+    <string name="weekly_title">지난주 놓침률 %1$s%%, 목표 %2$s%%</string>
+    <plurals name="press_missed">
+        <item quantity="other">%1$d번 연속 놓쳤어요.</item>
+    </plurals>
+    <string name="press_again">지난번에 놓쳤어요. 이번에는 놓치지 마세요.</string>
+    <plurals name="press_streak">
+        <item quantity="other">%1$d번 연속 해냈어요. 오늘 끊지 마세요.</item>
+    </plurals>
+
+    <!-- App usage -->
+    <string name="zero_minutes">0분</string>
+    <string name="under_a_minute">1분 미만</string>
+    <string name="fun_warning">오늘 오락 비율 %1$s%%</string>
+    <string name="so_far">지금까지 %1$s</string>
+    <string name="fun_evening">오늘 오락 %1$s, %2$s%%</string>
+
+    <!-- System -->
+    <string name="lang">ko</string>
+    <string name="day_after">모레</string>
+    <string name="import_to">Kantodo로 가져오기</string>
+    <string name="focus_service">집중 시간을 재고, 사용자가 앱을 나가면 일시정지해요</string>
+    <string name="holiday_calendar">중국 공휴일</string>
+    <string name="holiday_calendar_about">쉬는 날과 대체 근무일을 공식 일정에 맞춰요</string>
+    <string name="language">언어</string>
+    <string name="language_system">시스템 설정</string>
+    <string name="general">일반</string>
+
+    <!-- Rules and labels -->
+    <string name="list_comma">", "</string>
+    <string name="sentence_gap">" "</string>
+    <string name="every_hour">매시간</string>
+    <string name="every_day">매일</string>
+    <string name="every_week">매주</string>
+    <string name="every_month">매월</string>
+    <string name="every_year">매년</string>
+    <plurals name="every_n_minutes">
+        <item quantity="other">%1$d분마다</item>
+    </plurals>
+    <plurals name="every_n_hours">
+        <item quantity="other">%1$d시간마다</item>
+    </plurals>
+    <plurals name="every_n_days">
+        <item quantity="other">%1$d일마다</item>
+    </plurals>
+    <plurals name="every_n_weeks">
+        <item quantity="other">%1$d주마다</item>
+    </plurals>
+    <plurals name="every_n_months">
+        <item quantity="other">%1$d개월마다</item>
+    </plurals>
+    <plurals name="every_n_years">
+        <item quantity="other">%1$d년마다</item>
+    </plurals>
+    <string name="every_workday">평일마다</string>
+    <string name="every_day_off">쉬는 날마다</string>
+    <string name="every_weekend">주말마다</string>
+    <string name="every_week_on">매주 %1$s요일</string>
+    <string name="n_weeks_on">%1$s %2$s요일</string>
+    <string name="month_on">%1$s %2$s</string>
+    <string name="month_day">%1$s일</string>
+    <string name="month_last_day">마지막 날</string>
+    <string name="nth_first">첫 번째 %1$s</string>
+    <string name="nth_second">두 번째 %1$s</string>
+    <string name="nth_third">세 번째 %1$s</string>
+    <string name="nth_fourth">네 번째 %1$s</string>
+    <string name="nth_fifth">다섯 번째 %1$s</string>
+    <string name="nth_last">마지막 %1$s</string>
+    <string name="only_on">%1$s요일만</string>
+    <string name="day_range">%1$s~%2$s</string>
+    <string name="except_skip">%1$s 제외</string>
+    <string name="except_later">%1$s이면 미루기</string>
+    <string name="except_earlier">%1$s이면 당기기</string>
+    <string name="except_workdays">평일</string>
+    <string name="except_days_off">쉬는 날</string>
+    <string name="except_holidays">공휴일</string>
+    <string name="part_morning">아침</string>
+    <string name="part_forenoon">오전</string>
+    <string name="part_afternoon">오후</string>
+    <string name="part_evening">저녁</string>
+    <string name="day_and_part">%1$s요일 %2$s</string>
+    <string name="fig_punctual">정시 완료율</string>
+    <string name="fig_punctual_about">시간을 정한 할 일 중 그날 안에, 계획한 종료 시간을 30분 넘기지 않고 끝낸 비율이에요. 소요 시간이 없으면 30분으로 계산해요.</string>
+    <string name="fig_must">필수 완료율</string>
+    <string name="fig_must_about">필수로 정한 일 중 결국 끝낸 비율이에요. 늦게 완료한 것도 포함해요.</string>
+    <string name="fig_full">연속 달성</string>
+    <string name="fig_full_about">놓친 일 없이 이어진 날수예요. 계획이 없는 날은 세지 않고, 연속 기록도 끊기지 않아요.</string>
+    <string name="fig_delay">평균 지연</string>
+    <string name="fig_delay_about">정시에 끝내지 못한 일이 평균 얼마나 늦었는지예요.</string>
+    <string name="fig_focus">집중</string>
+    <string name="fig_focus_about">집중한 시간을 모두 더한 값이에요. 3분 미만은 세지 않아요.</string>
+    <string name="fig_nights">밤중 휴대폰 사용</string>
+    <string name="fig_nights_about">수면 시간에는 화면을 1분 쓸 때마다 휴대폰이 잠겨요. 모두 몇 번 잠겼는지예요.</string>
+    <string name="fig_moved">일정 변경</string>
+    <string name="fig_moved_about">그날이 오기 전에 미룬 횟수예요. 놓침으로 세지 않아요. 날짜가 지난 뒤에 옮기면 원래 날은 그대로 놓침이에요.</string>
+    <string name="fig_leave">휴가</string>
+    <string name="fig_leave_about">건너뛰었거나 나중에 휴가 처리한 일이에요. 놓침률에 들어가지 않아요.</string>
+    <string name="apps_fun">오락</string>
+    <string name="apps_study">학습</string>
+    <string name="apps_other">기타</string>
+    <string name="tree_camphor">녹나무</string>
+    <string name="tree_cherry">벚나무</string>
+    <string name="tree_maple">단풍나무</string>
+    <string name="tree_ginkgo">은행나무</string>
+    <string name="csv_date">날짜</string>
+    <string name="csv_weekday">요일</string>
+    <string name="csv_time">시간</string>
+    <string name="csv_task">할 일</string>
+    <string name="csv_result">결과</string>
+    <string name="csv_must">필수</string>
+    <string name="csv_done_at">완료 시간</string>
+    <string name="csv_late">늦음(분)</string>
+    <string name="tip_flight">신분증을 챙기고 미리 체크인하세요.</string>
+    <string name="tip_train">신분증을 챙기고 이동 시간을 넉넉히 잡으세요.</string>
+    <string name="tip_exam">필요한 물건을 먼저 가방에 넣으세요.</string>
+    <string name="tip_deadline">지금 시작하면 늦지 않아요.</string>
+    <string name="tip_appointment">가는 데 얼마나 걸리는지 확인하세요.</string>
+    <string name="tip_meeting">필요한 자료를 미리 열어 두세요.</string>
+    <string name="tip_other">하던 일을 마무리하고 넘어갈 준비를 하세요.</string>
+    <string name="holiday_new_year">신정</string>
+    <string name="holiday_spring">춘절</string>
+    <string name="holiday_qingming">청명절</string>
+    <string name="holiday_labour">노동절</string>
+    <string name="holiday_dragon_boat">단오절</string>
+    <string name="holiday_mid_autumn">중추절</string>
+    <string name="holiday_national">국경절</string>
+
+    <!-- Extra -->
+    <string name="reminders_title">알림</string>
+    <string name="filter_repeating">반복</string>
+    <string name="today_short">오늘</string>
+    <string name="tonight_short">오늘</string>
+    <string name="sort_rate">놓침률</string>
+</resources>

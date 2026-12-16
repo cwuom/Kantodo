@@ -6,7 +6,8 @@ A to-do app for Android with a sleep guard: at bedtime the screen turns gray and
 
 ## Features
 
-- Add tasks by typing one line, e.g. `water the plants every 3 days at 8pm for 15 min #home`
+- Add tasks by typing one line in everyday language
+- Interface and text recognition in English, Simplified and Traditional Chinese, Japanese, Korean, Spanish, French, German, Portuguese and Russian
 - Repeat rules that skip, postpone or move up when they hit workdays, days off or holidays
 - Tasks with a duration are checked in first and completed when the time is up
 - Pop-up reminders that wake the screen and repeat if ignored
@@ -14,6 +15,15 @@ A to-do app for Android with a sleep guard: at bedtime the screen turns gray and
 - Focus timer that pauses when you leave the app
 - Statistics for missed tasks, sleep and app usage, kept on the device
 - Import and export as ics, csv or plain text
+
+Examples of what gets recognised:
+
+| Input | Title | When |
+| :--- | :--- | :--- |
+| `remind me to call mom every Friday at 6pm` | call mom | Fridays at 18:00 |
+| `water the plants every 3 days at 8pm for 15 min #home` | water the plants | every 3 days at 20:00, 15 min |
+| `take vitamins at 8am and 8pm` | take vitamins | 8:00 and 20:00, added as two tasks |
+| `毎週月曜 19時 ジム 1時間` | ジム | Mondays at 19:00, 1 h |
 
 The sleep guard needs root and runs as a KernelSU module. Everything else works without it.
 
@@ -38,6 +48,8 @@ sh guard/android-ksu/pack.sh
 python3 guard/android-ksu/test/sim-test.py
 ```
 
+Android uses a different regex engine; `core/android-test.sh <serial>` runs the `core` tests on a device as well.
+
 `guard/android-ksu/emulator.sh <serial>` runs the guard script on an emulator without root, for use with debug builds.
 
 ## Layout
@@ -52,6 +64,6 @@ python3 guard/android-ksu/test/sim-test.py
 ## Notes
 
 - Android 12 or later, arm64. The glass effect needs Android 13
-- Workdays and holidays follow the mainland China calendar
+- The mainland China holiday calendar can be switched on or off in settings. When off, workdays are Monday to Friday
 - The gray screen cannot be ended early, except for two nights in any seven days
 - If the module misbehaves, press volume down more than three times once the boot animation appears to enter KernelSU safe mode, which disables modules

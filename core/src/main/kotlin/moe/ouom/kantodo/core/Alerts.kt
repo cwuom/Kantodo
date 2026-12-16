@@ -14,35 +14,34 @@ object Lead {
     fun weight(lead: Int) = if (lead == EVENING) 14 * 60 else lead
 
     fun text(lead: Int): String = when {
-        lead == EVENING -> "前一天 20:00"
-        lead == 0 -> "准时"
-        else -> "提前 ${span(lead)}"
+        lead == EVENING -> Txt.EVENING_BEFORE()
+        lead == 0 -> Txt.LEAD_ON_TIME()
+        else -> Txt.LEAD_AHEAD(span(lead))
     }
 
-    /** 写进导出文字里的说法，[QuickAdd] 能读回来。 */
-    internal fun phrase(lead: Int): String = if (lead == EVENING) "前一天" else "提前${span(lead).replace(" ", "")}"
-
     fun span(minutes: Int): String = when {
-        minutes >= 1440 && minutes % 1440 == 0 -> "${minutes / 1440} 天"
-        minutes < 60 -> "$minutes 分钟"
-        minutes % 60 == 0 -> "${minutes / 60} 小时"
-        else -> "${minutes / 60} 小时 ${minutes % 60} 分钟"
+        minutes >= 1440 && minutes % 1440 == 0 -> Qty.DAYS(minutes / 1440)
+        minutes < 60 -> Txt.MINUTES(minutes)
+        minutes % 60 == 0 -> Txt.HOURS(minutes / 60)
+        else -> Txt.HOURS_MINUTES(minutes / 60, minutes % 60)
     }
 }
 
-enum class Occasion(internal val words: Regex, internal val timed: List<Int>, internal val allDay: List<Int>, val tip: String) {
-    FLIGHT(Regex("航班|飞机|登机|机场|出国|值机"), listOf(Lead.EVENING, 180), listOf(Lead.EVENING), "带好证件，提前值机。"),
-    TRAIN(Regex("高铁|火车|动车|赶车|车站|大巴|出发|出差|旅行|旅游"), listOf(Lead.EVENING, 90), listOf(Lead.EVENING), "带好证件，留出路上的时间。"),
-    EXAM(Regex("考试|期中|期末|月考|笔试|面试|答辩|比赛|复试|四级|六级|考研|高考|中考|体检"), listOf(Lead.EVENING, 60), listOf(Lead.EVENING), "把要带的东西先放进包里。"),
-    DEADLINE(Regex("交(?!流|友|通|谈|往|换|接)|提交|上交|截止|ddl|deadline|到期|还款|还花呗|还信用卡|缴费|续费|报名|作业|论文|投稿"), listOf(120, 30), listOf(Lead.EVENING), "现在动手还来得及。"),
-    APPOINTMENT(Regex("医院|门诊|挂号|看病|看牙|复诊|约了|约会|见面|聚餐|聚会|电影|演出|演唱会|生日|接人|接孩子|接机"), listOf(60), listOf(Lead.EVENING), "看看路上要多久。"),
-    MEETING(Regex("开会|会议|例会|周会|组会|班会|早会|晚会|讲座|直播|上课|网课|[\\u4e00-\\u9fff]课(?:$|\\s)|培训|汇报|电话会"), listOf(15), emptyList(), "把要用的东西先打开。"),
-    QUICK(Regex("起床|睡觉|喝水|吃药|休息|站起来|活动一下|眼药水|打卡|关火|取快递"), emptyList(), emptyList(), ""),
-    OTHER(Regex("(?!)"), listOf(10), emptyList(), "收个尾，准备换过去。"),
+enum class Occasion(internal val topic: Topic?, internal val timed: List<Int>, internal val allDay: List<Int>, private val hint: Txt?) {
+    FLIGHT(Topic.FLIGHT, listOf(Lead.EVENING, 180), listOf(Lead.EVENING), Txt.TIP_FLIGHT),
+    TRAIN(Topic.TRAIN, listOf(Lead.EVENING, 90), listOf(Lead.EVENING), Txt.TIP_TRAIN),
+    EXAM(Topic.EXAM, listOf(Lead.EVENING, 60), listOf(Lead.EVENING), Txt.TIP_EXAM),
+    DEADLINE(Topic.DEADLINE, listOf(120, 30), listOf(Lead.EVENING), Txt.TIP_DEADLINE),
+    APPOINTMENT(Topic.APPOINTMENT, listOf(60), listOf(Lead.EVENING), Txt.TIP_APPOINTMENT),
+    MEETING(Topic.MEETING, listOf(15), emptyList(), Txt.TIP_MEETING),
+    QUICK(Topic.QUICK, emptyList(), emptyList(), null),
+    OTHER(null, listOf(10), emptyList(), Txt.TIP_OTHER),
     ;
 
+    val tip: String get() = hint?.invoke().orEmpty()
+
     companion object {
-        fun of(title: String): Occasion = title.lowercase().let { t -> entries.firstOrNull { it.words.containsMatchIn(t) } ?: OTHER }
+        fun of(title: String): Occasion = entries.firstOrNull { it.topic != null && title in it.topic } ?: OTHER
     }
 }
 
@@ -133,12 +132,12 @@ object Briefs {
     fun morning(tasks: List<Task>, today: LocalDate, missed: List<String> = emptyList()): Brief {
         val open = tasks.filter { !it.done && it.date == today }.sortedWith(compareBy({ it.time ?: LocalTime.MAX }, { !it.must }))
         val late = tasks.count { !it.done && it.date != null && it.date < today }
-        val absent = if (missed.isEmpty()) null else "昨天缺了 ${missed.size} 件：${missed.take(3).joinToString("、")}" + if (missed.size > 3) "等" else ""
-        if (open.isEmpty()) return Brief(if (late > 0) "还有 $late 件之前没做完" else "今天还没有安排", listOfNotNull(absent, "花一分钟，定一件最重要的事。"))
+        val absent = if (missed.isEmpty()) null else listing(missed.take(3)).let { if (missed.size > 3) Txt.BRIEF_MISSED_MORE(missed.size, it) else Txt.BRIEF_MISSED(missed.size, it) }
+        if (open.isEmpty()) return Brief(if (late > 0) Qty.BRIEF_OVERDUE(late) else Txt.BRIEF_EMPTY(), listOfNotNull(absent, Txt.BRIEF_EMPTY_ABOUT()))
         val must = open.count { it.must }
         return Brief(
-            if (must > 0) "今天 $must 件必做，共 ${open.size} 件" else "今天 ${open.size} 件事",
-            listOfNotNull(absent) + open.take(if (absent == null) 6 else 5).map(::line) + listOfNotNull(if (late > 0) "另有 $late 件之前没做完" else null),
+            if (must > 0) Qty.BRIEF_MUST(open.size, must) else Qty.BRIEF_TODAY(open.size),
+            listOfNotNull(absent) + open.take(if (absent == null) 6 else 5).map(::line) + listOfNotNull(if (late > 0) Qty.BRIEF_ALSO_OVERDUE(late) else null),
             open.map { it.id },
         )
     }
@@ -148,13 +147,13 @@ object Briefs {
         val mine = tasks.filter { it.date == today }
         val open = mine.filter { !it.done }.sortedWith(compareBy({ !it.must }, { it.time ?: LocalTime.MAX }))
         val done = mine.size - open.size
-        val focus = if (focusMinutes > 0) "专注了 $focusMinutes 分钟。" else ""
+        val focus = if (focusMinutes > 0) Txt.BRIEF_FOCUSED(focusMinutes) else null
         if (mine.isEmpty()) return null
-        if (open.isEmpty()) return Brief("今天 $done 件全做完了", listOf(focus + "早点休息。"))
+        if (open.isEmpty()) return Brief(Qty.BRIEF_ALL_DONE(done), listOf(sentences(focus, Txt.REST_EARLY())))
         val must = open.count { it.must }
         return Brief(
-            if (must > 0) "还有 $must 件必做没做" else "今天还剩 ${open.size} 件",
-            open.take(5).map { t -> line(t) + risk[t.id]?.let { "，" + it.trimEnd('。') }.orEmpty() } + listOfNotNull(focus.ifEmpty { null }),
+            if (must > 0) Qty.BRIEF_MUST_LEFT(must) else Qty.BRIEF_LEFT(open.size),
+            open.take(5).map { t -> clauses(line(t), risk[t.id]?.trimEnd('。', '.')) } + listOfNotNull(focus),
             open.filter { it.repeat == null }.map { it.id },
         )
     }

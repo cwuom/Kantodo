@@ -4,7 +4,9 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 
 /** 一段法定假期，含相连的周末。 */
-data class Holiday(val name: String, val from: LocalDate, val to: LocalDate) {
+data class Holiday(private val key: Txt, val from: LocalDate, val to: LocalDate) {
+    val name: String get() = key()
+
     operator fun contains(d: LocalDate) = d in from..to
 }
 
@@ -12,6 +14,20 @@ data class Holiday(val name: String, val from: LocalDate, val to: LocalDate) {
  * 未公布的年份只算法定节日当天，没有调休。
  */
 object WorkCalendar {
+    /** 关闭后没有假期和调休，工作日就是周一到周五。 */
+    @Volatile
+    var observed = true
+
+    private val names = mapOf(
+        "元旦" to Txt.HOLIDAY_NEW_YEAR,
+        "春节" to Txt.HOLIDAY_SPRING,
+        "清明" to Txt.HOLIDAY_QINGMING,
+        "劳动节" to Txt.HOLIDAY_LABOUR,
+        "端午" to Txt.HOLIDAY_DRAGON_BOAT,
+        "中秋" to Txt.HOLIDAY_MID_AUTUMN,
+        "国庆" to Txt.HOLIDAY_NATIONAL,
+    )
+
     private class Year(val off: List<Holiday>, val work: Set<LocalDate>)
 
     private fun year(y: Int, off: String, work: String): Pair<Int, Year> {
@@ -19,7 +35,7 @@ object WorkCalendar {
         return y to Year(
             off.split(' ').map { x ->
                 val (name, span) = x.split(':')
-                Holiday(name, day(span.substringBefore('-')), day(span.substringAfter('-')))
+                Holiday(names.getValue(name), day(span.substringBefore('-')), day(span.substringAfter('-')))
             },
             work.split(' ').map(::day).toSet(),
         )
@@ -37,7 +53,7 @@ object WorkCalendar {
 
     private val guessed = java.util.concurrent.ConcurrentHashMap<Int, List<Holiday>>()
 
-    private fun holidays(y: Int): List<Holiday> = published[y]?.off ?: guessed.getOrPut(y) { statutory(y) }
+    private fun holidays(y: Int): List<Holiday> = if (!observed) emptyList() else published[y]?.off ?: guessed.getOrPut(y) { statutory(y) }
 
     /** 《全国年节及纪念日放假办法》规定的日期。 */
     private fun statutory(y: Int): List<Holiday> {
@@ -46,20 +62,20 @@ object WorkCalendar {
         val n = y % 100
         val qingming = (n * .2422 + 4.81).toInt() - n / 4
         return listOfNotNull(
-            Holiday("元旦", at(1, 1), at(1, 1)),
-            lunar("春节")?.let { Holiday("春节", it.minusDays(1), it.plusDays(2)) },
-            Holiday("清明", at(4, qingming), at(4, qingming)),
-            Holiday("劳动节", at(5, 1), at(5, 2)),
-            lunar("端午")?.let { Holiday("端午", it, it) },
-            lunar("中秋")?.let { Holiday("中秋", it, it) },
-            Holiday("国庆", at(10, 1), at(10, 3)),
+            Holiday(Txt.HOLIDAY_NEW_YEAR, at(1, 1), at(1, 1)),
+            lunar("春节")?.let { Holiday(Txt.HOLIDAY_SPRING, it.minusDays(1), it.plusDays(2)) },
+            Holiday(Txt.HOLIDAY_QINGMING, at(4, qingming), at(4, qingming)),
+            Holiday(Txt.HOLIDAY_LABOUR, at(5, 1), at(5, 2)),
+            lunar("端午")?.let { Holiday(Txt.HOLIDAY_DRAGON_BOAT, it, it) },
+            lunar("中秋")?.let { Holiday(Txt.HOLIDAY_MID_AUTUMN, it, it) },
+            Holiday(Txt.HOLIDAY_NATIONAL, at(10, 1), at(10, 3)),
         ).sortedBy { it.from }
     }
 
     fun holiday(d: LocalDate): Holiday? = holidays(d.year).find { d in it }
 
     /** 调休上班的周末。 */
-    fun makeup(d: LocalDate): Boolean = published[d.year]?.work?.contains(d) == true
+    fun makeup(d: LocalDate): Boolean = observed && published[d.year]?.work?.contains(d) == true
 
     fun workday(d: LocalDate): Boolean = makeup(d) || d.dayOfWeek < DayOfWeek.SATURDAY && holiday(d) == null
 

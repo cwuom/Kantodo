@@ -17,8 +17,10 @@ data class Tree(
 }
 
 /** 树种，按累计专注时长解锁。 */
-enum class Species(val label: String, val unlockMinutes: Int) {
-    CAMPHOR("香樟", 0), CHERRY("樱花", 60), MAPLE("红枫", 300), GINKGO("银杏", 900)
+enum class Species(private val key: Txt, val unlockMinutes: Int) {
+    CAMPHOR(Txt.TREE_CAMPHOR, 0), CHERRY(Txt.TREE_CHERRY, 60), MAPLE(Txt.TREE_MAPLE, 300), GINKGO(Txt.TREE_GINKGO, 900);
+
+    val label: String get() = key()
 }
 
 object Forest {

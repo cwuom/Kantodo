@@ -66,13 +66,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.ouom.kantodo.AppModel
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.Forest
 import moe.ouom.kantodo.core.Species
 import moe.ouom.kantodo.core.Task
 import moe.ouom.kantodo.core.Tree
+import moe.ouom.kantodo.core.clauses
 import moe.ouom.kantodo.data.FocusSession
 import moe.ouom.kantodo.data.Settings
 import moe.ouom.kantodo.focus.FocusControl
+import moe.ouom.kantodo.text.cap
+import moe.ouom.kantodo.text.monthDay
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Icon
 import moe.ouom.kantodo.ui.IconView
 import moe.ouom.kantodo.ui.Palette
@@ -211,8 +217,8 @@ private fun TreeLabel(tree: Tree, modifier: Modifier, scene: Backdrop) = Column(
     horizontalAlignment = Alignment.CenterHorizontally,
 ) {
     val day = with(Forest) { tree.day(ZoneId.systemDefault()) }
-    Text(tree.title.ifEmpty { "自由专注" }, 15.sp, weight = FontWeight.SemiBold, maxLines = 1)
-    Text("${tree.species.label}，${spanText(tree.minutes)}，${day.monthValue}月${day.dayOfMonth}日", 13.sp, color = Palette.InkSoft, maxLines = 1)
+    Text(tree.title.ifEmpty { str(R.string.free_focus) }, 15.sp, weight = FontWeight.SemiBold, maxLines = 1)
+    Text(clauses(tree.species.label.cap(), spanText(tree.minutes), monthDay(day)), 13.sp, color = Palette.InkSoft, maxLines = 1)
 }
 
 private val presets = listOf(15, 25, 45, 60, 90)
@@ -253,27 +259,27 @@ private fun Idle(
     val space = navSpace()
 
     Box(modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = top + 10.dp), Arrangement.SpaceBetween, Alignment.Top) {
-            Column {
-                Text("专注", 40.sp, Modifier.semantics { heading() }, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-.5).sp)
-                Text(
-                    when {
-                        trees.isEmpty() -> "专注多久，树就长多大"
-                        minutes > 0 -> "今天 ${spanText(minutes)}" + if (streak > 1) "，连续 $streak 天" else ""
-                        else -> "今天还没种树，一共 ${trees.size} 棵"
-                    },
-                    15.sp, color = Palette.InkSoft, weight = FontWeight.Medium,
-                )
+        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = top + 10.dp)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.Top) {
+                Text(str(R.string.tab_focus), 40.sp, Modifier.weight(1f).semantics { heading() }, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-.5).sp, maxLines = 1, fit = true)
+                val strict = settings.strict
+                Row(
+                    Modifier.selectable(strict, null, indication = null, enabled = active, role = Role.Switch) { model.setStrict(!strict) }
+                        .height(46.dp).glass(scene, 23.dp, GlassStyle.Bright, LocalGlassEnabled.current).padding(start = 14.dp, end = 16.dp),
+                    Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(9.dp).background(if (strict) Palette.Accent else Palette.Ring, CircleShape))
+                    SwapText(if (strict) str(R.string.strict_on) else str(R.string.strict_off), 15.sp, weight = FontWeight.Medium, maxLines = 1, fit = true)
+                }
             }
-            val strict = settings.strict
-            Row(
-                Modifier.selectable(strict, null, indication = null, enabled = active, role = Role.Switch) { model.setStrict(!strict) }
-                    .height(46.dp).glass(scene, 23.dp, GlassStyle.Bright, LocalGlassEnabled.current).padding(start = 14.dp, end = 16.dp),
-                Arrangement.spacedBy(7.dp), Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(9.dp).background(if (strict) Palette.Accent else Palette.Ring, CircleShape))
-                SwapText(if (strict) "离开就停" else "离开不停", 15.sp, weight = FontWeight.Medium, maxLines = 1, fit = true)
-            }
+            Text(
+                when {
+                    trees.isEmpty() -> str(R.string.focus_intro)
+                    minutes > 0 -> clauses(str(R.string.focus_today, spanText(minutes)), if (streak > 1) qty(R.plurals.days_in_a_row, streak) else null)
+                    else -> qty(R.plurals.focus_none_today, trees.size)
+                },
+                15.sp, color = Palette.InkSoft, weight = FontWeight.Medium,
+            )
         }
         Column(
             Modifier.align(Alignment.BottomCenter).widthIn(max = 460.dp).fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = space - 4.dp)
@@ -285,13 +291,13 @@ private fun Idle(
                 Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    SwapText(task?.title ?: "自由专注", 20.sp, color = Pale, weight = FontWeight.SemiBold, maxLines = 1)
+                    SwapText(task?.title ?: str(R.string.free_focus), 20.sp, color = Pale, weight = FontWeight.SemiBold, maxLines = 1)
                     SwapText(
-                        locked?.let { "再专注 ${spanText(it.unlockMinutes - total)}，就能种${it.label}" } ?: task?.firstStep?.ifEmpty { null }?.let { "第一步：$it" } ?: "种一棵${settings.species.label}",
+                        locked?.let { str(R.string.unlock_in, spanText(it.unlockMinutes - total), it.label) } ?: task?.firstStep?.ifEmpty { null }?.let { str(R.string.first_step_is, it) } ?: str(R.string.plant_a, settings.species.label),
                         14.sp, color = PaleSoft, maxLines = 1,
                     )
                 }
-                if (canPick) Text("换一件", 15.sp, color = Pale, weight = FontWeight.Medium)
+                if (canPick) Text(str(R.string.switch_task), 15.sp, color = Pale, weight = FontWeight.Medium)
             }
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(7.dp)) {
                 (lengths + null).forEach { m ->
@@ -299,9 +305,9 @@ private fun Idle(
                     Box(
                         Modifier.weight(1f).height(44.dp).background(if (on) Pale else Pale.copy(alpha = .13f), CircleShape)
                             .selectable(on, null, indication = null, enabled = active, role = Role.RadioButton) { chosen = m ?: 0 }
-                            .semantics { contentDescription = if (m == null) "不限时长" else "$m 分钟" },
+                            .semantics { contentDescription = if (m == null) str(R.string.no_limit_full) else str(R.string.minutes, m) },
                         Alignment.Center,
-                    ) { Text(if (m == null) "不限" else "$m", 16.sp, color = if (on) Palette.Ink else Pale, weight = FontWeight.Medium, maxLines = 1) }
+                    ) { Text(if (m == null) str(R.string.no_limit) else "$m", 16.sp, color = if (on) Palette.Ink else Pale, weight = FontWeight.Medium, maxLines = 1) }
                 }
             }
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
@@ -317,7 +323,7 @@ private fun Idle(
             Box(
                 Modifier.fillMaxWidth().press(enabled = active) { model.startFocus(task, length) }.height(58.dp).background(Palette.Accent, CircleShape),
                 Alignment.Center,
-            ) { SwapText(if (length == null) "开始，想停再停" else "开始 $length 分钟", 18.sp, color = Color.White, weight = FontWeight.SemiBold, align = Alignment.Center) }
+            ) { SwapText(if (length == null) str(R.string.start_open) else str(R.string.start_minutes, length), 18.sp, color = Color.White, weight = FontWeight.SemiBold, align = Alignment.Center) }
         }
     }
 }
@@ -328,13 +334,13 @@ private fun RowScope.SpeciesCell(s: Species, on: Boolean, open: Boolean, active:
     Column(
         Modifier.weight(1f).height(64.dp).background(if (on) Pale.copy(alpha = .24f) else Pale.copy(alpha = .08f), RoundedCornerShape(20.dp))
             .selectable(on, null, indication = null, enabled = active, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = if (open) s.label else "${s.label}，还没解锁" }.padding(top = 5.dp),
+            .semantics { contentDescription = if (open) s.label else str(R.string.still_locked, s.label) }.padding(top = 5.dp),
         Arrangement.spacedBy(1.dp), Alignment.CenterHorizontally,
     ) {
         Canvas(Modifier.size(50.dp, 36.dp).graphicsLayer { alpha = if (open) 1f else .34f }) {
             with(art) { draw(Offset(size.width / 2, size.height), size.height * .94f, .62f) }
         }
-        if (open) Text(s.label, 12.sp, color = Pale, weight = FontWeight.Medium, maxLines = 1, fit = true) else IconView(Icon.Lock, PaleSoft, size = 14.dp)
+        if (open) Text(s.label.cap(), 12.sp, color = Pale, weight = FontWeight.Medium, maxLines = 1, fit = true) else IconView(Icon.Lock, PaleSoft, size = 14.dp)
     }
 }
 
@@ -363,33 +369,33 @@ private fun Running(
 
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(top = top + 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            RoundGlassButton(Icon.Down, "先去别的页看看，专注不停", scene, GlassStyle.Mist) { if (active) onLeave() }
+            RoundGlassButton(Icon.Down, str(R.string.look_around), scene, GlassStyle.Mist) { if (active) onLeave() }
             if (!finished) Row(Modifier.height(46.dp).glass(scene, 23.dp, GlassStyle.Mist, LocalGlassEnabled.current), verticalAlignment = Alignment.CenterVertically) {
-                TopAction("换一件", active, onPickTask)
-                if (!session.open) TopAction("加 5 分钟", active) { model.extendFocus(5) }
+                TopAction(str(R.string.switch_task), active, onPickTask)
+                if (!session.open) TopAction(str(R.string.add_five), active) { model.extendFocus(5) }
             }
         }
-        Text(session.title.ifEmpty { "自由专注" }, 20.sp, Modifier.padding(top = 20.dp, start = 8.dp, end = 8.dp), weight = FontWeight.SemiBold, align = TextAlign.Center, maxLines = 2)
+        Text(session.title.ifEmpty { str(R.string.free_focus) }, 20.sp, Modifier.padding(top = 20.dp, start = 8.dp, end = 8.dp), weight = FontWeight.SemiBold, align = TextAlign.Center, maxLines = 2)
         // 倒计时向上取整
         val sec = if (session.open || finished) (spent / 1000).toInt() else ((timer.left(now) + 999) / 1000).toInt()
         val clock = if (sec >= 3600) "%d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) else "%02d:%02d".format(sec / 60, sec % 60)
         Text(
             clock, if (sec >= 3600) 74.sp else 96.sp,
-            Modifier.semantics { contentDescription = (if (session.open || finished) "已经专注 " else "还剩 ") + "${sec / 60} 分 ${sec % 60} 秒" },
+            Modifier.semantics { contentDescription = str(R.string.minutes_seconds, sec / 60, sec % 60).let { if (session.open || finished) str(R.string.focused_for, it) else str(R.string.time_left, it) } },
             weight = FontWeight.ExtraLight, line = 1.1.em, spacing = (-4).sp, maxLines = 1,
         )
-        if (!timer.running && !finished) Text("停着，树没在长", 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
+        if (!timer.running && !finished) Text(str(R.string.tree_is_paused), 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
         Box(Modifier.weight(1f))
         val step = when {
-            asking -> if (spent < Forest.MIN_MINUTES * 60_000L) "不到 ${Forest.MIN_MINUTES} 分钟，现在结束不会留下树" else "现在结束，树就长到这么大"
-            finished && task != null -> "「${task.title}」做完了吗？"
-            finished -> "起来走走，喝口水"
-            task?.firstStep?.isNotEmpty() == true -> "第一步：${task.firstStep}"
-            session.strict -> "放下手机就好，息屏也在长"
-            else -> "先做两分钟就好"
+            asking -> if (spent < Forest.MIN_MINUTES * 60_000L) str(R.string.end_too_early, Forest.MIN_MINUTES) else str(R.string.end_size)
+            finished && task != null -> str(R.string.ask_finished, task.title)
+            finished -> str(R.string.stretch)
+            task?.firstStep?.isNotEmpty() == true -> str(R.string.first_step_is, task.firstStep)
+            session.strict -> str(R.string.screen_off_ok)
+            else -> str(R.string.two_minutes_short)
         }
         SwapText(
-            if (finished) "长成了一棵${session.species.label}" else if (asking) "结束这一轮？" else if (spent < 60_000) "刚种下一棵${session.species.label}" else "这棵${session.species.label}已经 ${spanText((spent / 60_000).toInt())}",
+            if (finished) str(R.string.grew_a, session.species.label) else if (asking) str(R.string.ask_end) else if (spent < 60_000) str(R.string.just_planted, session.species.label) else str(R.string.growing_for, session.species.label, spanText((spent / 60_000).toInt())),
             14.sp, color = PaleSoft, align = Alignment.Center,
         )
         Swap(step, Modifier.padding(top = 2.dp, bottom = 26.dp), Alignment.TopCenter) {
@@ -399,23 +405,23 @@ private fun Running(
         Row(Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(bottom = bottom + 14.dp), Arrangement.spacedBy(12.dp)) {
             when {
                 asking -> {
-                    GlassButton("接着专注", null, scene, active) { asking = false }
-                    Solid("结束", active) { model.endFocus(null) }
+                    GlassButton(str(R.string.keep_going), null, scene, active) { asking = false }
+                    Solid(str(R.string.end), active) { model.endFocus(null) }
                 }
                 finished -> {
-                    GlassButton("加 15 分", null, scene, active) { model.extendFocus(15) }
-                    if (task == null) Solid("收工", active) { model.endFocus(null) }
+                    GlassButton(str(R.string.add_fifteen), null, scene, active) { model.extendFocus(15) }
+                    if (task == null) Solid(str(R.string.finish_up), active) { model.endFocus(null) }
                     else {
-                        GlassButton("没做完", null, scene, active) { model.endFocus(null) }
-                        Solid("做完了", active) { model.endFocus(task) }
+                        GlassButton(str(R.string.not_finished), null, scene, active) { model.endFocus(null) }
+                        Solid(str(R.string.mark_done), active) { model.endFocus(task) }
                     }
                 }
                 else -> {
-                    GlassButton(if (timer.running) "暂停" else "继续", if (timer.running) Icon.Pause else Icon.Play, scene, active, model::toggleFocus)
+                    GlassButton(if (timer.running) str(R.string.pause) else str(R.string.resume), if (timer.running) Icon.Pause else Icon.Play, scene, active, model::toggleFocus)
                     if (task != null) {
-                        GlassButton("结束", null, scene, active) { asking = true }
-                        Solid("做完了", active) { model.endFocus(task) }
-                    } else Solid("结束", active) { asking = true }
+                        GlassButton(str(R.string.end), null, scene, active) { asking = true }
+                        Solid(str(R.string.mark_done), active) { model.endFocus(task) }
+                    } else Solid(str(R.string.end), active) { asking = true }
                 }
             }
         }

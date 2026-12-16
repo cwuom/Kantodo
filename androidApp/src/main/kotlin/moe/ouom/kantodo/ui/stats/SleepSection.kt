@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.abs
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.Awake
 import moe.ouom.kantodo.core.Nap
 import moe.ouom.kantodo.core.Naps
@@ -55,7 +56,13 @@ import moe.ouom.kantodo.core.SleepNight
 import moe.ouom.kantodo.core.SleepReport
 import moe.ouom.kantodo.core.SleepStats
 import moe.ouom.kantodo.core.Stats
+import moe.ouom.kantodo.core.clauses
+import moe.ouom.kantodo.core.listing
+import moe.ouom.kantodo.core.sentences
 import moe.ouom.kantodo.data.Settings
+import moe.ouom.kantodo.text.dayShort
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Choice
 import moe.ouom.kantodo.ui.Icon
 import moe.ouom.kantodo.ui.IconView
@@ -76,7 +83,6 @@ import moe.ouom.kantodo.ui.sleep.SleepAxis
 import moe.ouom.kantodo.ui.sleep.SleepBar
 import moe.ouom.kantodo.ui.sleep.SleepLegend
 import moe.ouom.kantodo.ui.sleep.SleepLook
-import moe.ouom.kantodo.ui.weekdayShort
 
 /** 睡眠记录的操作回调。 */
 class SleepActions(
@@ -96,8 +102,8 @@ class SleepActions(
 )
 
 private fun nightName(d: LocalDate, today: LocalDate) = when (d) {
-    today.minusDays(1) -> "昨晚"
-    today -> "今晚"
+    today.minusDays(1) -> str(R.string.last_night)
+    today -> str(R.string.tonight)
     else -> spell(Period(d, d), today)
 }
 
@@ -107,16 +113,16 @@ internal fun LazyListScope.sleepSection(b: Board, state: StatsState, settings: S
     val zone = ZoneId.systemDefault()
     if (!sleep.tracking) item(key = "sleep-off") {
         Sheet(flow().then(swing).padding(top = 8.dp)) {
-            Text("记录睡眠", 18.sp, weight = FontWeight.SemiBold)
-            Text("从亮屏和解锁认出几点睡、几点醒。数据只留在手机上。", 15.sp, Modifier.padding(top = 6.dp, bottom = 16.dp), color = Palette.InkSoft, line = 1.5.em)
-            PrimaryButton("开始记录", onClick = sleep.onTrack)
+            Text(str(R.string.track_sleep), 18.sp, weight = FontWeight.SemiBold)
+            Text(str(R.string.track_sleep_about), 15.sp, Modifier.padding(top = 6.dp, bottom = 16.dp), color = Palette.InkSoft, line = 1.5.em)
+            PrimaryButton(str(R.string.start_tracking), onClick = sleep.onTrack)
         }
     }
     // 归档入口
     fun archive() {
         if (r.archived > 0) item(key = "sleep-archive") {
             Box(flow().then(swing).fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 6.dp)) {
-                Link("归档 ${r.archived} 晚") { state.sheet = StatsSheet.ARCHIVE }
+                Link(qty(R.plurals.archive_nights, r.archived)) { state.sheet = StatsSheet.ARCHIVE }
             }
         }
     }
@@ -124,10 +130,10 @@ internal fun LazyListScope.sleepSection(b: Board, state: StatsState, settings: S
         item(key = "sleep-none") {
             Nothing(
                 when {
-                    !sleep.tracking -> "开启后，这里显示每晚睡了多久。"
+                    !sleep.tracking -> str(R.string.sleep_off_hint)
                     // 区间内全部归档时不显示“还没有记录”
-                    r.archived > 0 -> "这段时间没有算数的晚上。"
-                    else -> "还没有记录。明早用过手机后就有了。"
+                    r.archived > 0 -> str(R.string.sleep_all_archived)
+                    else -> str(R.string.sleep_no_records)
                 },
                 flow().then(swing),
             )
@@ -144,21 +150,21 @@ internal fun LazyListScope.sleepSection(b: Board, state: StatsState, settings: S
             Sheet {
                 NightDetail(picked, r.scores[picked.day] ?: NightScore(0, 0, 0, 0), r.need, locks[picked.day], axis, zone, sleep.label)
                 Line()
-                Link("改这一晚") { state.edit(picked.day) }
+                Link(str(R.string.edit_night)) { state.edit(picked.day) }
             }
         }
     }
     val current = picked == null && r.period.to >= today.minusDays(1)
     if (current) item(key = "sleep-rhythm") {
         Column(flow().then(swing)) {
-            Head("今晚", top = 8.dp)
+            Head(str(R.string.tonight), top = 8.dp)
             RhythmCard(b.rhythm, settings, today, sleep) { state.sheet = StatsSheet.NEED }
         }
     }
     val tips = if (current) SleepStats.advice(r, sleep.label) else emptyList()
     if (tips.isNotEmpty()) item(key = "sleep-tips") {
         Column(flow().then(swing)) {
-            Head("建议")
+            Head(str(R.string.advice))
             Sheet {
                 tips.take(2).forEachIndexed { i, tip ->
                     if (i > 0) Line()
@@ -170,27 +176,27 @@ internal fun LazyListScope.sleepSection(b: Board, state: StatsState, settings: S
     val naps = r.naps.filter { n -> state.picked?.let { n.day.minusDays(1) in it } ?: true }.sortedByDescending { it.asleep }
     if (naps.isNotEmpty()) item(key = "sleep-naps") {
         Column(flow().then(swing)) {
-            Head("白天睡的")
+            Head(str(R.string.naps))
             Sheet {
                 naps.take(NAPS).forEachIndexed { i, n ->
                     if (i > 0) Line()
                     NapLine(n, today, zone, sleep.onNap)
                 }
-                if (naps.size > NAPS) Text("还有 ${naps.size - NAPS} 次", 13.sp, Modifier.padding(top = 10.dp), color = Palette.InkMuted)
+                if (naps.size > NAPS) Text(qty(R.plurals.more_naps, naps.size - NAPS), 13.sp, Modifier.padding(top = 10.dp), color = Palette.InkMuted)
             }
         }
     }
     item(key = "sleep-cells") {
         Column(flow().then(swing)) {
-            Head("指标") {
-                Box(Modifier.press { state.sheet = StatsSheet.NEED }.height(40.dp).padding(start = 12.dp, end = 4.dp), Alignment.Center) { Text("目标 ${Stats.span(r.need)}", 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
+            Head(str(R.string.measures)) {
+                Box(Modifier.press { state.sheet = StatsSheet.NEED }.height(40.dp).padding(start = 12.dp, end = 4.dp), Alignment.Center) { Text(str(R.string.goal_is, Stats.span(r.need)), 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
             }
             Figures(cells(r))
         }
     }
     if (r.apps.isNotEmpty()) item(key = "sleep-apps") {
         Column(flow().then(swing)) {
-            Head("睡前常开")
+            Head(str(R.string.before_bed))
             Sheet {
                 r.apps.forEachIndexed { i, a ->
                     if (i > 0) Line()
@@ -198,9 +204,9 @@ internal fun LazyListScope.sleepSection(b: Board, state: StatsState, settings: S
                         Column(Modifier.weight(1f)) {
                             Text(sleep.label(a.app), 16.sp, maxLines = 1)
                             val delay = a.delay
-                            if (delay != null && abs(delay) >= 15) Text(if (delay > 0) "晚睡 $delay 分钟" else "早睡 ${-delay} 分钟", 13.sp, color = if (delay > 0) Palette.Accent else Palette.InkMuted)
+                            if (delay != null && abs(delay) >= 15) Text(if (delay > 0) str(R.string.later_by_min, delay) else str(R.string.earlier_by_min, -delay), 13.sp, color = if (delay > 0) Palette.Accent else Palette.InkMuted)
                         }
-                        Text("${a.nights} 晚 · ${a.minutes} 分钟", 14.sp, color = Palette.InkSoft)
+                        Text(qty(R.plurals.app_nights, a.nights, a.minutes), 14.sp, color = Palette.InkSoft)
                     }
                 }
             }
@@ -208,31 +214,31 @@ internal fun LazyListScope.sleepSection(b: Board, state: StatsState, settings: S
     }
     item(key = "sleep-head") {
         Column(flow().then(swing)) {
-            Head("每一晚")
+            Head(str(R.string.each_night))
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 2.dp, bottom = 10.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 SleepLegend(SleepLook.Day, Palette.InkSoft)
-                Text("${axis.fromClock} 到 ${axis.toClock}", 13.sp, color = Palette.InkMuted)
+                Text(str(R.string.from_to, axis.fromClock, axis.toClock), 13.sp, color = Palette.InkMuted)
             }
         }
     }
     val shown = r.nights.filter { n -> state.picked?.let { n.day in it } ?: true }.sortedByDescending { it.day }
-    if (shown.isEmpty()) item(key = "sleep-empty") { Nothing("这晚没有记录", flow().then(swing)) }
+    if (shown.isEmpty()) item(key = "sleep-empty") { Nothing(str(R.string.nothing_this_night), flow().then(swing)) }
     itemsIndexed(shown, key = { _, n -> "sleep-" + n.day }) { i, n ->
         Row(
-            flow().then(swing).padding(horizontal = SIDE).segment(i == 0, i == shown.lastIndex).press(depth = .985f, label = "看这一晚") { state.edit(n.day) }
+            flow().then(swing).padding(horizontal = SIDE).segment(i == 0, i == shown.lastIndex).press(depth = .985f, label = str(R.string.see_night)) { state.edit(n.day) }
                 .fillMaxWidth().heightIn(min = 64.dp).padding(start = 18.dp, end = 14.dp, top = 11.dp, bottom = 12.dp),
             Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     Text(nightName(n.day, today), 16.sp, maxLines = 1)
-                    Text(if (n.none) "没睡" else Stats.span(n.minutes), 15.sp, color = if (n.none || n.minutes < r.need - 60) Palette.Accent else Palette.InkSoft, weight = FontWeight.Medium)
+                    Text(if (n.none) str(R.string.no_sleep) else Stats.span(n.minutes), 15.sp, color = if (n.none || n.minutes < r.need - 60) Palette.Accent else Palette.InkSoft, weight = FontWeight.Medium)
                 }
                 SleepBar(n, axis, SleepLook.Day, height = 10.dp)
             }
-            Column(Modifier.width(30.dp).semantics(mergeDescendants = true) { contentDescription = "${r.scores[n.day]?.total ?: 0} 分" }, horizontalAlignment = Alignment.End) {
+            Column(Modifier.width(30.dp).semantics(mergeDescendants = true) { contentDescription = str(R.string.points, r.scores[n.day]?.total ?: 0) }, horizontalAlignment = Alignment.End) {
                 Text("${r.scores[n.day]?.total ?: 0}", 17.sp, weight = FontWeight.SemiBold)
-                Text("分", 11.sp, color = Palette.InkMuted)
+                Text(str(R.string.unit_points), 11.sp, color = Palette.InkMuted)
             }
         }
     }
@@ -246,19 +252,15 @@ private const val NAPS = 5
 @Composable
 private fun NapLine(n: Nap, today: LocalDate, zone: ZoneId, onNap: (Nap, Boolean?) -> Unit) {
     val d = remember(n.asleep) { Sleep.time(n.asleep, zone).toLocalDate() }
-    val name = if (d == today) "今天" else if (d == today.minusDays(1)) "昨天" else spell(Period(d, d), today)
-    val note = Stats.span(n.minutes) + when {
-        n.asking -> " · 拿不准"
-        n.has(Nap.ALARM) -> " · 闹钟叫醒"
-        else -> ""
-    }
+    val name = if (d == today) str(R.string.today) else if (d == today.minusDays(1)) str(R.string.yesterday) else spell(Period(d, d), today)
+    val note = listOfNotNull(Stats.span(n.minutes), if (n.asking) str(R.string.not_sure) else if (n.has(Nap.ALARM)) str(R.string.woken_by_alarm) else null).joinToString(" · ")
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(3.dp)) {
             Text("$name ${Naps.say(n, zone)}", 16.sp, maxLines = 1)
             Text(note, 13.sp, color = if (n.asking) Palette.Accent else Palette.InkMuted)
         }
-        if (n.asking) NapButton("算", true) { onNap(n, true) }
-        NapButton("不算", false) { onNap(n, false) }
+        if (n.asking) NapButton(str(R.string.count_it), true) { onNap(n, true) }
+        NapButton(str(R.string.dont_count), false) { onNap(n, false) }
     }
 }
 
@@ -277,16 +279,16 @@ private fun cells(r: SleepReport): List<Cell> {
     val late = r.late
     val slept = r.nights.count { !it.none }
     return listOfNotNull(
-        Cell("平均入睡", onset?.let(SleepStats::clock) ?: "暂无", if (swing == null) "记够四晚看浮动" else "浮动 ${Stats.span(swing)}", "每晚入睡时间的平均。放下手机后按 12 分钟入睡算。"),
-        Cell("平均醒来", wake?.let(SleepStats::clock) ?: "暂无", "$slept 晚平均", "闹钟响、解锁、拔充电线，先发生的算醒。"),
-        Cell("按时睡", if (r.planned == 0) "暂无" else "${r.onTime} 晚", if (r.planned == 0) "先定一个睡觉时间" else "${r.planned} 晚里" + if (r.streak >= 2) "，连续 ${r.streak} 晚" else "", "计划时间后半小时内睡着，算按时。"),
-        Cell("欠的觉", if (r.debt == 0) "不欠" else Stats.span(r.debt), "近七晚", "每晚少睡的累加，多睡只抵一半。按每晚 ${Stats.span(r.need)} 算。"),
-        Cell("规律指数", reg?.let { "$it" } ?: "暂无", reg?.let { if (it >= 85) "很规律" else if (it >= 70) "还算规律" else "不规律" } ?: "要连着记几晚", "相隔 24 小时，同一时刻是睡是醒的一致程度。满分 100。"),
-        Cell("休息日时差", jet?.let { Stats.span(abs(it)) } ?: "暂无", jet?.let { if (it >= 0) "比工作日晚" else "比工作日早" } ?: "要有工作日也有休息日", "休息日的睡眠中点比工作日晚多少。超过 1 小时，周一像倒时差。"),
-        Cell("过点还在玩", late?.let { "$it 分钟" } ?: "暂无", "每晚平均", "过了睡觉时间到放下手机之间的亮屏时间。"),
-        Cell("夜里醒来", "${r.wakes} 次", if (r.snoozes > 0) "赖床 ${r.snoozes} 次" else "解锁过手机", "睡着后又解锁手机的次数。通知亮屏不算。"),
-        type?.let { Cell("作息类型", SleepStats.type(it), "自然中点 ${SleepStats.clock(it)}", "按休息日不上闹钟时的睡眠中点算，已扣掉补觉。") },
-        r.score?.let { Cell("平均得分", "$it 分", "满分 100", "时长 40，按时 25，安稳 20，过点没玩手机 15。") },
+        Cell(str(R.string.avg_onset), onset?.let(SleepStats::clock) ?: str(R.string.no_value), if (swing == null) str(R.string.need_four_nights) else str(R.string.swing_of, Stats.span(swing)), str(R.string.avg_onset_about)),
+        Cell(str(R.string.avg_wake), wake?.let(SleepStats::clock) ?: str(R.string.no_value), qty(R.plurals.nights_average, slept), str(R.string.avg_wake_about)),
+        Cell(str(R.string.on_time_bed), if (r.planned == 0) str(R.string.no_value) else qty(R.plurals.nights, r.onTime), if (r.planned == 0) str(R.string.no_bedtime) else clauses(qty(R.plurals.of_nights, r.planned), if (r.streak >= 2) qty(R.plurals.nights_in_a_row, r.streak) else null), str(R.string.on_time_bed_about)),
+        Cell(str(R.string.sleep_debt), if (r.debt == 0) str(R.string.no_debt) else Stats.span(r.debt), str(R.string.last_seven_nights), str(R.string.sleep_debt_about, Stats.span(r.need))),
+        Cell(str(R.string.regularity), reg?.let { "$it" } ?: str(R.string.no_value), reg?.let { if (it >= 85) str(R.string.very_regular) else if (it >= 70) str(R.string.fairly_regular) else str(R.string.irregular) } ?: str(R.string.need_more_nights), str(R.string.regularity_about)),
+        Cell(str(R.string.jetlag), jet?.let { Stats.span(abs(it)) } ?: str(R.string.no_value), jet?.let { if (it >= 0) str(R.string.later_than_workdays) else str(R.string.earlier_than_workdays) } ?: str(R.string.need_both_days), str(R.string.jetlag_about)),
+        Cell(str(R.string.past_bedtime), late?.let { str(R.string.minutes, it) } ?: str(R.string.no_value), str(R.string.per_night), str(R.string.past_bedtime_about)),
+        Cell(str(R.string.woke_at_night), qty(R.plurals.times, r.wakes), if (r.snoozes > 0) qty(R.plurals.snoozed, r.snoozes) else str(R.string.unlocked_phone), str(R.string.woke_at_night_about)),
+        type?.let { Cell(str(R.string.chronotype), SleepStats.type(it), str(R.string.natural_mid, SleepStats.clock(it)), str(R.string.chronotype_about)) },
+        r.score?.let { Cell(str(R.string.avg_score), str(R.string.points, it), str(R.string.out_of_100), str(R.string.score_about)) },
     )
 }
 
@@ -295,43 +297,43 @@ private fun cells(r: SleepReport): List<Cell> {
 internal fun NightDetail(n: SleepNight, score: NightScore, need: Int, locks: Night?, axis: SleepAxis, zone: ZoneId, label: (String) -> String) = Column(Modifier.padding(top = 2.dp, bottom = 10.dp)) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
-            Text(if (n.none) "几乎没睡" else Stats.span(n.minutes), 30.sp, weight = FontWeight.SemiBold, line = 1.2.em, maxLines = 1, fit = true)
+            Text(if (n.none) str(R.string.hardly_slept) else Stats.span(n.minutes), 30.sp, weight = FontWeight.SemiBold, line = 1.2.em, maxLines = 1, fit = true)
             Text(
-                if (n.none) "整晚手机都在用" else if (n.minutes >= need) "睡够了，目标 ${Stats.span(need)}" else "比目标少 ${Stats.span(need - n.minutes)}",
+                if (n.none) str(R.string.up_all_night) else if (n.minutes >= need) str(R.string.enough_goal, Stats.span(need)) else str(R.string.below_goal, Stats.span(need - n.minutes)),
                 14.sp, color = Palette.InkSoft,
             )
         }
         Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Bottom) {
             Roll("${score.total}", 30.sp, weight = FontWeight.SemiBold, line = 1.2.em)
-            Text("分", 14.sp, Modifier.padding(start = 2.dp, bottom = 5.dp), color = Palette.InkSoft)
+            Text(str(R.string.unit_points), 14.sp, Modifier.padding(start = 2.dp, bottom = 5.dp), color = Palette.InkSoft)
         }
     }
     if (n.none) return@Column
     SleepBar(n, axis, SleepLook.Day, Modifier.padding(top = 14.dp), 14.dp)
     Row(Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 8.dp), Arrangement.SpaceBetween) {
-        Text("${SleepStats.hm(n.asleep, zone)} 睡着", 14.sp, weight = FontWeight.Medium)
-        Text("${SleepStats.hm(n.woke, zone)} 醒" + if (n.has(SleepNight.ALARM)) "（闹钟）" else "", 14.sp, weight = FontWeight.Medium)
+        Text(str(R.string.asleep_at, SleepStats.hm(n.asleep, zone)), 14.sp, weight = FontWeight.Medium)
+        Text(if (n.has(SleepNight.ALARM)) str(R.string.awake_at_alarm, SleepStats.hm(n.woke, zone)) else str(R.string.awake_at, SleepStats.hm(n.woke, zone)), 14.sp, weight = FontWeight.Medium)
     }
-    Meter("睡够了没有", "${score.length} / 40", score.length / 40f, SleepLook.Day.asleep)
-    Meter("按时睡", "${score.timing} / 25", score.timing / 25f, SleepLook.Day.asleep)
-    Meter("中间安稳", "${score.calm} / 20", score.calm / 20f, SleepLook.Day.asleep)
-    Meter("过点没玩手机", "${score.screen} / 15", score.screen / 15f, SleepLook.Day.asleep)
+    Meter(str(R.string.score_length), "${score.length} / 40", score.length / 40f, SleepLook.Day.asleep)
+    Meter(str(R.string.on_time_bed), "${score.timing} / 25", score.timing / 25f, SleepLook.Day.asleep)
+    Meter(str(R.string.score_calm), "${score.calm} / 20", score.calm / 20f, SleepLook.Day.asleep)
+    Meter(str(R.string.score_screen), "${score.screen} / 15", score.screen / 15f, SleepLook.Day.asleep)
     val late = n.lateBy(zone)
     val facts = listOfNotNull(
-        "放下手机" to SleepStats.hm(n.down, zone),
-        late?.let { "和计划比" to if (it > 5) "晚 ${Stats.span(it)}" else if (it < -5) "早 ${Stats.span(-it)}" else "正好" },
-        if (n.lateMin > 0) "过了点还在用" to "${n.lateMin} 分钟" else null,
-        if (n.apps.isNotEmpty()) "睡前在用" to n.apps.joinToString("、") { "${label(it.app)} ${it.minutes} 分钟" } else null,
-        locks?.takeIf { it.locks > 0 }?.let { "被强制锁屏" to "${it.locks} 次" },
-        if (n.stirs > 0) "睡着后手机被动过" to "${n.stirs} 次" else null,
+        str(R.string.put_phone_down) to SleepStats.hm(n.down, zone),
+        late?.let { str(R.string.against_plan) to if (it > 5) str(R.string.late_fact, Stats.span(it)) else if (it < -5) str(R.string.early_fact, Stats.span(-it)) else str(R.string.right_on_time) },
+        if (n.lateMin > 0) str(R.string.still_using) to str(R.string.minutes, n.lateMin) else null,
+        if (n.apps.isNotEmpty()) str(R.string.used_before_bed) to listing(n.apps.map { "${label(it.app)} ${Stats.span(it.minutes)}" }) else null,
+        locks?.takeIf { it.locks > 0 }?.let { str(R.string.forced_locks) to qty(R.plurals.times, it.locks) },
+        if (n.stirs > 0) str(R.string.phone_moved) to qty(R.plurals.times, n.stirs) else null,
     ) + n.wakes.map { w ->
-        "${SleepStats.hm(w.at, zone)} 醒" to when (w.kind) {
-            Awake.USE -> "用了 ${w.minutes} 分钟手机" + (w.app?.let { "，${label(it)}" } ?: "")
-            Awake.FOCUS -> "起来专注了 ${w.minutes} 分钟"
-            Awake.ALARM -> "闹钟响了，又睡回去"
-            Awake.GLANCE -> "看了一眼"
-            Awake.MOVE -> "没亮屏，拿着手机走动了 ${w.minutes} 分钟"
-            Awake.DESK -> "在用电脑，${w.minutes} 分钟"
+        str(R.string.awake_at, SleepStats.hm(w.at, zone)) to when (w.kind) {
+            Awake.USE -> clauses(str(R.string.awake_used, w.minutes), w.app?.let(label))
+            Awake.FOCUS -> str(R.string.awake_focused, w.minutes)
+            Awake.ALARM -> str(R.string.awake_alarm)
+            Awake.GLANCE -> str(R.string.awake_glance)
+            Awake.MOVE -> str(R.string.awake_moved, w.minutes)
+            Awake.DESK -> str(R.string.awake_desk, w.minutes)
         }
     }
     Column(Modifier.padding(top = 6.dp)) {
@@ -343,16 +345,16 @@ internal fun NightDetail(n: SleepNight, score: NightScore, need: Int, locks: Nig
         }
     }
     val why = listOfNotNull(
-        if (n.edited) "手动改过" else null,
-        if (n.has(SleepNight.SCREEN)) "屏幕亮着，但 ${SleepStats.hm(n.down, zone)} 起没人碰，按那时睡着算" else null,
-        if (n.has(SleepNight.SENSED)) "整晚有动作记录" else null,
-        if (n.has(SleepNight.EST_ONSET)) "手机放下得早，入睡时间是估的" else null,
-        if (n.has(SleepNight.EST_WAKE)) "很晚才碰手机，醒来时间是估的" else null,
-        if (n.has(SleepNight.BLIND)) "中间关过机" else null,
-        if (n.has(SleepNight.UNSURE)) "还有别的时段也像在睡" else null,
+        if (n.edited) str(R.string.why_edited) else null,
+        if (n.has(SleepNight.SCREEN)) str(R.string.why_screen, SleepStats.hm(n.down, zone)) else null,
+        if (n.has(SleepNight.SENSED)) str(R.string.why_sensed) else null,
+        if (n.has(SleepNight.EST_ONSET)) str(R.string.why_onset) else null,
+        if (n.has(SleepNight.EST_WAKE)) str(R.string.why_wake) else null,
+        if (n.has(SleepNight.BLIND)) str(R.string.why_blind) else null,
+        if (n.has(SleepNight.UNSURE)) str(R.string.why_unsure) else null,
     )
     Text(
-        (if (n.edited) "" else "这个结果${SleepStats.level(n.confidence)}。") + why.joinToString("；").let { if (it.isEmpty()) "" else "$it。" },
+        sentences(if (n.edited) null else SleepStats.level(n.confidence), *why.map { str(R.string.sentence, it) }.toTypedArray()),
         13.sp, Modifier.padding(top = 8.dp), color = Palette.InkMuted, line = 1.5.em,
     )
 }
@@ -362,16 +364,16 @@ private fun SleepHow(modifier: Modifier) = Column(modifier.padding(start = 24.dp
     var open by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.press(depth = .98f) { open = !open }.heightIn(min = 44.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
         val turn by animateFloatAsState(if (open) 180f else 0f, spring(.8f, 400f), label = "turn")
-        Text("怎么测的", 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
+        Text(str(R.string.how_measured), 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
         IconView(Icon.Down, Palette.InkMuted, Modifier.graphicsLayer { rotationZ = turn }, 13.dp)
     }
     Reveal(open) {
         Text(
-            "从亮屏、解锁和应用使用记录里，找出夜里最长的安静时段。\n" +
-                "开着感知时，还看手机有没有动、屏幕有没有人碰，开着视频睡着也认得出。\n" +
-                "白天睡的也记：手机一动没动、前一晚欠了觉、午后的钟点，加起来够像才算；拿不准的问一句，你答过的下次就认得。\n" +
-                "手机放一边去看电视，会被当成睡着。认错了点那一晚改。\n" +
-                "数据只存在这台手机上。",
+            str(R.string.how_measured_1) +
+                str(R.string.how_measured_2) +
+                str(R.string.how_measured_3) +
+                str(R.string.how_measured_4) +
+                str(R.string.how_measured_5),
             14.sp, Modifier.padding(bottom = 8.dp), color = Palette.InkSoft, line = 1.6.em,
         )
     }
@@ -390,22 +392,22 @@ internal fun NightSheet(day: LocalDate, slept: List<SleepNight>, locks: List<Nig
     val draft = remember(asleep, woke, n) { base.copy(asleep = asleep, woke = woke, wakes = base.wakes.filter { it.at > asleep && it.at < woke }, flags = base.flags and SleepNight.NONE.inv()) }
     SheetBody(
         footer = {
-            Reveal(dirty) { PrimaryButton(if (n == null) "记下这一晚" else "保存修改", enabled = woke - asleep >= 30 * 60) { sleep.onEdit(day, asleep, woke); onClose() } }
+            Reveal(dirty) { PrimaryButton(if (n == null) str(R.string.save_night) else str(R.string.save_changes), enabled = woke - asleep >= 30 * 60) { sleep.onEdit(day, asleep, woke); onClose() } }
             if (n != null) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-                Choice(if (n.skipped) "放回统计" else "这晚不算", false, Modifier.weight(1f)) { sleep.onSkip(day, !n.skipped); onClose() }
-                if (n.edited) Choice("恢复自动识别", false, Modifier.weight(1f)) { sleep.onReset(day); onClose() }
+                Choice(if (n.skipped) str(R.string.put_back_stats) else str(R.string.skip_night), false, Modifier.weight(1f)) { sleep.onSkip(day, !n.skipped); onClose() }
+                if (n.edited) Choice(str(R.string.reset_night), false, Modifier.weight(1f)) { sleep.onReset(day); onClose() }
             }
         },
     ) {
         SheetTitle(nightName(day, today))
-        if (n == null) Text("这晚没认出来，可以自己填。", 15.sp, color = Palette.InkSoft, line = 1.5.em)
-        else if (n.skipped) Text("这晚在归档里，不计入统计。", 15.sp, color = Palette.InkSoft)
+        if (n == null) Text(str(R.string.night_fill_in), 15.sp, color = Palette.InkSoft, line = 1.5.em)
+        else if (n.skipped) Text(str(R.string.night_archived), 15.sp, color = Palette.InkSoft)
         val axis = remember(draft) { SleepAxis.of(listOf(draft), zone) }
         NightDetail(draft, remember(draft) { SleepStats.score(draft, settings.sleepNeed, null, zone) }, settings.sleepNeed, locks.find { it.day == day }, axis, zone, sleep.label)
         Column(Modifier.fillMaxWidth().background(Palette.Teal.copy(alpha = .07f), RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 6.dp)) {
-            Shift("睡着", asleep, zone) { d -> (asleep + d).takeIf { it < woke - 30 * 60 }?.let { asleep = it } }
+            Shift(str(R.string.asleep), asleep, zone) { d -> (asleep + d).takeIf { it < woke - 30 * 60 }?.let { asleep = it } }
             Line()
-            Shift("醒来", woke, zone) { d -> (woke + d).takeIf { it > asleep + 30 * 60 }?.let { woke = it } }
+            Shift(str(R.string.woke_up), woke, zone) { d -> (woke + d).takeIf { it > asleep + 30 * 60 }?.let { woke = it } }
         }
     }
 }
@@ -417,8 +419,8 @@ internal fun ArchiveSheet(slept: List<SleepNight>, today: LocalDate, sleep: Slee
     val list = remember(slept) { slept.filter { it.skipped }.sortedByDescending { it.day } }
     // 归档清空后自动关闭
     LaunchedEffect(list.isEmpty()) { if (list.isEmpty()) onEmpty() }
-    SheetTitle("归档")
-    SwapText(if (list.isEmpty()) "归档空了。" else "不算的晚上放在这里，不计入统计。", 15.sp, color = Palette.InkSoft, line = 1.5.em)
+    SheetTitle(str(R.string.archive))
+    SwapText(if (list.isEmpty()) str(R.string.archive_empty) else str(R.string.archive_about), 15.sp, color = Palette.InkSoft, line = 1.5.em)
     if (list.isNotEmpty()) Column(Modifier.fillMaxWidth().background(Palette.Teal.copy(alpha = .07f), RoundedCornerShape(18.dp)).padding(start = 16.dp, end = 6.dp)) {
         list.forEachIndexed { i, n ->
             key(n.day) {
@@ -426,9 +428,9 @@ internal fun ArchiveSheet(slept: List<SleepNight>, today: LocalDate, sleep: Slee
                 Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(3.dp)) {
                         Text(nightName(n.day, today), 16.sp)
-                        Text(if (n.none) "没睡" else "${SleepStats.hm(n.asleep, zone)} 到 ${SleepStats.hm(n.woke, zone)}，${Stats.span(n.minutes)}", 13.sp, color = Palette.InkMuted)
+                        Text(if (n.none) str(R.string.no_sleep) else str(R.string.archive_line, SleepStats.hm(n.asleep, zone), SleepStats.hm(n.woke, zone), Stats.span(n.minutes)), 13.sp, color = Palette.InkMuted)
                     }
-                    NapButton("放回", true) { sleep.onSkip(n.day, false) }
+                    NapButton(str(R.string.put_back), true) { sleep.onSkip(n.day, false) }
                 }
             }
         }
@@ -442,10 +444,10 @@ private fun Shift(name: String, at: Long, zone: ZoneId, onShift: (Long) -> Unit)
         Text(name, 13.sp, color = Palette.InkSoft, maxLines = 1)
         Roll(SleepStats.hm(at, zone), 21.sp, weight = FontWeight.SemiBold)
     }
-    Nudge("−30", "$name 提早半小时") { onShift(-1800) }
-    Nudge("−5", "$name 提早 5 分钟") { onShift(-300) }
-    Nudge("+5", "$name 推迟 5 分钟") { onShift(300) }
-    Nudge("+30", "$name 推迟半小时") { onShift(1800) }
+    Nudge("−30", str(R.string.earlier_30, name)) { onShift(-1800) }
+    Nudge("−5", str(R.string.earlier_5, name)) { onShift(-300) }
+    Nudge("+5", str(R.string.later_5, name)) { onShift(300) }
+    Nudge("+30", str(R.string.later_30, name)) { onShift(1800) }
 }
 
 @Composable
@@ -457,28 +459,30 @@ private fun Nudge(text: String, label: String, onClick: () -> Unit) = Box(
 @Composable
 internal fun NeedSheet(settings: Settings, rhythm: Rhythm, sleep: SleepActions, onChange: ((Settings) -> Settings) -> Unit) = SheetBody {
     val need = settings.sleepNeed
-    SheetTitle("一晚想睡多久")
+    SheetTitle(str(R.string.need_title))
     Row(Modifier.fillMaxWidth(), Arrangement.Center) {
         Roll("${need / 60}", 60.sp, Modifier.alignByBaseline(), weight = FontWeight.SemiBold, line = 1.1.em)
-        Text("小时", 20.sp, Modifier.alignByBaseline().padding(start = 4.dp, end = 8.dp), color = Palette.InkSoft, weight = FontWeight.Medium)
+        Text(str(R.string.unit_hours), 20.sp, Modifier.alignByBaseline().padding(start = 4.dp, end = 8.dp), color = Palette.InkSoft, weight = FontWeight.Medium)
         Roll("%02d".format(need % 60), 60.sp, Modifier.alignByBaseline(), weight = FontWeight.SemiBold, line = 1.1.em)
-        Text("分", 20.sp, Modifier.alignByBaseline().padding(start = 4.dp), color = Palette.InkSoft, weight = FontWeight.Medium)
+        Text(str(R.string.unit_minutes), 20.sp, Modifier.alignByBaseline().padding(start = 4.dp), color = Palette.InkSoft, weight = FontWeight.Medium)
     }
-    Slide(need, 300..600, "一晚想睡 ${Stats.span(need)}", step = 15) { v -> onChange { it.copy(need = v) } }
+    Slide(need, 300..600, str(R.string.need_spoken, Stats.span(need)), step = 15) { v -> onChange { it.copy(need = v) } }
     SwapText(
-        (if (settings.need == null) "按睡眠时段的长度算。" else "睡眠时段是 ${Stats.span(Sleep.need(settings.sleep))}。") +
-            (if (rhythm.basis > 0) "按 ${rhythm.basis} 个自然醒的晚上估，你需要 ${Stats.span(rhythm.need)}。" else ""),
+        sentences(
+            if (settings.need == null) str(R.string.need_from_schedule) else str(R.string.schedule_is, Stats.span(Sleep.need(settings.sleep))),
+            if (rhythm.basis > 0) qty(R.plurals.need_estimate, rhythm.basis, Stats.span(rhythm.need)) else null,
+        ),
         15.sp, color = Palette.InkSoft, line = 1.5.em,
     )
-    if (rhythm.basis > 0 && kotlin.math.abs(rhythm.need - need) >= 15) Box(Modifier.press { onChange { it.copy(need = rhythm.need) } }.heightIn(min = 40.dp), Alignment.CenterStart) { Text("改成 ${Stats.span(rhythm.need)}", 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
-    if (settings.need != null) Box(Modifier.press { onChange { it.copy(need = null) } }.heightIn(min = 40.dp), Alignment.CenterStart) { Text("改回按睡眠时段算", 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
+    if (rhythm.basis > 0 && kotlin.math.abs(rhythm.need - need) >= 15) Box(Modifier.press { onChange { it.copy(need = rhythm.need) } }.heightIn(min = 40.dp), Alignment.CenterStart) { Text(str(R.string.change_to, Stats.span(rhythm.need)), 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
+    if (settings.need != null) Box(Modifier.press { onChange { it.copy(need = null) } }.heightIn(min = 40.dp), Alignment.CenterStart) { Text(str(R.string.use_schedule), 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
     Line()
-    SwitchRow("记录睡眠", if (sleep.tracking) "每天早上认一次，不常驻后台" else "关闭时不读取任何记录", sleep.tracking) { on -> if (on) sleep.onTrack() else sleep.onStop() }
+    SwitchRow(str(R.string.track_sleep), if (sleep.tracking) str(R.string.tracking_on_about) else str(R.string.tracking_off_about), sleep.tracking) { on -> if (on) sleep.onTrack() else sleep.onStop() }
     if (sleep.tracking) Text(
         when (sleep.sense) {
-            Sensing.ON -> "动作和触屏感知已开启。"
-            Sensing.IDLE, Sensing.OFF -> "感知还没启动，稍后再看。"
-            Sensing.NONE -> "更新守护模块后，可用动作和触屏辅助判断。"
+            Sensing.ON -> str(R.string.sense_on)
+            Sensing.IDLE, Sensing.OFF -> str(R.string.sense_waiting)
+            Sensing.NONE -> str(R.string.sense_update)
         },
         13.sp, color = Palette.InkMuted, line = 1.5.em,
     )
@@ -488,7 +492,7 @@ internal fun NeedSheet(settings: Settings, rhythm: Rhythm, sleep: SleepActions, 
 @Composable
 private fun RhythmCard(r: Rhythm, settings: Settings, today: LocalDate, sleep: SleepActions, onNeed: () -> Unit) = Sheet {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        listOf("躺下" to SleepStats.clock(r.lights), "睡着" to SleepStats.clock(r.tonight), "起床" to SleepStats.clock(r.rise)).forEach { (name, value) ->
+        listOf(str(R.string.lights_out) to SleepStats.clock(r.lights), str(R.string.asleep) to SleepStats.clock(r.tonight), str(R.string.wake_up) to SleepStats.clock(r.rise)).forEach { (name, value) ->
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(2.dp)) {
                 Text(name, 13.sp, color = Palette.InkMuted)
                 Roll(value, 28.sp, weight = FontWeight.Medium, line = 1.2.em, spacing = (-.5).sp)
@@ -501,7 +505,7 @@ private fun RhythmCard(r: Rhythm, settings: Settings, today: LocalDate, sleep: S
             r.path.forEachIndexed { i, at ->
                 val day = today.plusDays(i.toLong())
                 Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(3.dp)) {
-                    Text(if (i == 0) "今晚" else if (i == 1) "明晚" else "周${weekdayShort(day)}", 12.sp, color = Palette.InkMuted)
+                    Text(if (i == 0) str(R.string.tonight) else if (i == 1) str(R.string.tomorrow_night) else dayShort(day.dayOfWeek), 12.sp, color = Palette.InkMuted)
                     Text(SleepStats.clock(at), 15.sp, color = if (i == 0) Palette.Ink else Palette.InkSoft, weight = if (i == 0) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }
@@ -509,9 +513,9 @@ private fun RhythmCard(r: Rhythm, settings: Settings, today: LocalDate, sleep: S
     }
     Box(Modifier.padding(top = 20.dp, bottom = 8.dp)) { Line() }
     listOf(
-        "需要睡" to Stats.span(r.need),
-        "理想作息" to "${SleepStats.clock(r.asleep)} – ${SleepStats.clock(r.rise)}",
-        "休息日最晚起" to SleepStats.clock(r.lie),
+        str(R.string.sleep_need) to Stats.span(r.need),
+        str(R.string.ideal_schedule) to "${SleepStats.clock(r.asleep)} – ${SleepStats.clock(r.rise)}",
+        str(R.string.latest_rise) to SleepStats.clock(r.lie),
     ).forEach { (name, value) ->
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween, Alignment.CenterVertically) {
             Text(name, 15.sp, color = Palette.InkSoft)
@@ -522,7 +526,7 @@ private fun RhythmCard(r: Rhythm, settings: Settings, today: LocalDate, sleep: S
     val bed = plan == null || kotlin.math.abs(Sleep.turn(plan.bed - r.lights)) >= 20
     val goal = r.basis > 0 && kotlin.math.abs(r.need - settings.sleepNeed) >= 15
     if (bed || goal) Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(24.dp)) {
-        if (bed) Link("调睡觉时间", onClick = sleep.onBed)
-        if (goal) Link("调睡眠目标", onClick = onNeed)
+        if (bed) Link(str(R.string.set_bedtime), onClick = sleep.onBed)
+        if (goal) Link(str(R.string.set_goal), onClick = onNeed)
     }
 }

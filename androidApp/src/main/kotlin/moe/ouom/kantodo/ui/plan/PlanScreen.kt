@@ -63,15 +63,28 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.YearMonth
 import kotlin.math.abs
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.DayPlan
 import moe.ouom.kantodo.core.Planner
 import moe.ouom.kantodo.core.SleepWindow
 import moe.ouom.kantodo.core.Task
+import moe.ouom.kantodo.core.Words
 import moe.ouom.kantodo.core.WorkCalendar
+import moe.ouom.kantodo.core.clauses
+import moe.ouom.kantodo.text.chinese
+import moe.ouom.kantodo.text.dayLetter
+import moe.ouom.kantodo.text.dayName
+import moe.ouom.kantodo.text.dayShort
+import moe.ouom.kantodo.text.monthDay
+import moe.ouom.kantodo.text.monthYear
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.BottomFade
+import moe.ouom.kantodo.ui.DayMark
 import moe.ouom.kantodo.ui.Icon
 import moe.ouom.kantodo.ui.IconView
 import moe.ouom.kantodo.ui.Palette
@@ -81,19 +94,19 @@ import moe.ouom.kantodo.ui.TaskActions
 import moe.ouom.kantodo.ui.TaskTitle
 import moe.ouom.kantodo.ui.Text
 import moe.ouom.kantodo.ui.WorldState
+import moe.ouom.kantodo.ui.about
 import moe.ouom.kantodo.ui.clockText
 import moe.ouom.kantodo.ui.dayMark
-import moe.ouom.kantodo.ui.dayName
 import moe.ouom.kantodo.ui.flow
 import moe.ouom.kantodo.ui.glass.Backdrop
 import moe.ouom.kantodo.ui.glass.GlassStyle
 import moe.ouom.kantodo.ui.glass.LocalGlassEnabled
 import moe.ouom.kantodo.ui.glass.glass
+import moe.ouom.kantodo.ui.label
 import moe.ouom.kantodo.ui.navSpace
 import moe.ouom.kantodo.ui.press
 import moe.ouom.kantodo.ui.segment
 import moe.ouom.kantodo.ui.spanText
-import moe.ouom.kantodo.ui.weekdayShort
 
 private const val DAYS = 7
 private const val WEEKS = 26
@@ -132,12 +145,12 @@ fun PlanScreen(tasks: List<Task>, sleep: SleepWindow?, now: LocalDateTime, world
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.onSizeChanged { header = it.height }.padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 10.dp, bottom = 18.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(50.dp), Arrangement.SpaceBetween, Alignment.Bottom) {
-                Text("计划", 40.sp, Modifier.semantics { heading() }, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-.5).sp)
+                Text(str(R.string.tab_plan), 40.sp, Modifier.semantics { heading() }, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-.5).sp)
                 Box(Modifier.press(enabled = week > 0) { scope.launch { weeks.animateScrollToPage(0) } }.padding(bottom = 7.dp)) {
                     Swap(week, align = Alignment.BottomEnd, forward = { a, b -> b > a }) {
                         // 退场的一行保留原来的日期
                         val shown = today.plusDays(it * 7L)
-                        Text(if (it == 0) "${shown.year}年${shown.monthValue}月" else "${shown.monthValue}月${shown.dayOfMonth}日起  回到今天", 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
+                        Text(if (it == 0) monthYear(YearMonth.from(shown)) else str(R.string.plan_from, monthDay(shown)), 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
                     }
                 }
             }
@@ -171,7 +184,7 @@ fun PlanScreen(tasks: List<Task>, sleep: SleepWindow?, now: LocalDateTime, world
                             Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
                         ) {
                             IconView(Icon.Add, Palette.Far, size = 17.dp)
-                            Text("还没有安排，点这里加一件", 16.sp, color = Palette.InkMuted)
+                            Text(str(R.string.plan_empty), 16.sp, color = Palette.InkMuted)
                         }
                     }
                     // 当前时间标记
@@ -211,14 +224,14 @@ private fun DayCell(day: DayPlan, today: LocalDate, on: Boolean, modifier: Modif
         modifier
             .heightIn(min = 76.dp)
             .selectable(on, null, indication = null, role = Role.Tab, onClick = onClick)
-            .semantics(mergeDescendants = true) { contentDescription = "${dayName(day.date, today)}，${if (mark == "休") "放假，" else if (mark == "班") "调休上班，" else ""}$open 件没做" }
+            .semantics(mergeDescendants = true) { contentDescription = clauses(dayName(day.date, today), mark?.about(), qty(R.plurals.open_count, open)) }
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(weekdayShort(day.date), 13.sp, color = ink)
-            if (mark != null) Text(mark, 11.sp, color = if (on) Palette.AccentOnDark else if (mark == "休") Palette.Accent else Palette.InkMuted, weight = FontWeight.SemiBold)
+            Text(if (Words.chinese) dayLetter(day.date.dayOfWeek) else dayShort(day.date.dayOfWeek), 13.sp, color = ink)
+            if (mark != null) Text(mark.label(), 11.sp, color = if (on) Palette.AccentOnDark else if (mark == DayMark.REST) Palette.Accent else Palette.InkMuted, weight = FontWeight.SemiBold)
         }
         Text("${day.date.dayOfMonth}", 20.sp, color = ink, weight = FontWeight.SemiBold)
         // 横条长度表示当天的安排量
@@ -234,8 +247,10 @@ private fun DayHead(day: DayPlan, today: LocalDate, modifier: Modifier) = Row(
 ) {
     Row(Modifier.alignByBaseline(), Arrangement.spacedBy(8.dp)) {
         Text(dayName(day.date, today), 20.sp, Modifier.alignByBaseline().semantics { heading() }, weight = FontWeight.SemiBold, line = 1.4.em)
-        val about = WorkCalendar.holiday(day.date)?.let { "${it.name}放假" } ?: if (WorkCalendar.makeup(day.date)) "调休上班" else null
-        if (about != null) Text(about, 14.sp, Modifier.alignByBaseline(), color = if (about == "调休上班") Palette.InkMuted else Palette.Accent, weight = FontWeight.Medium)
+        val mark = dayMark(day.date)
+        if (mark != null) Text(
+            WorkCalendar.holiday(day.date)?.takeIf { mark == DayMark.REST }?.let { str(R.string.holiday_named, it.name) } ?: mark.about(),
+            14.sp, Modifier.alignByBaseline(), color = if (mark == DayMark.WORK) Palette.InkMuted else Palette.Accent, weight = FontWeight.Medium)
     }
     if (day.totalMinutes > 0) Text(spanText(day.totalMinutes), 14.sp, Modifier.alignByBaseline(), color = Palette.InkMuted)
 }
@@ -263,10 +278,13 @@ private fun Moment(t: Task, first: Boolean, last: Boolean, now: String?, actions
         }
     }
     Row(
-        Modifier.fillMaxWidth().press(label = "编辑", depth = .98f, onLongClick = { actions.menu(t) }) { actions.open(t) }.height(54.dp).padding(horizontal = 18.dp),
+        Modifier.fillMaxWidth().press(label = str(R.string.edit), depth = .98f, onLongClick = { actions.menu(t) }) { actions.open(t) }.height(54.dp).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(t.time?.let(::clockText) ?: "全天", 15.sp, Modifier.width(46.dp), color = Palette.InkMuted)
+        // 没有时间的写“全天”，有的语言要分两行
+        val time = t.time
+        if (time != null) Text(clockText(time), 15.sp, Modifier.width(46.dp), color = Palette.InkMuted)
+        else Text(str(R.string.all_day), if (chinese) 15.sp else 13.sp, Modifier.width(46.dp), color = Palette.InkMuted, line = 1.2.em, maxLines = 2)
         val dot by animateColorAsState(if (t.done) Palette.Ring else if (t.must) Palette.Accent else Palette.Far, label = "dot")
         Box(Modifier.padding(start = 4.dp).size(10.dp).background(Palette.Card, CircleShape).padding(1.dp).background(dot, CircleShape))
         Column(Modifier.weight(1f).padding(start = 13.dp)) {
@@ -295,7 +313,7 @@ private fun NightStrip(sleep: SleepWindow) = Box(Modifier.fillMaxWidth().height(
         drawCircle(Palette.Moon, 8.dp.toPx(), Offset(size.width * .69f, 18.dp.toPx()))
     }
     Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        Text("${clockText(sleep.bed)} 睡觉", 14.sp, color = Palette.OnNight, weight = FontWeight.Medium)
+        Text(str(R.string.bed_at, clockText(sleep.bed)), 14.sp, color = Palette.OnNight, weight = FontWeight.Medium)
         Text(clockText(sleep.wake), 14.sp, color = Palette.OnNight)
     }
 }

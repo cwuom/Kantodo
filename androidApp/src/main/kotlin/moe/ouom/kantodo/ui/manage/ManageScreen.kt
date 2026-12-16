@@ -51,8 +51,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.ZoneId
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.Task
+import moe.ouom.kantodo.text.dateText
+import moe.ouom.kantodo.text.dayName
+import moe.ouom.kantodo.text.monthName
+import moe.ouom.kantodo.text.monthYear
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Appear
 import moe.ouom.kantodo.ui.Choice
 import moe.ouom.kantodo.ui.Icon
@@ -67,8 +74,6 @@ import moe.ouom.kantodo.ui.TaskRow
 import moe.ouom.kantodo.ui.Text
 import moe.ouom.kantodo.ui.add.Field
 import moe.ouom.kantodo.ui.clockText
-import moe.ouom.kantodo.ui.dateText
-import moe.ouom.kantodo.ui.dayName
 import moe.ouom.kantodo.ui.flow
 import moe.ouom.kantodo.ui.glass.GlassStyle
 import moe.ouom.kantodo.ui.glass.LocalGlassEnabled
@@ -78,10 +83,12 @@ import moe.ouom.kantodo.ui.glass.rememberBackdrop
 import moe.ouom.kantodo.ui.press
 import moe.ouom.kantodo.ui.segment
 
-private const val OPEN = "未完成"
-private const val REPEATING = "重复"
-private const val UNDATED = "没日期"
-private const val DONE = "已完成"
+private const val OPEN = "open"
+private const val REPEATING = "repeating"
+private const val UNDATED = "undated"
+private const val DONE = "done"
+
+private fun filterName(f: String) = when (f) { OPEN -> str(R.string.filter_open); REPEATING -> str(R.string.filter_repeating); UNDATED -> str(R.string.no_date); DONE -> str(R.string.filter_done); else -> f }
 
 /** 全部任务：搜索、筛选和批量操作。 */
 @Composable
@@ -129,25 +136,25 @@ fun ManageScreen(
     Box(Modifier.fillMaxSize().background(Palette.Paper)) {
         Column(Modifier.fillMaxSize().backdropSource(page).background(Palette.Paper)) {
             Row(Modifier.fillMaxWidth().padding(start = 10.dp, end = 14.dp, top = top + 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Box(Modifier.press(onClick = onBack).semantics { contentDescription = "返回" }.size(46.dp), Alignment.Center) { IconView(Icon.Back, Palette.Ink, size = 22.dp) }
+                Box(Modifier.press(onClick = onBack).semantics { contentDescription = str(R.string.back) }.size(46.dp), Alignment.Center) { IconView(Icon.Back, Palette.Ink, size = 22.dp) }
                 Swap(selecting, Modifier.semantics { heading() }, align = Alignment.Center) { on ->
-                    if (!on) Text("全部任务", 18.sp, weight = FontWeight.SemiBold)
+                    if (!on) Text(str(R.string.all_tasks), 18.sp, weight = FontWeight.SemiBold)
                     else Row {
-                        Text("选了 ", 18.sp, weight = FontWeight.SemiBold)
+                        Text(str(R.string.selected_before), 18.sp, weight = FontWeight.SemiBold)
                         Roll("${chosen.size}", 18.sp, weight = FontWeight.SemiBold)
-                        Text(" 件", 18.sp, weight = FontWeight.SemiBold)
+                        Text(str(R.string.selected_after), 18.sp, weight = FontWeight.SemiBold)
                     }
                 }
                 Box(Modifier.press { if (selecting) stop() else selecting = true }.height(46.dp).padding(horizontal = 10.dp), Alignment.Center) {
-                    SwapText(if (selecting) "取消" else "选择", 16.sp, color = Palette.Accent, weight = FontWeight.SemiBold, align = Alignment.Center)
+                    SwapText(if (selecting) str(R.string.cancel) else str(R.string.select), 16.sp, color = Palette.Accent, weight = FontWeight.SemiBold, align = Alignment.Center)
                 }
             }
-            Field(query, "搜索标题、标签和备注", Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp), ImeAction.Search) { focus.clearFocus() }
+            Field(query, str(R.string.search_hint), Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp), ImeAction.Search) { focus.clearFocus() }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp)) {
-                (listOf(OPEN, REPEATING, UNDATED, DONE) + tags).forEach { f -> Choice(f, f == filter, height = 38.dp) { filter = f } }
+                (listOf(OPEN, REPEATING, UNDATED, DONE) + tags).forEach { f -> Choice(filterName(f), f == filter, height = 38.dp) { filter = f } }
             }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = bottom.add(WindowInsets(bottom = if (selecting) 110.dp else 30.dp)).asPaddingValues()) {
-                if (groups.isEmpty()) item(key = "none") { SwapText(if (words.isEmpty()) "这里还没有任务" else "没有找到", 16.sp, flow().fillMaxWidth().padding(horizontal = 24.dp, vertical = 40.dp), color = Palette.InkMuted, align = Alignment.Center) }
+                if (groups.isEmpty()) item(key = "none") { SwapText(if (words.isEmpty()) str(R.string.no_tasks) else str(R.string.not_found), 16.sp, flow().fillMaxWidth().padding(horizontal = 24.dp, vertical = 40.dp), color = Palette.InkMuted, align = Alignment.Center) }
                 groups.forEach { (name, list) ->
                     item(key = "head-$name") {
                         Row(flow().fillMaxWidth().padding(start = 24.dp, end = 14.dp, top = 12.dp).height(40.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
@@ -155,7 +162,7 @@ fun ManageScreen(
                             val ids = list.map { it.id }
                             val all = ids.all { it in picked }
                             Box(Modifier.press(enabled = selecting) { picked = if (all) picked - ids.toSet() else (picked + ids).distinct() }.height(40.dp).padding(horizontal = 10.dp), Alignment.Center) {
-                                SwapText(if (!selecting) "${list.size}" else if (all) "全不选" else "全选", 14.sp, color = if (selecting) Palette.Accent else Palette.InkMuted, weight = if (selecting) FontWeight.SemiBold else FontWeight.Normal, align = Alignment.CenterEnd)
+                                SwapText(if (!selecting) "${list.size}" else if (all) str(R.string.select_none) else str(R.string.select_all), 14.sp, color = if (selecting) Palette.Accent else Palette.InkMuted, weight = if (selecting) FontWeight.SemiBold else FontWeight.Normal, align = Alignment.CenterEnd)
                             }
                         }
                     }
@@ -186,10 +193,10 @@ fun ManageScreen(
                     Text(text, 16.sp, color = ink, weight = FontWeight.SemiBold)
                 }
                 if (filter != DONE) {
-                    Act("标记完成", block = onComplete)
-                    Act("改日期", block = onMove)
+                    Act(str(R.string.act_done), block = onComplete)
+                    Act(str(R.string.act_date), block = onMove)
                 }
-                Act("删除", hot = true, block = onDelete)
+                Act(str(R.string.delete), hot = true, block = onDelete)
             }
         }
     }
@@ -210,14 +217,14 @@ private fun group(tasks: List<Task>, today: LocalDate, done: Boolean): List<Pair
     return tasks.sortedWith(compareBy({ it.date ?: LocalDate.MAX }, { it.time ?: LocalTime.MAX }, { -it.priority.ordinal }, { it.createdAt })).groupBy { t ->
         val d = t.date
         when {
-            d == null -> "没日期"
-            d < today -> "之前没做完"
-            d == today -> "今天"
-            d == today.plusDays(1) -> "明天"
-            d <= sunday -> "这周"
-            d <= sunday.plusWeeks(1) -> "下周"
-            d.year == today.year -> "${d.monthValue}月"
-            else -> "${d.year}年${d.monthValue}月"
+            d == null -> str(R.string.no_date)
+            d < today -> str(R.string.overdue)
+            d == today -> str(R.string.today)
+            d == today.plusDays(1) -> str(R.string.tomorrow)
+            d <= sunday -> str(R.string.this_week)
+            d <= sunday.plusWeeks(1) -> str(R.string.next_week)
+            d.year == today.year -> monthName(d)
+            else -> monthYear(YearMonth.from(d))
         }
     }.toList()
 }

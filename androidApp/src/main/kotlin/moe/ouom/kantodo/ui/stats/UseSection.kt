@@ -49,6 +49,7 @@ import java.time.LocalDate
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.AppClass
 import moe.ouom.kantodo.core.AppShare
 import moe.ouom.kantodo.core.DayUse
@@ -57,7 +58,12 @@ import moe.ouom.kantodo.core.Usage
 import moe.ouom.kantodo.core.UseLimit
 import moe.ouom.kantodo.core.UseReport
 import moe.ouom.kantodo.core.UseShare
+import moe.ouom.kantodo.core.clauses
 import moe.ouom.kantodo.data.Settings
+import moe.ouom.kantodo.text.dayShort
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.shortDate
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Icon
 import moe.ouom.kantodo.ui.IconView
 import moe.ouom.kantodo.ui.Palette
@@ -73,7 +79,6 @@ import moe.ouom.kantodo.ui.SwitchRow
 import moe.ouom.kantodo.ui.Text
 import moe.ouom.kantodo.ui.flow
 import moe.ouom.kantodo.ui.press
-import moe.ouom.kantodo.ui.weekdayShort
 
 class UseActions(
     val allowed: Boolean,
@@ -96,35 +101,35 @@ private fun percent(part: Int, all: Int): Int = if (all <= 0) 0 else (part * 100
 internal fun LazyListScope.useSection(b: Board, state: StatsState, settings: Settings, today: LocalDate, swing: Modifier, use: UseActions) {
     if (!use.allowed) item(key = "use-off") {
         Sheet(flow().then(swing).padding(top = 8.dp)) {
-            Text("看每天用了哪些应用", 18.sp, weight = FontWeight.SemiBold)
-            Text("要读系统的使用记录。数据只留在手机上。", 15.sp, Modifier.padding(top = 6.dp, bottom = 16.dp), color = Palette.InkSoft, line = 1.5.em)
-            PrimaryButton("开启", onClick = use.onAllow)
+            Text(str(R.string.usage_title), 18.sp, weight = FontWeight.SemiBold)
+            Text(str(R.string.usage_about), 15.sp, Modifier.padding(top = 6.dp, bottom = 16.dp), color = Palette.InkSoft, line = 1.5.em)
+            PrimaryButton(str(R.string.turn_on), onClick = use.onAllow)
         }
     }
     val picked = state.picked
     val r = if (picked != null) b.useOf(picked) else b.use
     if (r.days.isEmpty()) {
         item(key = "use-none") {
-            Nothing(if (picked != null) "这天没有记录。" else if (use.allowed) "还没有记录。用一会儿手机再回来看。" else "开启后，这里列出每天各个应用用了多久。", flow().then(swing))
+            Nothing(if (picked != null) str(R.string.nothing_this_day) else if (use.allowed) str(R.string.usage_none) else str(R.string.usage_off), flow().then(swing))
         }
         return
     }
     val limit = settings.useLimit
     item(key = "use-share") {
         Column(flow().then(swing)) {
-            Head(if (picked != null) spell(picked, today) else "占比", top = 8.dp)
+            Head(if (picked != null) spell(picked, today) else str(R.string.share_of_time), top = 8.dp)
             ShareCard(r, limit) { state.sheet = StatsSheet.LIMIT }
         }
     }
     if (picked == null && r.days.size > 1 && r.period.days <= 31) item(key = "use-days") {
         Column(flow().then(swing)) {
-            Head("每天")
+            Head(str(R.string.daily))
             DaysCard(r.days.asReversed(), today) { state.picked = Period(it, it) }
         }
     }
     item(key = "use-apps") {
         Column(flow().then(swing)) {
-            Head("应用")
+            Head(str(R.string.apps))
             AppsCard(r, use, state::retag)
         }
     }
@@ -139,14 +144,14 @@ private fun ShareCard(r: UseReport, limit: UseLimit, onLimit: () -> Unit) = Shee
     Share(AppClass.entries.map { s.of(it) to inkOf(it) })
     Row(Modifier.fillMaxWidth().padding(top = 16.dp)) {
         AppClass.entries.forEach { k ->
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+            Column(Modifier.weight(1f).padding(end = 6.dp).semantics(mergeDescendants = true) {}) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Roll("${percent(s.of(k), s.total)}", 28.sp, color = if (k == AppClass.FUN && hot) HOT else Palette.Ink, weight = FontWeight.SemiBold, line = 1.2.em)
                     Text("%", 15.sp, Modifier.padding(start = 1.dp, bottom = 5.dp), color = if (k == AppClass.FUN && hot) HOT else Palette.InkSoft, weight = FontWeight.Medium)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(9.dp).background(inkOf(k), RoundedCornerShape(3.dp)))
-                    Text(k.label, 14.sp, color = Palette.InkSoft)
+                    Text(k.label, 14.sp, color = Palette.InkSoft, maxLines = 1, fit = true)
                 }
                 SwapText(Usage.span(s.of(k)), 13.sp, Modifier.padding(top = 3.dp), color = Palette.InkMuted, maxLines = 1)
             }
@@ -155,12 +160,12 @@ private fun ShareCard(r: UseReport, limit: UseLimit, onLimit: () -> Unit) = Shee
     Box(Modifier.padding(top = 16.dp)) { Line() }
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         val text = when {
-            r.days.size > 1 -> if (r.overDays > 0) "${r.overDays} 天娱乐过多" else "每天都没超"
-            hot -> "娱乐过多"
-            else -> "没超"
+            r.days.size > 1 -> if (r.overDays > 0) qty(R.plurals.over_days, r.overDays) else str(R.string.never_over)
+            hot -> str(R.string.too_much_fun)
+            else -> str(R.string.not_over)
         }
         SwapText(text, 15.sp, color = if (hot || r.overDays > 0) HOT else Palette.InkSoft, weight = if (hot || r.overDays > 0) FontWeight.Medium else FontWeight.Normal)
-        Link("上限 ${limit.percent}%", onClick = onLimit)
+        Link(str(R.string.limit_is, limit.percent), onClick = onLimit)
     }
 }
 
@@ -170,13 +175,13 @@ private fun DaysCard(days: List<DayUse>, today: LocalDate, onPick: (LocalDate) -
     val most = days.maxOf { it.share.total }.coerceAtLeast(1)
     days.forEach { d ->
         val name = when (d.day) {
-            today -> "今天"
-            today.minusDays(1) -> "昨天"
-            else -> "${d.day.monthValue}/${d.day.dayOfMonth} 周${weekdayShort(d.day)}"
+            today -> str(R.string.today)
+            today.minusDays(1) -> str(R.string.yesterday)
+            else -> "${shortDate(d.day)} ${dayShort(d.day.dayOfWeek)}"
         }
         Row(
-            Modifier.fillMaxWidth().press(label = "只看这天", depth = .98f) { onPick(d.day) }.heightIn(min = 46.dp)
-                .clearAndSetSemantics { contentDescription = "$name，用了 ${Usage.span(d.share.total)}，娱乐占 ${d.share.percent ?: 0}%" + if (d.over) "，过多" else "" },
+            Modifier.fillMaxWidth().press(label = str(R.string.only_this_day), depth = .98f) { onPick(d.day) }.heightIn(min = 46.dp)
+                .clearAndSetSemantics { contentDescription = clauses(str(R.string.use_day_spoken, name, Usage.span(d.share.total), d.share.percent ?: 0), if (d.over) str(R.string.over_limit) else null) },
             Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
         ) {
             Text(name, 15.sp, Modifier.width(78.dp), color = Palette.InkSoft, maxLines = 1)
@@ -218,7 +223,7 @@ private fun AppsCard(r: UseReport, use: UseActions, onPick: (String) -> Unit) = 
         Reveal(all) { Column { rest.forEach { AppRow(it, top, total, use, onPick) } } }
         Row(Modifier.press(depth = .98f) { all = !all }.heightIn(min = 44.dp).padding(top = 4.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
             val turn by animateFloatAsState(if (all) 180f else 0f, spring(.8f, 400f), label = "turn")
-            Text(if (all) "收起" else "其余 ${rest.size} 个", 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
+            Text(if (all) str(R.string.collapse) else qty(R.plurals.rest_apps, rest.size), 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
             IconView(Icon.Down, Palette.InkMuted, Modifier.graphicsLayer { rotationZ = turn }, 13.dp)
         }
     }
@@ -228,8 +233,8 @@ private fun AppsCard(r: UseReport, use: UseActions, onPick: (String) -> Unit) = 
 private fun AppRow(a: AppShare, top: Int, total: Int, use: UseActions, onPick: (String) -> Unit) {
     val name = remember(a.app) { use.label(a.app) }
     Row(
-        Modifier.fillMaxWidth().press(label = "改分类", depth = .98f) { onPick(a.app) }.padding(vertical = 10.dp)
-            .clearAndSetSemantics { contentDescription = "$name，${a.kind.label}，${Usage.span(a.seconds)}，占 ${percent(a.seconds, total)}%" },
+        Modifier.fillMaxWidth().press(label = str(R.string.change_class), depth = .98f) { onPick(a.app) }.padding(vertical = 10.dp)
+            .clearAndSetSemantics { contentDescription = clauses(name, a.kind.label, Usage.span(a.seconds), "${percent(a.seconds, total)}%") },
         Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
     ) {
         AppIcon(a.app, name, use, 38.dp)
@@ -275,14 +280,14 @@ private fun UseHow(limit: UseLimit, modifier: Modifier) = Column(modifier.paddin
     var open by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.press(depth = .98f) { open = !open }.heightIn(min = 44.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
         val turn by animateFloatAsState(if (open) 180f else 0f, spring(.8f, 400f), label = "turn")
-        Text("怎么算的", 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
+        Text(str(R.string.how_counted), 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
         IconView(Icon.Down, Palette.InkMuted, Modifier.graphicsLayer { rotationZ = turn }, 13.dp)
     }
     Reveal(open) {
         Text(
-            "只算应用显示在屏幕上的时间。桌面、锁屏和 Kantodo 自己不算。\n" +
-                "娱乐占比 = 娱乐 ÷ 全部。到了 ${limit.percent}% 而且满 ${limit.floorMin} 分钟算过多。\n" +
-                "学习和其他不管。分得不对，点那个应用改。",
+            str(R.string.usage_how_1) +
+                str(R.string.usage_how_2, limit.percent, limit.floorMin) +
+                str(R.string.usage_how_3),
             14.sp, Modifier.padding(top = 4.dp), color = Palette.InkMuted, line = 1.6.em,
         )
     }
@@ -291,18 +296,18 @@ private fun UseHow(limit: UseLimit, modifier: Modifier) = Column(modifier.paddin
 /** 娱乐上限和提醒。 */
 @Composable
 internal fun LimitSheet(settings: Settings, onChange: ((Settings) -> Settings) -> Unit) = SheetBody {
-    SheetTitle("娱乐上限")
+    SheetTitle(str(R.string.fun_limit))
     Row(Modifier.fillMaxWidth(), Arrangement.Center) {
         Roll("${settings.funLimit}", 64.sp, Modifier.alignByBaseline(), weight = FontWeight.SemiBold, line = 1.1.em)
         Text("%", 22.sp, Modifier.alignByBaseline().padding(start = 4.dp), color = Palette.InkSoft, weight = FontWeight.Medium)
     }
-    Slide(settings.funLimit, 20..80, "娱乐上限，百分之 ${settings.funLimit}", step = 5) { v -> onChange { it.copy(funLimit = v) } }
+    Slide(settings.funLimit, 20..80, str(R.string.fun_limit_spoken, settings.funLimit), step = 5) { v -> onChange { it.copy(funLimit = v) } }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        Text("玩满多久才算", 16.sp)
+        Text(str(R.string.fun_floor), 16.sp)
         SwapText(Usage.span(settings.funFloor * 60), 16.sp, color = Palette.InkSoft)
     }
-    Slide(settings.funFloor.coerceIn(30, 180), 30..180, "娱乐玩满 ${settings.funFloor} 分钟才算超", step = 15) { v -> onChange { it.copy(funFloor = v) } }
-    SwitchRow("超了提醒我", "之后每多半小时再提醒一次", settings.funWarn, icon = Icon.Bell) { v -> onChange { it.copy(funWarn = v) } }
+    Slide(settings.funFloor.coerceIn(30, 180), 30..180, str(R.string.fun_floor_spoken, settings.funFloor), step = 15) { v -> onChange { it.copy(funFloor = v) } }
+    SwitchRow(str(R.string.warn_over), str(R.string.warn_over_about), settings.funWarn, icon = Icon.Bell) { v -> onChange { it.copy(funWarn = v) } }
 }
 
 /** 修改应用分类。 */
@@ -315,5 +320,5 @@ internal fun AppSheet(app: String, use: UseActions, settings: Settings, onChange
     }
     val now = settings.kinds[app] ?: remember(app) { use.kind(app) }
     Segmented(AppClass.entries.map { it to it.label }, now, height = 46.dp) { k -> onChange { it.copy(kinds = it.kinds + (app to k)) } }
-    Text("娱乐多了会提醒，学习和其他不管。", 15.sp, color = Palette.InkSoft, line = 1.5.em)
+    Text(str(R.string.class_about), 15.sp, color = Palette.InkSoft, line = 1.5.em)
 }

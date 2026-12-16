@@ -2,6 +2,7 @@ package moe.ouom.kantodo
 
 import android.app.Activity
 import android.app.Application
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -19,6 +20,7 @@ import moe.ouom.kantodo.alert.AlertActivity
 import moe.ouom.kantodo.core.AlertKind
 import moe.ouom.kantodo.core.GuardLink
 import moe.ouom.kantodo.core.GuardStatus
+import moe.ouom.kantodo.core.Words
 import moe.ouom.kantodo.data.FocusStore
 import moe.ouom.kantodo.data.KantodoDb
 import moe.ouom.kantodo.data.SettingsStore
@@ -29,6 +31,7 @@ import moe.ouom.kantodo.notify.AlarmReceiver
 import moe.ouom.kantodo.notify.Notifier
 import moe.ouom.kantodo.notify.Reminders
 import moe.ouom.kantodo.sleep.SleepTracker
+import moe.ouom.kantodo.text.AppWords
 import moe.ouom.kantodo.usage.UsageTracker
 
 class KantodoApp : Application() {
@@ -58,8 +61,16 @@ class KantodoApp : Application() {
     /** 是否有界面在前台，不含强提醒弹窗。 */
     val visible: StateFlow<Boolean> = visibleState
 
+    /** 切换语言后更新通知渠道的名称。 */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        notifier.channels()
+    }
+
     override fun onCreate() {
         super.onCreate()
+        AppWords.context = this
+        Words.current = AppWords
         moe.ouom.kantodo.ui.TextTrace.on = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             private var started = 0

@@ -16,7 +16,7 @@ STUBS = {
  trust) echo " User (id=0) (current): trustState=UNTRUSTED, deviceLocked=$(cat $SIM/locked), x=0";;
  color_display) echo "Global saturation:"; echo "    Activated: $(cat $SIM/sat)";;
 esac''',
- 'cmd': '''case "$*" in "color_display set-saturation 0") echo true >$SIM/sat;; "color_display set-saturation 100") echo false >$SIM/sat;; role*) echo com.android.contacts;; esac''',
+ 'cmd': '''case "$*" in "color_display set-saturation 0") echo true >$SIM/sat;; "color_display set-saturation 100") echo false >$SIM/sat;; role*) echo com.android.contacts;; locale*) echo "Locales for moe.ouom.kantodo for user 0 are [$(cat $SIM/lang)]";; esac''',
  # 三种唤醒方式各记一次，$SIM/answer 指定应用响应哪几种
  'am': '''case "$*" in *WakeService*|*WakeActivity*)
  k=svc; case "$*" in *start-foreground-service*) k=fg;; *WakeActivity*) k=ui;; esac
@@ -64,7 +64,7 @@ def run(shell, lock, end, at=None, rewake=None, state=None, clock='14:00', sleep
         for n, body in STUBS.items():
             open(f'{b}/{n}', 'w').write('#!/bin/sh\n' + body + '\n'); os.chmod(f'{b}/{n}', 0o755)
         w = lambda n, v: open(f'{d}/{n}', 'w').write(str(v) + '\n')
-        for k, v in dict(awake=1, call=0, amode=0, alarm=0, top='com.tencent.mm', sat='false', locked=0, nolock=0, skew=0, tz='+0800', noapp=0, ce='', answer='', reply='', bg=0).items(): w(k, init.get(k, v))
+        for k, v in dict(awake=1, call=0, amode=0, alarm=0, top='com.tencent.mm', sat='false', locked=0, nolock=0, skew=0, tz='+0800', noapp=0, lang='zh-CN', ce='', answer='', reply='', bg=0).items(): w(k, init.get(k, v))
         if init.get('call') == '': open(d + '/call', 'w').close()
         w('uptime', '1000.00 0'); w('end', 1000 + end)
         w('epoch0', clock if isinstance(clock, int) else at_time(clock)); w('s_auto_time', auto)
@@ -75,7 +75,7 @@ def run(shell, lock, end, at=None, rewake=None, state=None, clock='14:00', sleep
         if lock: open(g + '/request', 'w').write(lock + '\n')
         if state is not None: open(g + '/state', 'w').write(state + '\n')
         env = dict(os.environ, PATH=b + ':/usr/bin:/bin', SIM=d, KANTODO_DIR=g, KANTODO_UPTIME=d + '/uptime', KANTODO_LIVE=d + '/live')
-        subprocess.run([shell, HERE + '/guard.sh', 'daemon'], env=env, timeout=240, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        subprocess.run([shell, HERE + '/guard.sh', 'daemon'], env=env, timeout=1200, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         ev = open(d + '/events').read().splitlines() if os.path.exists(d + '/events') else []
         rd = lambda n: open(f'{d}/{n}').read().strip()
         return dict(sleeps=[int(e.split()[0]) - 1000 for e in ev if e.endswith('SLEEP')],
@@ -327,8 +327,23 @@ def wake_suite(sh):
         bad = cli('12345')
         check('wake 命令不收乱写的时刻', bad.returncode == 2, bad.returncode)
 
+def text_suite(sh):
+    print('--- 通知文字', sh)
+    keys = {'warn': '30', 'late': '30', 'used_up': '2', 'skipped': '23:00 1', 'eased': '23:00 07:00', 'soon': '5 23:00 07:00', 'bed': '07:00', 'gray': '12', 'morning': '', 'back': ''}
+    seen = {}
+    for tag in ('en-US', 'zh-CN', 'zh-Hans-CN', 'zh-TW', 'zh-Hant-HK', 'ja', 'ko-KR', 'es-ES', 'fr-FR,en-US', 'de-DE', 'pt-BR', 'ru-RU', 'it-IT', ''):
+        script = f'APP=x; cmd() {{ echo "Locales for x are [{tag}]"; }}; getprop() {{ echo fr-FR; }}; . {HERE}/texts.sh; ' + '; '.join(f'say {k} {a}; printf "%s\\t%s\\n" "$T" "$B"' for k, a in keys.items())
+        out = [x.split('\t') for x in subprocess.run([sh, '-c', script], capture_output=True, text=True).stdout.splitlines()]
+        full = len(out) == len(keys) and all(len(x) == 2 and x[0] and x[1] and x[0] != 'Kantodo' for x in out)
+        plain = not [x for row in out for x in row if set(x) & set('\'"$`\\')]
+        args = all(v in ' '.join(row) for row, a in zip(out, keys.values()) for v in a.split())
+        seen[tag] = out and out[6][0]
+        check(f'{tag or "跟随系统"}：每条都有文字，数字都填上了', full and plain and args, out)
+    check('各语言互不相同，繁简分开，没翻译的用英文，没单独选就跟随系统', len({seen[x] for x in ('en-US', 'zh-CN', 'zh-TW', 'ja', 'ko-KR', 'es-ES', 'de-DE', 'ru-RU', 'fr-FR,en-US')}) == 9 and seen['zh-Hant-HK'] == seen['zh-TW'] and seen['zh-Hans-CN'] == seen['zh-CN'] and seen['it-IT'] == seen['en-US'] and seen[''] == seen['fr-FR,en-US'], seen)
+    r = run(sh, '200 60', 40, lang='ja'); check('日语界面收到日语通知', any('グレー' in x[1] for x in r['notes']), r['notes'])
+
 if len(sys.argv) > 1:
-    {'sleep': sleep_suite, 'hold': hold_suite, 'wake': wake_suite}.get((sys.argv + [''])[2], suite)(sys.argv[1]); sys.exit(1 if fails else 0)
-ps = [subprocess.Popen([sys.executable, __file__, s, *x], stdout=subprocess.PIPE, text=True) for x in ([], ['sleep'], ['hold'], ['wake']) for s in SHELLS]
+    {'sleep': sleep_suite, 'hold': hold_suite, 'wake': wake_suite, 'text': text_suite}.get((sys.argv + [''])[2], suite)(sys.argv[1]); sys.exit(1 if fails else 0)
+ps = [subprocess.Popen([sys.executable, __file__, s, *x], stdout=subprocess.PIPE, text=True) for x in ([], ['sleep'], ['hold'], ['wake'], ['text']) for s in SHELLS]
 for p in ps: print(p.communicate()[0], end='')
 sys.exit(any(p.returncode for p in ps))

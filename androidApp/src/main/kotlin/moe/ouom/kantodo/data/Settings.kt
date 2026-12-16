@@ -1,6 +1,9 @@
 package moe.ouom.kantodo.data
 
+import android.app.LocaleManager
 import android.content.Context
+import android.os.Build
+import android.os.LocaleList
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,6 +13,8 @@ import moe.ouom.kantodo.core.Sleep
 import moe.ouom.kantodo.core.SleepWindow
 import moe.ouom.kantodo.core.Species
 import moe.ouom.kantodo.core.UseLimit
+import moe.ouom.kantodo.core.WorkCalendar
+import java.util.TimeZone
 
 data class Settings(
     val morning: Boolean = true,
@@ -38,16 +43,22 @@ data class Settings(
     val funWarn: Boolean = true,
     /** 强提醒，关闭后只发通知。 */
     val strong: Boolean = true,
+    /** 休息日和调休是否按中国大陆的安排。 */
+    val holidays: Boolean = true,
 ) {
     val sleepNeed: Int get() = need ?: Sleep.need(sleep)
 
     val useLimit: UseLimit get() = UseLimit(funLimit, funFloor)
 }
 
-class SettingsStore(context: Context) {
+class SettingsStore(private val context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val state = MutableStateFlow(read())
     val values: StateFlow<Settings> = state
+
+    init {
+        WorkCalendar.observed = state.value.holidays
+    }
 
     fun update(change: (Settings) -> Settings) {
         val new = change(state.value)
@@ -73,7 +84,9 @@ class SettingsStore(context: Context) {
             putInt("funFloor", new.funFloor)
             putBoolean("funWarn", new.funWarn)
             putBoolean("strong", new.strong)
+            putBoolean("holidays", new.holidays)
         }
+        WorkCalendar.observed = new.holidays
     }
 
     private fun read() = Settings(
@@ -97,5 +110,13 @@ class SettingsStore(context: Context) {
         funFloor = prefs.getInt("funFloor", 60).coerceAtLeast(1),
         funWarn = prefs.getBoolean("funWarn", true),
         strong = prefs.getBoolean("strong", true),
+        // 旧版本一直按大陆安排，升级后保持不变
+        holidays = prefs.getBoolean("holidays", prefs.all.isNotEmpty() || inMainland(context)),
     )
+}
+
+/** 按系统的地区和时区判断，不受应用内语言影响。 */
+private fun inMainland(context: Context): Boolean {
+    val system = if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).systemLocales else LocaleList.getDefault()
+    return (0 until system.size()).any { system[it].country == "CN" } || TimeZone.getDefault().id in setOf("Asia/Shanghai", "Asia/Urumqi", "PRC")
 }

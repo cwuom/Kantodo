@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.ouom.kantodo.core.GuardLink
 import moe.ouom.kantodo.lock.LockActivity
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Platform
 import moe.ouom.kantodo.ui.Root
 import moe.ouom.kantodo.ui.Tab
@@ -165,13 +166,13 @@ class MainActivity : ComponentActivity(), Platform {
         try {
             openFile.launch(arrayOf("text/*", "application/ics", "application/octet-stream", "application/vnd.ms-excel"))
         } catch (_: ActivityNotFoundException) {
-            model.show(Toast("这台设备没有文件选择器"))
+            model.show(Toast(str(R.string.no_file_picker)))
         }
     }
 
     override fun paste() {
         val text = getSystemService(ClipboardManager::class.java).primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
-        if (text.isNullOrBlank()) model.show(Toast("剪贴板是空的")) else model.readImport(text)
+        if (text.isNullOrBlank()) model.show(Toast(str(R.string.clipboard_empty))) else model.readImport(text)
     }
 
     override fun share(format: ExportFormat) {
@@ -196,11 +197,11 @@ class MainActivity : ComponentActivity(), Platform {
 
     override fun usageAccess() {
         open(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-        model.show(Toast("在列表里找到 Kantodo，把“允许访问使用记录”打开，再回来", label = ""))
+        model.show(Toast(str(R.string.usage_access_steps), label = ""))
     }
 
     override fun shareStats() {
-        lifecycleScope.launch { shareFile("Kantodo-统计-${LocalDate.now()}.csv", ExportFormat.CSV.mime, model.statsTable()) }
+        lifecycleScope.launch { shareFile(str(R.string.stats_file_name, LocalDate.now()), ExportFormat.CSV.mime, model.statsTable()) }
     }
 
     private suspend fun shareFile(name: String, mime: String, text: String) {
@@ -216,7 +217,7 @@ class MainActivity : ComponentActivity(), Platform {
         try {
             createFile.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(format.mime).putExtra(Intent.EXTRA_TITLE, fileName(format)))
         } catch (_: ActivityNotFoundException) {
-            model.show(Toast("这台设备没有文件选择器"))
+            model.show(Toast(str(R.string.no_file_picker)))
         }
     }
 
@@ -226,7 +227,7 @@ class MainActivity : ComponentActivity(), Platform {
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            model.show(Toast("没有能打开它的应用"))
+            model.show(Toast(str(R.string.no_app_for_it)))
         }
     }
 

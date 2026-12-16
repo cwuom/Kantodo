@@ -15,9 +15,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -53,6 +55,7 @@ import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -61,6 +64,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
@@ -142,44 +146,65 @@ fun <T> Segmented(
     val pick by rememberUpdatedState(onPick)
     val now by rememberUpdatedState(index)
     val list by rememberUpdatedState(options)
-    Row(
-        modifier.fillMaxWidth().height(height).background(style.track, CircleShape)
-            .pointerInput(enabled) {
-                if (!enabled) return@pointerInput
-                // 只在跨格时回调一次
-                var under = -1
-                detectHorizontalDragGestures(onDragStart = { under = -1 }) { change, _ ->
-                    change.consume()
-                    val i = (change.position.x / this.size.width * list.size).toInt().coerceIn(list.indices)
-                    if (i != under) {
-                        under = i
-                        if (i != now) {
-                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                            pick(list[i].first)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val names = options.map { it.second }
+    val needs = remember(names, size, density) { names.map { measurer.measure(it, textStyle(size, weight = FontWeight.Medium), maxLines = 1).size.width + with(density) { 14.dp.toPx() } } }
+    BoxWithConstraints(modifier.fillMaxWidth().height(height)) {
+        val shares = remember(needs, constraints.maxWidth) { shares(needs, constraints.maxWidth.toFloat()) }
+        val edges by rememberUpdatedState(shares.runningFold(0f, Float::plus))
+        Row(
+            Modifier.fillMaxSize().background(style.track, CircleShape)
+                .pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    // 只在跨格时回调一次
+                    var under = -1
+                    detectHorizontalDragGestures(onDragStart = { under = -1 }) { change, _ ->
+                        change.consume()
+                        val i = edges.drop(1).indexOfFirst { change.position.x < it * this.size.width }.let { if (it < 0) list.lastIndex else it }.coerceIn(list.indices)
+                        if (i != under) {
+                            under = i
+                            if (i != now) {
+                                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                pick(list[i].first)
+                            }
                         }
                     }
                 }
+                .drawBehind {
+                    if (show == 0f) return@drawBehind
+                    val inset = 3.dp.toPx()
+                    val room = this.size.width - inset * 2
+                    val at = pos.value.toInt().coerceIn(0, maxOf(0, options.size - 2))
+                    val step = pos.value - at
+                    fun edge(i: Int) = edges[i.coerceIn(0, options.size)] * room
+                    val left = edge(at) + (edge(at + 1) - edge(at)) * step
+                    val cell = edge(at + 1) + (edge(at + 2) - edge(at + 1)) * step - left
+                    val stretch = (kotlin.math.abs(pos.velocity) * .03f).coerceAtMost(.35f)
+                    val w = cell * (1 + stretch)
+                    val h = this.size.height - inset * 2
+                    val x = (inset + left + cell / 2 - w / 2).coerceIn(inset, maxOf(inset, this.size.width - inset - w))
+                    drawRoundRect(style.thumb, Offset(x, inset), Size(w, h), CornerRadius(h / 2), alpha = show)
+                },
+        ) {
+            options.forEachIndexed { i, (v, name) ->
+                val on = i == index
+                val ink by animateColorAsState(if (on) style.on else style.off, tween(200), label = "ink")
+                Box(
+                    Modifier.weight(shares[i]).fillMaxHeight().selectable(on, null, indication = null, enabled = enabled, role = Role.RadioButton) { pick(v) }.padding(horizontal = 5.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(name, size, color = ink, weight = FontWeight.Medium, maxLines = 1, fit = true) }
             }
-            .drawBehind {
-                if (show == 0f) return@drawBehind
-                val inset = 3.dp.toPx()
-                val cell = (this.size.width - inset * 2) / options.size
-                val stretch = (kotlin.math.abs(pos.velocity) * .03f).coerceAtMost(.35f)
-                val w = cell * (1 + stretch)
-                val h = this.size.height - inset * 2
-                val x = (inset + cell * (pos.value + .5f) - w / 2).coerceIn(inset, this.size.width - inset - w)
-                drawRoundRect(style.thumb, Offset(x, inset), Size(w, h), CornerRadius(h / 2), alpha = show)
-            },
-    ) {
-        options.forEachIndexed { i, (v, name) ->
-            val on = i == index
-            val ink by animateColorAsState(if (on) style.on else style.off, tween(200), label = "ink")
-            Box(
-                Modifier.weight(1f).fillMaxHeight().selectable(on, null, indication = null, enabled = enabled, role = Role.RadioButton) { pick(v) }.padding(horizontal = 5.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text(name, size, color = ink, weight = FontWeight.Medium, maxLines = 1, fit = true) }
         }
     }
+}
+
+/** 各格占的比例。平均分放得下就平均分，放不下时按文字宽度分。 */
+private fun shares(needs: List<Float>, width: Float): List<Float> {
+    val sum = needs.sum()
+    if (width <= 0f || needs.all { it <= width / needs.size }) return needs.map { 1f / needs.size }
+    val spare = ((width - sum) / needs.size).coerceAtLeast(0f)
+    return needs.map { (it + spare) / (sum + spare * needs.size) }
 }
 
 /** 滑杆，[value] 在 [range] 内步进，每步有触感反馈。 */

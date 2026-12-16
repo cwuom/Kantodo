@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -55,6 +56,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.Attendance
 import moe.ouom.kantodo.core.Count
 import moe.ouom.kantodo.core.DayPart
@@ -68,7 +70,13 @@ import moe.ouom.kantodo.core.Report
 import moe.ouom.kantodo.core.Slot
 import moe.ouom.kantodo.core.Stats
 import moe.ouom.kantodo.core.Task
+import moe.ouom.kantodo.core.listing
 import moe.ouom.kantodo.data.Settings
+import moe.ouom.kantodo.text.cap
+import moe.ouom.kantodo.text.dayLetter
+import moe.ouom.kantodo.text.monthDay
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Choice
 import moe.ouom.kantodo.ui.Icon
 import moe.ouom.kantodo.ui.IconView
@@ -83,6 +91,7 @@ import moe.ouom.kantodo.ui.clockText
 import moe.ouom.kantodo.ui.flow
 import moe.ouom.kantodo.ui.press
 import moe.ouom.kantodo.ui.segment
+import moe.ouom.kantodo.ui.widest
 
 internal val SIDE = 16.dp
 
@@ -125,7 +134,7 @@ internal fun LazyListScope.viewSection(
     val tips = if (r.period.to == today) Stats.advice(r) else emptyList()
     if (tips.isNotEmpty()) item(key = "view-tips") {
         Column(flow().then(swing)) {
-            Head("该改什么")
+            Head(str(R.string.what_to_change))
             Sheet {
                 tips.forEachIndexed { i, tip ->
                     if (i > 0) Line()
@@ -133,8 +142,8 @@ internal fun LazyListScope.viewSection(
                         Text(tip.text, 16.sp, line = 1.5.em)
                         val fix = tip.fix
                         val task = (fix as? Fix.Edit)?.let { f -> tasks.find { it.isOf(f.series) } }
-                        if (task != null) Link("现在就改") { onEdit(task) }
-                        else if (fix != null && fix !is Fix.Edit) Link(if (fix == Fix.Nights) "看是哪几晚" else "看是哪些") { state.follow(fix) }
+                        if (task != null) Link(str(R.string.change_now)) { onEdit(task) }
+                        else if (fix != null && fix !is Fix.Edit) Link(if (fix == Fix.Nights) str(R.string.see_nights) else str(R.string.see_which)) { state.follow(fix) }
                         else Box(Modifier.height(6.dp))
                     }
                 }
@@ -143,13 +152,13 @@ internal fun LazyListScope.viewSection(
     }
     item(key = "view-figures") {
         Column(flow().then(swing)) {
-            Head("各项指标") { Box(Modifier.press { state.sheet = StatsSheet.FIGURES }.height(40.dp).padding(start = 12.dp, end = 4.dp), Alignment.Center) { Text("调整", 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) } }
+            Head(str(R.string.figures)) { Box(Modifier.press { state.sheet = StatsSheet.FIGURES }.height(40.dp).padding(start = 12.dp, end = 4.dp), Alignment.Center) { Text(str(R.string.adjust), 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) } }
             Figures(settings.figures.map { figure(it, r, state) })
         }
     }
     if (r.slots.sumOf { it.count.missed } > 0) item(key = "view-slots") {
         Column(flow().then(swing)) {
-            Head("什么时候容易缺")
+            Head(str(R.string.when_missed))
             Sheet { SlotGrid(r.slots) { d, p -> state.look(Kind.MISSED, d to p) } }
         }
     }
@@ -161,10 +170,10 @@ internal fun LazyListScope.viewSection(
 private fun PickedDay(p: Period, list: List<Entry>, today: LocalDate, tasks: List<Task>, onOpen: (Task) -> Unit, onExcuse: (List<Entry>, Outcome) -> Unit) = Column(Modifier.padding(bottom = 12.dp)) {
     val can = list.filter { Attendance.canLeave(it, today) && !it.open }
     Head(spell(p, today), Modifier.padding(bottom = 4.dp), top = 4.dp) {
-        if (can.size > 1) Box(Modifier.press { onExcuse(can, Outcome.LEAVE) }.height(40.dp).padding(start = 12.dp, end = 4.dp), Alignment.Center) { Text("缺的都算请假", 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
+        if (can.size > 1) Box(Modifier.press { onExcuse(can, Outcome.LEAVE) }.height(40.dp).padding(start = 12.dp, end = 4.dp), Alignment.Center) { Text(str(R.string.excuse_all), 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
     }
     Column(Modifier.padding(horizontal = SIDE).fillMaxWidth().card()) {
-        if (list.isEmpty()) Text("这天没有记录。", 16.sp, Modifier.padding(18.dp), color = Palette.InkSoft)
+        if (list.isEmpty()) Text(str(R.string.nothing_this_day), 16.sp, Modifier.padding(18.dp), color = Palette.InkSoft)
         list.take(20).forEachIndexed { i, e ->
             key(e.id) { RecordRow(e, today, p.days > 1, Modifier.segment(i == 0, i == minOf(list.size, 20) - 1, Color.Transparent), onExcuse) { tasks.find { it.id == e.taskId }?.let(onOpen) } }
         }
@@ -175,13 +184,23 @@ private fun PickedDay(p: Period, list: List<Entry>, today: LocalDate, tasks: Lis
 @Composable
 private fun Makeup(c: Count, onLook: (Kind) -> Unit) = Column(Modifier.padding(horizontal = SIDE).fillMaxWidth().card().padding(horizontal = 18.dp, vertical = 16.dp)) {
     Share(listOf(c.onTime to Ink.OnTime, c.late to Ink.Late, c.missed to Ink.Missed))
-    Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
-        listOf(Triple(Kind.ON_TIME, c.onTime, Ink.OnTime), Triple(Kind.LATE, c.late, Ink.Late), Triple(Kind.MISSED, c.missed, Ink.Missed), Triple(Kind.LEAVE, c.leave, Ink.Leave)).forEach { (kind, n, color) ->
-            Column(Modifier.weight(1f).press(label = "看是哪些", depth = .95f) { onLook(kind) }.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
-                Roll("$n", 26.sp, weight = FontWeight.SemiBold, line = 1.25.em)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(9.dp).background(color, RoundedCornerShape(3.dp)))
-                    Text(kind.label, 14.sp, color = Palette.InkSoft)
+    val parts = listOf(Triple(Kind.ON_TIME, c.onTime, Ink.OnTime), Triple(Kind.LATE, c.late, Ink.Late), Triple(Kind.MISSED, c.missed, Ink.Missed), Triple(Kind.LEAVE, c.leave, Ink.Leave))
+    val label = widest(parts.map { it.first.label }, 14.sp, 0.dp, 200.dp)
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        // 四列放不下就排成两行
+        val each = if (label + 25.dp > maxWidth / 4) 2 else 4
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            parts.chunked(each).forEach { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEach { (kind, n, color) ->
+                        Column(Modifier.weight(1f).press(label = str(R.string.see_which), depth = .95f) { onLook(kind) }.padding(vertical = 4.dp).semantics(mergeDescendants = true) {}) {
+                            Roll("$n", 26.sp, weight = FontWeight.SemiBold, line = 1.25.em)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(9.dp).background(color, RoundedCornerShape(3.dp)))
+                                Text(kind.label, 14.sp, color = Palette.InkSoft, maxLines = 1)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -205,19 +224,21 @@ internal fun Share(parts: List<Pair<Int, Color>>) {
     }
 }
 
+private fun slotName(d: DayOfWeek, p: DayPart) = Stats.dayPart(d, p)
+
 internal class Cell(val name: String, val value: String, val note: String, val about: String = "", val action: String = "", val onAction: () -> Unit = {})
 
-private fun percent(part: Int, all: Int) = Count.percent(part, all)?.let { "$it%" } ?: "暂无"
+private fun percent(part: Int, all: Int) = Count.percent(part, all)?.let { "$it%" } ?: str(R.string.no_value)
 
 private fun figure(f: Figure, r: Report, state: StatsState): Cell = when (f) {
-    Figure.PUNCTUAL -> Cell(f.label, percent(r.punctual, r.timed), if (r.timed == 0) "没有定了几点的事" else "${r.timed} 件里准点 ${r.punctual} 件", f.about, "看拖过点的") { state.look(Kind.TARDY) }
-    Figure.MUST -> Cell(f.label, percent(r.must.done, r.must.due), if (r.must.due == 0) "没有设过必做" else "${r.must.due} 件里做完 ${r.must.done} 件", f.about, "整页只看必做") { state.scope = Scope.Must }
-    Figure.FULL -> Cell(f.label, "${r.fullDays} 天", "最长 ${r.bestFullDays} 天", f.about)
-    Figure.DELAY -> Cell(f.label, r.delay?.let(Stats::span) ?: if (r.timed == 0) "暂无" else "没有", "没准点的那些", f.about, "看是哪些") { state.look(Kind.TARDY) }
-    Figure.FOCUS -> Cell(f.label, Stats.span(r.focus.minutes), if (r.focus.rounds == 0) "还没种过树" else "${r.focus.rounds} 轮，最长 ${r.focus.longest} 分钟", f.about, "看每天专注多久") { state.switch(Metric.FOCUS) }
-    Figure.NIGHTS -> Cell(f.label, if (r.nights.isEmpty()) "暂无" else "${r.nights.sumOf { it.locks }} 次", if (r.nights.isEmpty()) "设好睡觉时间后开始记" else "${r.nights.size} 晚里有 ${r.nights.count { it.locks > 0 }} 晚", f.about, "看是哪几晚") { state.switch(Metric.NIGHT) }
-    Figure.MOVED -> Cell(f.label, "${r.count.moved} 次", "提前往后挪的", f.about, "看是哪些") { state.look(Kind.MOVED) }
-    Figure.LEAVE -> Cell(f.label, "${r.count.leave} 次", "不算缺勤", f.about, "看是哪些") { state.look(Kind.LEAVE) }
+    Figure.PUNCTUAL -> Cell(f.label, percent(r.punctual, r.timed), if (r.timed == 0) str(R.string.no_timed) else str(R.string.on_time_of, r.timed, r.punctual), f.about, str(R.string.see_late)) { state.look(Kind.TARDY) }
+    Figure.MUST -> Cell(f.label, percent(r.must.done, r.must.due), if (r.must.due == 0) str(R.string.no_must) else str(R.string.done_of, r.must.due, r.must.done), f.about, str(R.string.show_must_only)) { state.scope = Scope.Must }
+    Figure.FULL -> Cell(f.label, qty(R.plurals.days, r.fullDays), qty(R.plurals.best_days, r.bestFullDays), f.about)
+    Figure.DELAY -> Cell(f.label, r.delay?.let(Stats::span) ?: if (r.timed == 0) str(R.string.no_value) else str(R.string.no_delay), str(R.string.of_the_late), f.about, str(R.string.see_which)) { state.look(Kind.TARDY) }
+    Figure.FOCUS -> Cell(f.label, Stats.span(r.focus.minutes), if (r.focus.rounds == 0) str(R.string.no_trees) else qty(R.plurals.rounds_longest, r.focus.rounds, r.focus.longest), f.about, str(R.string.see_focus)) { state.switch(Metric.FOCUS) }
+    Figure.NIGHTS -> Cell(f.label, if (r.nights.isEmpty()) str(R.string.no_value) else qty(R.plurals.times, r.nights.sumOf { it.locks }), if (r.nights.isEmpty()) str(R.string.set_bedtime_first) else str(R.string.nights_of, r.nights.size, r.nights.count { it.locks > 0 }), f.about, str(R.string.see_nights)) { state.switch(Metric.NIGHT) }
+    Figure.MOVED -> Cell(f.label, qty(R.plurals.times, r.count.moved), str(R.string.moved_ahead), f.about, str(R.string.see_which)) { state.look(Kind.MOVED) }
+    Figure.LEAVE -> Cell(f.label, qty(R.plurals.times, r.count.leave), str(R.string.not_missed), f.about, str(R.string.see_which)) { state.look(Kind.LEAVE) }
 }
 
 /** 指标卡片，点击展开说明。 */
@@ -225,7 +246,7 @@ private fun figure(f: Figure, r: Report, state: StatsState): Cell = when (f) {
 internal fun Figures(cells: List<Cell>) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     Column(Modifier.padding(horizontal = SIDE).fillMaxWidth().card().padding(horizontal = 20.dp, vertical = 6.dp)) {
-        if (cells.isEmpty()) Text("都收起来了。点“调整”挑几项。", 15.sp, Modifier.padding(vertical = 12.dp), color = Palette.InkSoft)
+        if (cells.isEmpty()) Text(str(R.string.figures_empty), 15.sp, Modifier.padding(vertical = 12.dp), color = Palette.InkSoft)
         cells.chunked(2).forEachIndexed { i, pair ->
             if (i > 0) Line()
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(16.dp)) {
@@ -245,9 +266,9 @@ internal fun Figures(cells: List<Cell>) {
 @Composable
 private fun RowScope.CellView(c: Cell, on: Boolean, onClick: () -> Unit) {
     val ink by animateColorAsState(if (on) Palette.Accent else Palette.InkSoft, label = "name")
-    Column(Modifier.weight(1f).press(enabled = c.about.isNotEmpty(), label = "怎么算的", depth = .97f, onClick = onClick).padding(vertical = 16.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(3.dp)) {
+    Column(Modifier.weight(1f).press(enabled = c.about.isNotEmpty(), label = str(R.string.how_counted), depth = .97f, onClick = onClick).padding(vertical = 16.dp).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(3.dp)) {
         Text(c.name, 13.sp, color = ink)
-        SwapText(c.value, 22.sp, weight = FontWeight.Medium, maxLines = 1)
+        SwapText(c.value, 22.sp, weight = FontWeight.Medium, maxLines = 1, fit = true)
         Text(c.note, 13.sp, color = Palette.InkMuted, maxLines = 1, fit = true)
     }
 }
@@ -259,14 +280,15 @@ private val Wash = Color(0xFFF8E8DA)
 private fun SlotGrid(slots: List<Slot>, onLook: (DayOfWeek, DayPart) -> Unit) {
     val map = slots.associateBy { it.day to it.part }
     var on by remember { mutableStateOf<Pair<DayOfWeek, DayPart>?>(null) }
+    val lead = widest(DayPart.entries.map { it.label.cap() }, 13.sp, 30.dp, 84.dp)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
-            Box(Modifier.width(34.dp))
-            DayOfWeek.entries.forEach { d -> Text("一二三四五六日"[d.ordinal].toString(), 13.sp, Modifier.weight(1f), color = Palette.InkMuted, align = TextAlign.Center) }
+            Box(Modifier.width(lead + 4.dp))
+            DayOfWeek.entries.forEach { d -> Text(dayLetter(d), 13.sp, Modifier.weight(1f), color = Palette.InkMuted, align = TextAlign.Center) }
         }
         DayPart.entries.forEach { p ->
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-                Text(p.label, 13.sp, Modifier.width(30.dp), color = Palette.InkMuted)
+                Text(p.label.cap(), 13.sp, Modifier.width(lead), color = Palette.InkMuted, maxLines = 1, fit = true)
                 DayOfWeek.entries.forEach { d ->
                     val c = map[d to p]?.count
                     val rate = if (c == null) 0f else c.missed.toFloat() / c.due
@@ -275,7 +297,7 @@ private fun SlotGrid(slots: List<Slot>, onLook: (DayOfWeek, DayPart) -> Unit) {
                     Box(
                         Modifier.weight(1f).height(38.dp).then(if (c == null) Modifier else Modifier.press(depth = .9f) { on = if (on == d to p) null else d to p })
                             .background(bg, RoundedCornerShape(10.dp)).border(2.dp, Palette.Ink.copy(alpha = ring), RoundedCornerShape(10.dp))
-                            .clearAndSetSemantics { if (c != null) contentDescription = "周${"一二三四五六日"[d.ordinal]}${p.label}，${c.due} 次里缺 ${c.missed} 次" },
+                            .clearAndSetSemantics { if (c != null) contentDescription = str(R.string.slot_spoken, slotName(d, p), c.due, c.missed) },
                         Alignment.Center,
                     ) { if (c != null) Text("${c.missed}/${c.due}", 13.sp, color = if (rate > .5f) Color.White else Palette.Ink, weight = if (c.missed > 0) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, fit = true) }
                 }
@@ -283,8 +305,8 @@ private fun SlotGrid(slots: List<Slot>, onLook: (DayOfWeek, DayPart) -> Unit) {
         }
         val sel = on?.let { map[it] }
         Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            SwapText(if (sel == null) "缺勤 / 该做，只算定了几点的事" else "周${"一二三四五六日"[sel.day.ordinal]}${sel.part.label}，${sel.count.due} 次里缺了 ${sel.count.missed} 次", 14.sp, color = Palette.InkMuted)
-            if (sel != null && sel.count.missed > 0) Link("看是哪些") { onLook(sel.day, sel.part) }
+            SwapText(if (sel == null) str(R.string.slot_hint) else str(R.string.slot_spoken, slotName(sel.day, sel.part), sel.count.due, sel.count.missed), 14.sp, color = Palette.InkMuted)
+            if (sel != null && sel.count.missed > 0) Link(str(R.string.see_which)) { onLook(sel.day, sel.part) }
         }
     }
 }
@@ -294,28 +316,37 @@ private fun How(modifier: Modifier) = Column(modifier.padding(start = 24.dp, end
     var open by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.press(depth = .98f) { open = !open }.heightIn(min = 44.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
         val turn by animateFloatAsState(if (open) 180f else 0f, spring(.8f, 400f), label = "turn")
-        Text("缺勤率怎么算", 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
+        Text(str(R.string.rate_about), 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
         IconView(Icon.Down, Palette.InkMuted, Modifier.graphicsLayer { rotationZ = turn }, 13.dp)
     }
     Reveal(open) {
         Text(
-            "缺勤率 = 没做的 ÷ 该做的。该做的是有日期的事，过完当天才算，今天没做的要到明天才记缺勤。\n" +
-                "隔天才做完算补做。跳过算请假，提前改日期算改期，这两种不进缺勤率。过期以后再改日期，原来那天仍然算缺勤。\n" +
-                "忘了点完成，${Attendance.MADE_UP_DAYS} 天内可以补签；病了、有事，${Attendance.LEAVE_DAYS} 天内可以算请假。\n" +
-                "一天要做好几次的事（比如每两小时喝水）只在“每件事”里单独列，不进总数。没日期的事不算。",
+            str(R.string.rate_about_1) +
+                str(R.string.rate_about_2) +
+                str(R.string.rate_about_3, Attendance.MADE_UP_DAYS, Attendance.LEAVE_DAYS) +
+                str(R.string.rate_about_4),
             14.sp, Modifier.padding(bottom = 8.dp), color = Palette.InkSoft, line = 1.6.em,
         )
     }
 }
 
 private val NUM = 44.dp
-private val widths = mapOf(Sort.DUE to NUM, Sort.MISSED to NUM, Sort.RATE to 58.dp, Sort.STREAK to NUM)
+
+/** 表头和各行共用的列宽。表头多留出箭头的位置。 */
+@Composable
+private fun columns(): Map<Sort, Dp> = (Sort.entries - Sort.NAME).associateWith { s ->
+    val least = if (s == Sort.RATE) 58.dp else NUM
+    maxOf(least, widest(listOf(s.label), 13.sp, 0.dp, 64.dp, FontWeight.SemiBold) + 16.dp)
+}
+
+/** 列太宽时标题另起一行。 */
+private val Map<Sort, Dp>.crowded get() = values.fold(0.dp, Dp::plus) > 200.dp
 
 internal fun LazyListScope.itemSection(b: Board, state: StatsState, tasks: List<Task>, swing: Modifier, onEdit: (Task) -> Unit) {
     item(key = "item-tabs") { Box(Modifier.height(60.dp)) }
     val list = b.report.items.let { all ->
         val by: Comparator<ItemStat> = when (state.sort) {
-            Sort.NAME -> compareBy(java.text.Collator.getInstance(java.util.Locale.CHINA)) { it.title }
+            Sort.NAME -> compareBy(java.text.Collator.getInstance(moe.ouom.kantodo.text.AppWords.locale)) { it.title }
             Sort.DUE -> compareBy { it.count.due }
             Sort.MISSED -> compareBy({ it.count.missed }, { it.count.absence ?: -1 })
             Sort.RATE -> compareBy({ it.count.absence ?: -1 }, { it.count.due })
@@ -323,7 +354,7 @@ internal fun LazyListScope.itemSection(b: Board, state: StatsState, tasks: List<
         }
         all.sortedWith(if (state.rising) by else by.reversed())
     }
-    if (list.isEmpty()) return item(key = "item-none") { Nothing("这段时间没有该做的事", Modifier.animateItem().then(swing)) }
+    if (list.isEmpty()) return item(key = "item-none") { Nothing(str(R.string.nothing_due), Modifier.animateItem().then(swing)) }
     item(key = "item-head") { ItemHead(state, swing) }
     itemsIndexed(list, key = { _, s -> "item-" + s.series }) { i, s ->
         ItemRow(s, tasks.find { it.isOf(s.series) }, flow().then(swing).padding(horizontal = SIDE).segment(i == 0, i == list.lastIndex), onEdit, onLook = {
@@ -335,15 +366,16 @@ internal fun LazyListScope.itemSection(b: Board, state: StatsState, tasks: List<
 
 @Composable
 private fun ItemHead(state: StatsState, modifier: Modifier) = Row(modifier.fillMaxWidth().padding(start = 34.dp, end = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+    val widths = columns()
     Sort.entries.forEach { s ->
         val on = s == state.sort
         val ink by animateColorAsState(if (on) Palette.Accent else Palette.InkMuted, label = "sort")
         val turn by animateFloatAsState(if (state.rising) 180f else 0f, spring(.8f, 400f), label = "turn")
         Row(
-            (if (s == Sort.NAME) Modifier.weight(1f) else Modifier.width(widths.getValue(s))).press(label = "按${s.label}排序", depth = .92f) { state.order(s) }.height(40.dp),
+            (if (s == Sort.NAME) Modifier.weight(1f) else Modifier.width(widths.getValue(s))).press(label = str(R.string.sort_by, s.label), depth = .92f) { state.order(s) }.height(40.dp).padding(start = if (s == Sort.NAME) 0.dp else 5.dp),
             if (s == Sort.NAME) Arrangement.spacedBy(3.dp) else Arrangement.End, Alignment.CenterVertically,
         ) {
-            Text(s.label, 13.sp, color = ink, weight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
+            Text(s.label, 13.sp, Modifier.weight(1f, fill = false), color = ink, weight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, fit = true)
             if (on) IconView(Icon.Down, ink, Modifier.padding(start = 2.dp).graphicsLayer { rotationZ = turn }, 8.dp)
         }
     }
@@ -353,37 +385,48 @@ private fun ItemHead(state: StatsState, modifier: Modifier) = Row(modifier.fillM
 @Composable
 private fun ItemRow(s: ItemStat, task: Task?, modifier: Modifier, onEdit: (Task) -> Unit, onLook: () -> Unit, onOnly: () -> Unit) {
     var open by rememberSaveable(s.series) { mutableStateOf(false) }
+    val widths = columns()
+    val crowded = widths.crowded
     val rate = s.count.absence
-    Column(modifier.press(label = if (open) "收起" else "看最近十次", depth = .99f) { open = !open }.padding(horizontal = 18.dp)) {
+    Column(modifier.press(label = if (open) str(R.string.collapse) else str(R.string.last_ten), depth = .99f) { open = !open }.padding(horizontal = 18.dp)) {
+        if (crowded) Column(Modifier.padding(top = 12.dp).clearAndSetSemantics {}) {
+            Text(s.title, 16.sp, maxLines = 2)
+            ItemNote(s)
+        }
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp)
-                .clearAndSetSemantics { contentDescription = "${s.title}，该做 ${s.count.due} 次，缺勤 ${s.count.missed} 次，缺勤率 ${rate ?: 0}%，连续 ${s.streak} 次" },
+            Modifier.fillMaxWidth().heightIn(min = if (crowded) 0.dp else 56.dp).padding(top = if (crowded) 2.dp else 8.dp, bottom = if (crowded) 12.dp else 8.dp)
+                .clearAndSetSemantics { contentDescription = str(R.string.item_spoken, s.title, s.count.due, s.count.missed, rate ?: 0, s.streak) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).padding(end = 6.dp)) {
-                Text(s.title, 16.sp, maxLines = 2)
-                if (s.missing >= 2) Text("连着缺 ${s.missing} 次", 13.sp, color = Palette.Accent, maxLines = 1)
-                else if (s.hourly) Text("一天几次，不进总数", 13.sp, color = Palette.InkMuted, maxLines = 1)
+                if (!crowded) Text(s.title, 16.sp, maxLines = 2)
+                if (!crowded) ItemNote(s)
             }
-            Number("${s.count.due}", NUM)
-            Number("${s.count.missed}", NUM)
-            Number(rate?.let { "$it%" } ?: "", 58.dp, strong = true, hot = rate != null && rate >= 30)
-            Number("${s.streak}", NUM)
+            Number("${s.count.due}", widths.getValue(Sort.DUE))
+            Number("${s.count.missed}", widths.getValue(Sort.MISSED))
+            Number(rate?.let { "$it%" } ?: "", widths.getValue(Sort.RATE), strong = true, hot = rate != null && rate >= 30)
+            Number("${s.streak}", widths.getValue(Sort.STREAK))
         }
         Reveal(open) {
             Column(Modifier.fillMaxWidth().padding(bottom = 14.dp), Arrangement.spacedBy(11.dp)) {
-                Row(Modifier.semantics { contentDescription = "最近几次：" + s.recent.joinToString("、") { it.label } }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
-                    s.recent.forEach { o -> Box(Modifier.size(22.dp).background(Ink.of(o), RoundedCornerShape(7.dp)), Alignment.Center) { Text(if (o == Outcome.MISSED) "缺" else if (o == Outcome.LATE) "补" else if (o == Outcome.LEAVE) "假" else "", 11.sp, color = if (o == Outcome.LEAVE) Palette.Ink else Color.White, weight = FontWeight.SemiBold) } }
+                Row(Modifier.semantics { contentDescription = str(R.string.recent_spoken, listing(s.recent.map { it.label })) }, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+                    s.recent.forEach { o -> Box(Modifier.size(22.dp).background(Ink.of(o), RoundedCornerShape(7.dp)), Alignment.Center) { Text(if (o == Outcome.MISSED) str(R.string.letter_missed) else if (o == Outcome.LATE) str(R.string.letter_late) else if (o == Outcome.LEAVE) str(R.string.letter_excused) else "", 11.sp, color = if (o == Outcome.LEAVE) Palette.Ink else Color.White, weight = FontWeight.SemiBold) } }
                 }
-                Text("按时 ${s.count.onTime}，补做 ${s.count.late}，请假 ${s.count.leave}，改期 ${s.count.moved}", 14.sp, color = Palette.InkSoft)
+                Text(str(R.string.item_counts, s.count.onTime, s.count.late, s.count.leave, s.count.moved), 14.sp, color = Palette.InkSoft)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (task != null) Choice(if (s.missing >= 2) "改小一点" else "改一改", s.missing >= 2, height = 38.dp) { onEdit(task) }
-                    Choice("看记录", false, height = 38.dp, onClick = onLook)
-                    Choice("整页只看它", false, height = 38.dp, onClick = onOnly)
+                    if (task != null) Choice(if (s.missing >= 2) str(R.string.make_smaller) else str(R.string.edit_task), s.missing >= 2, height = 38.dp) { onEdit(task) }
+                    Choice(str(R.string.see_records), false, height = 38.dp, onClick = onLook)
+                    Choice(str(R.string.show_only_this), false, height = 38.dp, onClick = onOnly)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ItemNote(s: ItemStat) {
+    if (s.missing >= 2) Text(qty(R.plurals.missed_in_a_row, s.missing), 13.sp, color = Palette.Accent, maxLines = 1)
+    else if (s.hourly) Text(str(R.string.hourly_note), 13.sp, color = Palette.InkMuted, maxLines = 1)
 }
 
 @Composable
@@ -403,11 +446,11 @@ internal fun LazyListScope.recordSection(b: Board, state: StatsState, tasks: Lis
     val can = list.filter { Attendance.canLeave(it, today) && !it.open }
     if (can.size > 1) item(key = "record-bulk") {
         Row(flow().then(swing).fillMaxWidth().padding(start = 24.dp, end = 20.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            SwapText("有 ${can.size} 条还能算请假", 14.sp, color = Palette.InkSoft)
-            Box(Modifier.press { onExcuse(can, Outcome.LEAVE) }.height(40.dp).padding(horizontal = 4.dp), Alignment.Center) { Text("都算请假", 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
+            SwapText(qty(R.plurals.can_excuse, can.size), 14.sp, Modifier.weight(1f).padding(end = 12.dp), color = Palette.InkSoft)
+            Box(Modifier.press { onExcuse(can, Outcome.LEAVE) }.height(40.dp).padding(horizontal = 4.dp), Alignment.Center) { Text(str(R.string.excuse_these), 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
         }
     }
-    if (list.isEmpty()) return item(key = "record-none") { Nothing(if (state.kind == Kind.MISSED) "一件没缺，很好" else "没有这样的记录", flow().then(swing)) }
+    if (list.isEmpty()) return item(key = "record-none") { Nothing(if (state.kind == Kind.MISSED) str(R.string.none_missed) else str(R.string.no_records_like_it), flow().then(swing)) }
     list.take(400).groupBy { it.day }.forEach { (day, rows) ->
         item(key = "record-day-$day") { Text(spell(Period(day, day), today), 15.sp, flow().then(swing).padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 7.dp), color = Palette.InkSoft, weight = FontWeight.Medium) }
         itemsIndexed(rows, key = { _, e -> "record-" + e.id }) { i, e ->
@@ -427,14 +470,14 @@ private fun Filters(state: StatsState, base: List<Entry>, today: LocalDate, modi
     // 附加的筛选条件，点击移除
     val more = listOfNotNull(
         state.picked?.let { spell(it, today) to { state.picked = null } },
-        state.slot?.let { (d, p) -> "周${"一二三四五六日"[d.ordinal]}${p.label}" to { state.slot = null } },
+        state.slot?.let { (d, p) -> slotName(d, p) to { state.slot = null } },
         state.scope.takeIf { it != Scope.All }?.let { it.label to { state.scope = Scope.All } },
     )
     RevealValue(more.takeIf { it.isNotEmpty() }) { list ->
         FlowRow(Modifier.padding(start = SIDE, end = SIDE, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             list.forEach { (name, clear) ->
-                Row(Modifier.press(label = "去掉这个条件", onClick = clear).height(34.dp).background(Palette.AccentWash, CircleShape).padding(start = 13.dp, end = 10.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
-                    Text("只看$name", 14.sp, color = Palette.AccentInk, weight = FontWeight.Medium, maxLines = 1)
+                Row(Modifier.press(label = str(R.string.drop_filter), onClick = clear).height(34.dp).background(Palette.AccentWash, CircleShape).padding(start = 13.dp, end = 10.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
+                    Text(str(R.string.only_showing, name), 14.sp, color = Palette.AccentInk, weight = FontWeight.Medium, maxLines = 1)
                     IconView(Icon.Close, Palette.AccentInk, size = 11.dp)
                 }
             }
@@ -449,7 +492,7 @@ private fun RecordRow(e: Entry, today: LocalDate, dated: Boolean, modifier: Modi
     val turn by animateFloatAsState(if (open && !e.open) 180f else 0f, spring(.8f, 400f), label = "turn")
     Column(modifier.padding(horizontal = 18.dp)) {
         Row(
-            Modifier.fillMaxWidth().then(if (act) Modifier.press(label = "处理", depth = .985f) { if (e.open) onOpen() else open = !open } else Modifier).heightIn(min = 54.dp).padding(vertical = 8.dp),
+            Modifier.fillMaxWidth().then(if (act) Modifier.press(label = str(R.string.handle), depth = .985f) { if (e.open) onOpen() else open = !open } else Modifier).heightIn(min = 54.dp).padding(vertical = 8.dp),
             Arrangement.spacedBy(11.dp), Alignment.CenterVertically,
         ) {
             val dot by animateColorAsState(Ink.of(e.outcome), label = "dot")
@@ -457,18 +500,18 @@ private fun RecordRow(e: Entry, today: LocalDate, dated: Boolean, modifier: Modi
             Column(Modifier.weight(1f)) {
                 Text(e.title, 16.sp, maxLines = 1)
                 val time = listOfNotNull(
-                    "${e.day.monthValue}月${e.day.dayOfMonth}日".takeIf { dated }, e.time?.let(::clockText),
-                    e.delayMin?.takeIf { it > 30 && e.outcome == Outcome.ON_TIME }?.let { "晚了 ${Stats.span(it)}" }, "必做".takeIf { e.must },
-                ).joinToString("，")
-                if (time.isNotEmpty()) Text(time, 13.sp, color = Palette.InkMuted, maxLines = 1)
+                    monthDay(e.day).takeIf { dated }, e.time?.let(::clockText),
+                    e.delayMin?.takeIf { it > 30 && e.outcome == Outcome.ON_TIME }?.let { str(R.string.late_by_time, Stats.span(it)) }, str(R.string.must_do).takeIf { e.must },
+                ).joinToString(str(R.string.comma))
+                if (time.isNotEmpty()) Text(time, 13.sp, color = Palette.InkMuted, maxLines = 2)
             }
             SwapText(e.outcome.label, 14.sp, color = if (e.outcome == Outcome.MISSED) Palette.Accent else Palette.InkSoft, weight = FontWeight.Medium)
             if (act) IconView(if (e.open) Icon.Forward else Icon.Down, Palette.InkMuted, Modifier.graphicsLayer { rotationZ = turn }, 13.dp)
         }
         Reveal(open && act && !e.open) {
             Row(Modifier.padding(start = 21.dp, bottom = 13.dp), Arrangement.spacedBy(8.dp)) {
-                if (Attendance.canMakeUp(e, today)) Choice("其实做了，补签", false, height = 38.dp) { onExcuse(listOf(e), Outcome.LATE) }
-                Choice("算请假", false, height = 38.dp) { onExcuse(listOf(e), Outcome.LEAVE) }
+                if (Attendance.canMakeUp(e, today)) Choice(str(R.string.actually_done), false, height = 38.dp) { onExcuse(listOf(e), Outcome.LATE) }
+                Choice(str(R.string.excuse), false, height = 38.dp) { onExcuse(listOf(e), Outcome.LEAVE) }
             }
         }
     }
@@ -481,32 +524,32 @@ internal fun LazyListScope.focusSection(b: Board, state: StatsState, today: Loca
         Box(swing.padding(top = 8.dp)) {
             Figures(
                 listOf(
-                    Cell("种过树的日子", "${f.days} 天", "一共 ${r.period.days} 天"), Cell("平均每轮", Stats.span(f.average), "最长 ${f.longest} 分钟"),
-                    Cell("平均每天", Stats.span(f.minutes / r.period.days), "没专注的日子也算进去"), Cell("前 ${r.period.days} 天", Stats.span(r.focusBefore), if (f.minutes >= r.focusBefore) "这段多了 ${Stats.span(f.minutes - r.focusBefore)}" else "这段少了 ${Stats.span(r.focusBefore - f.minutes)}"),
+                    Cell(str(R.string.planted_days), qty(R.plurals.days, f.days), qty(R.plurals.out_of_days, r.period.days)), Cell(str(R.string.average_round), Stats.span(f.average), str(R.string.longest_minutes, f.longest)),
+                    Cell(str(R.string.average_day), Stats.span(f.minutes / r.period.days), str(R.string.empty_days_count)), Cell(qty(R.plurals.previous_days, r.period.days), Stats.span(r.focusBefore), if (f.minutes >= r.focusBefore) str(R.string.more_by, Stats.span(f.minutes - r.focusBefore)) else str(R.string.less_by, Stats.span(r.focusBefore - f.minutes))),
                 ),
             )
         }
     }
     val zone = ZoneId.systemDefault()
     val rounds = b.rounds.filter { t -> state.picked?.let { Instant.ofEpochMilli(t.startedAt).atZone(zone).toLocalDate() in it } ?: true }
-    val sums = rounds.groupBy { it.title.ifEmpty { "自由专注" } }.mapValues { (_, l) -> l.sumOf { it.minutes } }.entries.sortedByDescending { it.value }
+    val sums = rounds.groupBy { it.title.ifEmpty { str(R.string.free_focus) } }.mapValues { (_, l) -> l.sumOf { it.minutes } }.entries.sortedByDescending { it.value }
     if (sums.isNotEmpty()) item(key = "focus-on") {
         Column(flow().then(swing)) {
-            Head("花在哪些事上")
+            Head(str(R.string.spent_on))
             Sheet { sums.take(8).forEach { (name, m) -> key(name) { Meter(name, Stats.span(m), m / sums[0].value.toFloat(), Ink.OnTime) } } }
         }
     }
-    if (rounds.isEmpty()) return item(key = "focus-none") { Nothing("没有专注记录", flow().then(swing)) }
-    item(key = "focus-head") { Head(state.picked?.let { spell(it, today) } ?: "每一轮", flow().then(swing).padding(bottom = 4.dp)) }
+    if (rounds.isEmpty()) return item(key = "focus-none") { Nothing(str(R.string.no_focus_records), flow().then(swing)) }
+    item(key = "focus-head") { Head(state.picked?.let { spell(it, today) } ?: str(R.string.every_round), flow().then(swing).padding(bottom = 4.dp)) }
     val shown = rounds.take(60)
     itemsIndexed(shown, key = { _, t -> "round-" + t.id }) { i, t ->
         Row(flow().then(swing).padding(horizontal = SIDE).segment(i == 0, i == shown.lastIndex).fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val at = Instant.ofEpochMilli(t.startedAt).atZone(zone)
             Column(Modifier.weight(1f)) {
-                Text(t.title.ifEmpty { "自由专注" }, 16.sp, maxLines = 1)
-                Text("${spell(Period(at.toLocalDate(), at.toLocalDate()), today)} ${clockText(at.toLocalTime())}，${t.species.label}", 13.sp, color = Palette.InkMuted, maxLines = 1)
+                Text(t.title.ifEmpty { str(R.string.free_focus) }, 16.sp, maxLines = 1)
+                Text(str(R.string.round_line, spell(Period(at.toLocalDate(), at.toLocalDate()), today), clockText(at.toLocalTime()), t.species.label), 13.sp, color = Palette.InkMuted, maxLines = 1)
             }
-            Text("${t.minutes} 分钟", 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
+            Text(str(R.string.minutes, t.minutes), 15.sp, color = Palette.InkSoft, weight = FontWeight.Medium)
         }
     }
 }

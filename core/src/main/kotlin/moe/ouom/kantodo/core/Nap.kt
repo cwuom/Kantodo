@@ -136,5 +136,5 @@ object Naps {
 
     fun minutes(naps: List<Nap>): Map<LocalDate, Int> = naps.filter { it.counted }.groupBy { it.day }.mapValues { (_, v) -> v.sumOf { it.minutes } }
 
-    fun say(n: Nap, zone: ZoneId): String = "${SleepStats.hm(n.asleep, zone)} 到 ${SleepStats.hm(n.woke, zone)}"
+    fun say(n: Nap, zone: ZoneId): String = Txt.FROM_TO(SleepStats.hm(n.asleep, zone), SleepStats.hm(n.woke, zone))
 }

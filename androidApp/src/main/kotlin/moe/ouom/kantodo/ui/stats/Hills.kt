@@ -27,6 +27,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.Count
 import moe.ouom.kantodo.core.DayStat
 import moe.ouom.kantodo.core.Outcome
@@ -34,11 +35,14 @@ import moe.ouom.kantodo.core.Period
 import moe.ouom.kantodo.core.Report
 import moe.ouom.kantodo.core.SleepNight
 import moe.ouom.kantodo.core.UseReport
+import moe.ouom.kantodo.text.dayShort
+import moe.ouom.kantodo.text.monthShort
+import moe.ouom.kantodo.text.shortDate
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Palette
 import moe.ouom.kantodo.ui.RidgeMesh
 import moe.ouom.kantodo.ui.WORLD_WIDTH
 import moe.ouom.kantodo.ui.sleep.SleepLook
-import moe.ouom.kantodo.ui.weekdayShort
 
 /** 图表配色，仅用于图形，文字使用墨色。 */
 internal object Ink {
@@ -74,10 +78,10 @@ internal fun peaks(r: Report, metric: Metric, today: LocalDate, slept: List<Slee
     return groups.map { g ->
         val d = g.first().day
         val axis = when {
-            days.size > 190 -> "${d.monthValue}月"
-            days.size > 10 -> "${d.monthValue}/${d.dayOfMonth}"
-            d == today -> if (metric == Metric.NIGHT) "今晚" else "今天"
-            else -> "周${weekdayShort(d)}"
+            days.size > 190 -> monthShort(d)
+            days.size > 10 -> shortDate(d)
+            d == today -> if (metric == Metric.NIGHT) str(R.string.tonight_short) else str(R.string.today_short)
+            else -> dayShort(d.dayOfWeek)
         }
         Peak(Period(d, g.last().day), axis, parts(g, metric, nights, use))
     }

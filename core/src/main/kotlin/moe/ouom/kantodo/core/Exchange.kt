@@ -34,15 +34,15 @@ object Importer {
         val found: List<Task>
         var skipped = 0
         if ("BEGIN:VCALENDAR" in text || "BEGIN:VEVENT" in text) {
-            source = "日历文件"
+            source = Txt.FORMAT_CALENDAR()
             Ics.read(text, now, zone).let { (tasks, bad) ->
                 found = tasks
                 skipped = bad
             }
         } else {
             val table = Csv.read(text, now, sleep)
-            source = if (table != null) "表格" else "文字"
-            found = table ?: QuickAdd.parseLines(text, now, sleep).map { it.toTask(now) }
+            source = if (table != null) Txt.FORMAT_TABLE() else Txt.FORMAT_TEXT()
+            found = table ?: QuickAdd.parseLines(text, now, sleep).flatMap { p -> listOf(p.toTask(now)) + p.also.map { p.toTask(now).copy(date = it.toLocalDate(), time = it.toLocalTime()) } }
         }
         val today = now.toLocalDate()
         val ids = existing.mapTo(HashSet()) { it.id }
@@ -82,7 +82,7 @@ object Ics {
         fun line(s: String) = out.append(fold(s)).append("\r\n").let {}
         line("BEGIN:VCALENDAR")
         line("VERSION:2.0")
-        line("PRODID:-//Kantodo//Kantodo//ZH")
+        line("PRODID:-//Kantodo//Kantodo//EN")
         line("CALSCALE:GREGORIAN")
         line("X-WR-CALNAME:Kantodo")
         for (t in tasks) {
@@ -114,7 +114,7 @@ object Ics {
                 }
                 line("X-KANTODO-REPEAT:${r.toRule()}")
             }
-            val about = listOfNotNull(t.firstStep.ifEmpty { null }?.let { "第一步：$it" }, t.note.ifEmpty { null }).joinToString("\n")
+            val about = listOfNotNull(t.firstStep.ifEmpty { null }?.let { Txt.FIRST_STEP_IS(it) }, t.note.ifEmpty { null }).joinToString("\n")
             if (about.isNotEmpty()) line("DESCRIPTION:${escape(about)}")
             if (t.tags.isNotEmpty()) line("CATEGORIES:" + t.tags.joinToString(",") { escape(it) })
             if (t.priority != Priority.NONE) line("PRIORITY:" + when (t.priority) { Priority.HIGH -> 1; Priority.MEDIUM -> 5; else -> 9 })
@@ -318,34 +318,41 @@ object Ics {
 
 /** 逗号、分号或制表符分隔，包括直接从 Excel 复制的内容。 */
 object Csv {
-    private enum class Col(val names: Regex) {
-        TITLE(Regex("标题|任务.*|事项|名称|内容|课程.*|日程.*|待办.*|主题|title|subject|summary|task|name|event")),
-        END_TIME(Regex("结束时间|结束|end ?time|end")),
-        DATE(Regex("日期|开始日期|截止.*|到期.*|date|start ?date|due.*|day")),
-        TIME(Regex("时间|开始时间|开始|时刻|time|start ?time|start")),
-        DURATION(Regex("时长.*|用时.*|duration.*")),
-        REPEAT(Regex("重复.*|频率|周期|repeat|recurrence")),
-        TAGS(Regex("标签|分类|类别|清单|tags?|labels?|category|categories|list")),
-        MUST(Regex("必做|must")),
-        PRIORITY(Regex("优先级|重要.*|priority")),
-        STEP(Regex("第一步|first ?step")),
-        NOTE(Regex("备注|说明|描述|地点|教室|位置|description|notes?|location")),
-        ALERT(Regex("提醒|reminder|alerts?")),
+    /** 表头去掉变音符号后整格匹配。 */
+    private enum class Col(names: String) {
+        TITLE("标题|任务.*|事项|名称|内容|课程.*|日程.*|待办.*|主题|title|subject|summary|task|name|event|todo|件名|タイトル|予定|タスク|제목|할 ?일|일정|작업|titulo|asunto|tarea|evento|titre|objet|tache|evenement|titel|betreff|aufgabe|termin|assunto|tarefa|название|заголовок|тема|задача|событие"),
+        END_TIME("结束时间|结束|end ?time|end|終了時[刻間]|終了|종료 ?시간|종료|hora de (?:finalizacion|fin|termino)|fin|heure de fin|endzeit|ende|fim|время окончания|конец"),
+        DATE("日期|开始日期|截止.*|到期.*|date|start ?date|due.*|day|日付|開始日|期限|締切|날짜|시작일|마감.*|fecha.*|date de debut|echeance|datum|startdatum|beginnt am|fallig.*|data.*|vencimento|дата.*|срок"),
+        TIME("时间|开始时间|开始|时刻|time|start ?time|start|時刻|開始時[刻間]|時間|시간|시작 ?시간|시작|hora|hora de inicio|heure|heure de debut|debut|uhrzeit|zeit|beginn|startzeit|inicio|время|время начала|начало"),
+        DURATION("时长.*|用时.*|duration.*|所要時間.*|長さ|소요 ?시간.*|기간|duracion.*|duree.*|dauer.*|duracao.*|длительность.*|продолжительность.*"),
+        REPEAT("重复.*|频率|周期|repeat|recurrence|繰り返し|반복|repeticion|repetir|repetition|recurrence|wiederholung|repeticao|повтор.*"),
+        TAGS("标签|分类|类别|清单|tags?|labels?|category|categories|list|タグ|ラベル|カテゴリー?|分類|リスト|태그|라벨|분류|카테고리|목록|etiquetas?|categorias?|lista|etiquettes?|liste|schlagworter|kategorien?|marcadores|метк[аи]|тег|теги|категори[яи]|список"),
+        MUST("必做|must|必須|필수|imprescindible|obligatoire|pflicht|obrigatorio|essencial|обязательн.*"),
+        PRIORITY("优先级|重要.*|priority|優先度|우선순위|prioridad|priorite|prioritat|prioridade|приоритет"),
+        STEP("第一步|first ?step|最初の一歩|첫 ?단계|primer paso|premier pas|erster schritt|primeiro passo|первый шаг"),
+        NOTE("备注|说明|描述|地点|教室|位置|description|notes?|location|メモ|備考|説明|場所|메모|비고|설명|장소|위치|notas?|descripcion|ubicacion|lugar|lieu|remarques?|notizen?|beschreibung|ort|descricao|local|заметк[аи]|примечание|описание|место"),
+        ALERT("提醒|reminder|alerts?|リマインダー|通知|알림|recordatorio|aviso|rappel|alerte|erinnerung|lembrete|напоминание"),
+        ;
+
+        val names = Regex(names)
     }
 
-    private val header = listOf("标题", "日期", "时间", "时长(分钟)", "重复", "标签", "必做", "优先级", "第一步", "备注", "提醒")
+    private val hourly = Regex("小[时時]|分[钟鐘]|hour|minute")
+    private val chineseDay = Regex("(?:周|星期|礼拜)([一二三四五六日天])")
+    private val YES = "是|はい|예|1|true|yes|y|√|✓|x|si|sí|oui|ja|sim|да".split('|').toSet()
+    private val LEVELS = mapOf(
+        Priority.HIGH to "高|high|1|重要|紧急|緊急|높음|상|alta|haute|hoch|высокий", Priority.MEDIUM to "中|medium|2|보통|중간|중|media|moyenne|mittel|média|средний", Priority.LOW to "低|low|3|낮음|하|baja|basse|niedrig|baixa|низкий",
+    ).mapValues { it.value.split('|').toSet() }
 
     /** 开头带 BOM，Excel 打开才不会乱码。 */
-    fun write(tasks: List<Task>): String = tasks.joinToString("\r\n", "\uFEFF" + header.joinToString(",") + "\r\n", "\r\n") { t ->
+    fun write(tasks: List<Task>): String = tasks.joinToString("\r\n", "\uFEFF" + Phrases.current.header.joinToString(",") + "\r\n", "\r\n") { t ->
         listOf(
             t.title, t.date?.toString().orEmpty(), t.time?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty(), t.durationMin?.toString().orEmpty(),
             t.repeat?.let { r ->
-                val window = if (r.intraday) " %02d:%02d到%02d:%02d".format(r.from.hour, r.from.minute, r.to.hour, r.to.minute) else ""
-                r.text + window + (r.until?.let { " 到${it.year}年${it.monthValue}月${it.dayOfMonth}日" } ?: "")
+                Phrases.current.repeat(r, t.date ?: LocalDate.MIN)
             }.orEmpty(),
-            t.tags.joinToString(" "), if (t.must) "是" else "",
-            when (t.priority) { Priority.HIGH -> "高"; Priority.MEDIUM -> "中"; Priority.LOW -> "低"; Priority.NONE -> "" },
-            t.firstStep, t.note, t.alerts?.let { a -> if (a.isEmpty()) "不用提醒" else a.joinToString("和") { Lead.phrase(it) } + "提醒" }.orEmpty(),
+            t.tags.joinToString(" "), if (t.must) Phrases.current.yes else "", Phrases.current.priority(t.priority),
+            t.firstStep, t.note, t.alerts?.let(Phrases.current::alerts).orEmpty(),
         ).joinToString(",") { cell(it) }
     }
 
@@ -363,7 +370,10 @@ object Csv {
         val rows = rows(text, sep).filter { r -> r.any { it.isNotBlank() } }
         val head = rows.first().map { it.trim() }
         grid(head, rows.drop(1), now, sleep)?.let { return it }
-        val cols = head.map { h -> Col.entries.firstOrNull { it.names.matches(h.lowercase()) } }
+        val cols = head.map { h ->
+            val forms = listOf(Parser.normalize(h), String(CharArray(h.length) { Tongue.fold(h[it]) }))
+            Col.entries.firstOrNull { c -> forms.any { c.names.matches(it) } }
+        }
         if (Col.TITLE !in cols) return null
         return rows.drop(1).mapNotNull { row ->
             fun get(c: Col) = cols.indices.filter { cols[it] == c }.mapNotNull { row.getOrNull(it)?.trim()?.ifEmpty { null } }.joinToString(" ")
@@ -372,7 +382,7 @@ object Csv {
             val end = clock(get(Col.END_TIME))
             // 按小时重复的：时间列是下一次，重复列里另有起止时段
             val rule = get(Col.REPEAT)
-            val intraday = "小时" in rule || "分钟" in rule
+            val intraday = hourly.containsMatchIn(rule.lowercase())
             // 标题原样保留，其余列拼成一句交给识别器
             val p = QuickAdd.parse(
                 listOf(isoDate(get(Col.DATE)), if (intraday) "" else if (end.isNotEmpty() && time.isNotEmpty()) "$time-$end" else time, rule, get(Col.ALERT)).filter { it.isNotEmpty() }.joinToString(" ") + " 「$title」",
@@ -380,11 +390,11 @@ object Csv {
             )
             p.toTask(now).copy(
                 title = title.take(200),
-                time = if (intraday && time.isNotEmpty()) QuickAdd.parse("明天 $time", now).time else p.time,
+                time = if (intraday && time.isNotEmpty()) QuickAdd.parse("tomorrow $time", now).time else p.time,
                 durationMin = get(Col.DURATION).let { d -> d.toIntOrNull() ?: QuickAdd.parse("x $d", now).durationMin }?.takeIf { it in 1..720 } ?: p.durationMin,
                 tags = get(Col.TAGS).split(Regex("[\\s,，、;；#]+")).filter { it.isNotEmpty() },
-                must = get(Col.MUST).lowercase() in setOf("是", "1", "true", "yes", "y", "√", "✓"),
-                priority = when (get(Col.PRIORITY).lowercase()) { "高", "high", "1", "重要", "紧急" -> Priority.HIGH; "中", "medium", "2" -> Priority.MEDIUM; "低", "low", "3" -> Priority.LOW; else -> Priority.NONE },
+                must = get(Col.MUST).lowercase() in YES,
+                priority = get(Col.PRIORITY).lowercase().let { p -> LEVELS.entries.firstOrNull { p in it.value }?.key ?: Priority.NONE },
                 firstStep = get(Col.STEP),
                 note = get(Col.NOTE).take(2000),
             )
@@ -393,12 +403,12 @@ object Csv {
 
     /** 课程表：第一行是周一到周日，第一列是时间，格子里是课名。 */
     private fun grid(head: List<String>, rows: List<List<String>>, now: LocalDateTime, sleep: SleepWindow?): List<Task>? {
-        val days = head.withIndex().mapNotNull { (i, h) -> Regex("(?:周|星期|礼拜)([一二三四五六日天])").find(h)?.let { i to DayOfWeek.of("一二三四五六日".indexOf(it.groupValues[1].replace('天', '日')) + 1) } }
+        val days = head.withIndex().mapNotNull { (i, h) -> chineseDay.find(Parser.normalize(h))?.let { i to DayOfWeek.of("一二三四五六日".indexOf(it.groupValues[1].replace('天', '日')) + 1) } }.ifEmpty { Tongue.weekdays(head) }
         if (days.size < 3) return null
         val firstDay = days.first().first
         return rows.flatMap { row ->
             val label = row.take(firstDay).joinToString(" ") { it.trim() }.trim()
-            val slot = QuickAdd.parse("明天 " + label.replace('\n', ' '), now, sleep)
+            val slot = QuickAdd.parse("${now.toLocalDate().plusDays(1)} " + label.replace('\n', ' '), now, sleep)
             days.mapNotNull { (i, dow) ->
                 val lines = row.getOrNull(i)?.trim()?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
                 val title = lines.firstOrNull() ?: return@mapNotNull null

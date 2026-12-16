@@ -1,0 +1,1222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Messages -->
+    <string name="undo">元に戻す</string>
+    <string name="format_calendar">カレンダーファイル</string>
+    <string name="format_calendar_about">スマホのカレンダー、Outlook、Googleカレンダー用</string>
+    <string name="format_table">スプレッドシート</string>
+    <string name="format_table_about">Excel、Numbers、Googleスプレッドシート用</string>
+    <string name="format_text">テキスト</string>
+    <string name="format_text_about">チャットへの貼り付けや、Kantodoへの再インポート用</string>
+    <string name="toast_finishes_at">%1$sに完了します</string>
+    <string name="undo_check_in">着手を取り消す</string>
+    <string name="toast_checked_in">着手しました。%1$sに完了します</string>
+    <string name="toast_next_time">次回：%1$s</string>
+    <string name="toast_deleted_one">「%1$s」を削除しました</string>
+    <plurals name="toast_deleted">
+        <item quantity="other">%1$d件を削除しました</item>
+    </plurals>
+    <plurals name="toast_done">
+        <item quantity="other">%1$d件を完了</item>
+    </plurals>
+    <plurals name="toast_started">
+        <item quantity="other">%1$d件に着手</item>
+    </plurals>
+    <string name="toast_already_running">すでに進行中です</string>
+    <string name="toast_moved_one">%1$sに移動しました</string>
+    <plurals name="toast_moved">
+        <item quantity="other">%1$d件を%2$sに移動しました</item>
+    </plurals>
+    <string name="toast_undated">「いつでも」に移動しました</string>
+    <string name="toast_last_time">これが最後の1回でした</string>
+    <string name="toast_skipped">今回はスキップしました。次回：%1$s</string>
+    <string name="toast_excused_one">「%1$s」をお休み扱いにしました</string>
+    <string name="toast_made_up_one">「%1$s」を後日完了にしました</string>
+    <plurals name="toast_excused">
+        <item quantity="other">%1$d件をお休み扱いにしました</item>
+    </plurals>
+    <plurals name="toast_made_up">
+        <item quantity="other">%1$d件を後日完了にしました</item>
+    </plurals>
+    <string name="import_cannot_open">このファイルを開けません</string>
+    <string name="import_too_big">ファイルが大きすぎます。上限は5 MBです</string>
+    <string name="import_nothing">タスクが見つかりませんでした</string>
+    <plurals name="toast_imported">
+        <item quantity="other">%1$d件をインポートしました</item>
+    </plurals>
+    <string name="toast_saved">保存しました</string>
+    <string name="toast_not_saved">ファイルに書き込めませんでした</string>
+    <string name="toast_finished">「%1$s」を完了しました</string>
+    <string name="toast_planted">%1$sを植えました（%2$s）</string>
+    <string name="toast_too_short">3分未満のため、木は残りませんでした</string>
+    <string name="seconds">%1$s秒</string>
+    <string name="minutes">%1$s分</string>
+    <string name="toast_away">離れていた%1$sは含まれません</string>
+    <string name="toast_archived">アーカイブし、統計から除外しました</string>
+
+    <!-- MainActivity -->
+    <string name="no_file_picker">このデバイスにはファイル選択アプリがありません</string>
+    <string name="clipboard_empty">クリップボードは空です</string>
+    <string name="usage_access_steps">一覧からKantodoを選び、使用状況へのアクセスを許可してから戻ってください</string>
+    <string name="stats_file_name">Kantodo-統計-%1$s.csv</string>
+    <string name="no_app_for_it">開けるアプリがありません</string>
+
+    <!-- AlertActivity -->
+    <plurals name="alert_waiting">
+        <item quantity="other">ほか%1$d件</item>
+    </plurals>
+    <string name="minutes_late">%1$s分過ぎています</string>
+    <string name="not_started">まだ始めていません</string>
+    <string name="its_time">時間です</string>
+    <string name="flex_title">今日だけ変更</string>
+    <string name="was_planned">元の予定：%1$s</string>
+    <string name="flex_ask_repeat">何時にしますか？次回は元の時刻のままです。</string>
+    <string name="flex_ask">何時にしますか？</string>
+    <plurals name="flex_shift_later">
+        <item quantity="other">後続の%1$d件もずらす</item>
+    </plurals>
+    <string name="flex_pick">時刻を選択</string>
+    <string name="back">戻る</string>
+    <string name="two_minutes">まずは2分だけ。</string>
+    <string name="first_step_is">最初の一歩：%1$s</string>
+    <string name="start_focus">集中を開始</string>
+    <string name="check_in">着手</string>
+    <string name="mark_done">完了</string>
+    <string name="in_minutes">%1$s分後</string>
+    <string name="got_it">OK</string>
+
+    <!-- AlarmReceiver -->
+    <string name="brief_sleep_debt">睡眠不足が続いています。今夜は早めに寝ましょう</string>
+
+    <!-- Notifier -->
+    <string name="channel_tasks">タスクの通知</string>
+    <string name="channel_tasks_about">開始前、予定時刻、まだ始めていないときに通知</string>
+    <string name="channel_brief">毎日と毎週のまとめ</string>
+    <string name="channel_brief_about">朝は今日の予定、夜は残りのタスク、月曜日は先週の結果</string>
+    <string name="channel_focus">集中の終了</string>
+    <string name="channel_focus_about">セッションが終わったとき、途中で離れたとき</string>
+    <string name="channel_running">集中の進行状況</string>
+    <string name="channel_running_about">集中している間、残り時間を表示</string>
+    <string name="too_much_fun">娯楽の使いすぎ</string>
+    <string name="channel_usage_about">1日に占める娯楽アプリの割合が高いときに通知</string>
+    <string name="alert_prep_title">%1$s：%2$s</string>
+    <string name="alert_prep_step">最初の一歩を準備：%1$s</string>
+    <string name="start_now">今すぐ開始</string>
+    <string name="alert_due_title">時間です：%1$s</string>
+    <string name="alert_finish_title">完了：%1$s</string>
+    <string name="alert_finish_text">%1$s分が経過したため、完了にしました。</string>
+    <string name="alert_nudge_title">未開始：%1$s</string>
+    <string name="minutes_late_full">%1$s分過ぎています。</string>
+    <string name="nudge_two_minutes">2分だけやってみましょう。続かなければ、そこでやめて構いません。</string>
+    <string name="nudge_step">最初の一歩だけ：%1$s</string>
+    <string name="skip_this_one">今回はスキップ</string>
+    <string name="move_to_tomorrow">明日に移動</string>
+    <string name="coming_up">まもなく</string>
+    <plurals name="in_days">
+        <item quantity="other">%1$d日後</item>
+    </plurals>
+    <string name="semicolon">／</string>
+    <string name="move_rest_tomorrow">残りを明日に移動</string>
+    <string name="focus_grew">%1$sが育ちました（%2$s）</string>
+    <string name="focus_over">セッションが終わりました</string>
+    <string name="stretch_full">少し歩いて、水を飲みましょう。</string>
+    <string name="ask_finished">「%1$s」は終わりましたか？</string>
+    <string name="tree_stopped">木の成長が止まりました</string>
+    <string name="tree_stopped_about">Kantodoに戻ると、また育ち始めます。</string>
+    <string name="checking_reminders">通知を確認中</string>
+    <string name="free_focus">フリーセッション</string>
+    <string name="pause">一時停止</string>
+    <string name="resume">再開</string>
+    <string name="end">終了</string>
+    <string name="tree_growing">木が育っています</string>
+    <string name="tree_paused_away">離れたため、木の成長が止まっています</string>
+    <string name="paused">一時停止中</string>
+
+    <!-- Basics -->
+    <string name="more_actions">その他の操作</string>
+    <string name="mark_rest">休</string>
+    <string name="mark_work">出</string>
+    <string name="holiday_about">休み</string>
+    <string name="makeup_about">振替出勤日</string>
+    <string name="hours">%1$s時間</string>
+    <string name="hours_minutes">%1$s時間%2$s分</string>
+
+    <!-- NightScreen -->
+    <string name="time_to_sleep">寝る時間</string>
+    <string name="put_phone_down">スマホを置く</string>
+    <string name="lock_until_sleep">%1$sに解除、残り%2$s。\n終わっていないことは、明日の朝にしましょう。</string>
+    <string name="lock_until_work">%1$sに解除、残り%2$s。\nやるべきことに取りかかりましょう。</string>
+    <string name="gray_until_sleep">%1$sに色が戻ります。\n終わっていないことは、明日の朝にしましょう。</string>
+    <string name="gray_until_work">%1$sに色が戻ります。\nやるべきことに取りかかりましょう。</string>
+    <string name="locks_in">%1$s秒後にロック</string>
+    <string name="locks_now">まもなくロック</string>
+    <string name="locks_every">画面を%1$s使うごとにロック</string>
+    <string name="first_thing">起きて最初にやること</string>
+    <string name="most_important_now">今いちばん大事なこと</string>
+    <string name="call">電話</string>
+    <string name="turning_off">オフにしています…</string>
+    <string name="force_off">今夜のグレー画面をオフにする</string>
+    <plurals name="force_off_about">
+        <item quantity="other">先に計算問題を%2$s問解きます。オフになるのは今夜だけで、7日間であと%1$d晩使えます。</item>
+    </plurals>
+    <string name="force_off_used">7日間に使える2晩を使い切ったため、今夜はオフにできません。</string>
+    <string name="calls_and_alarms">電話とアラームは通常どおり使えます</string>
+    <string name="sums_title">%1$s問正解で今夜のグレー画面をオフ</string>
+    <string name="sums_done">%1$s問正解</string>
+    <string name="sums_wrong">不正解です。別の問題に替えました</string>
+    <string name="sums_at">%1$s問目</string>
+    <string name="backspace">削除</string>
+    <string name="confirm">OK</string>
+    <string name="force_off_cancel">オフにしない</string>
+
+    <!-- Shell -->
+    <string name="unsaved_changes">変更は保存されていません</string>
+    <string name="keep_editing">編集を続ける</string>
+    <string name="today">今日</string>
+    <string name="toast_added">「%1$s」を追加しました</string>
+    <string name="not_must">必須を解除</string>
+    <string name="now_must">必須に設定</string>
+    <string name="move_where">いつに移動しますか？</string>
+    <plurals name="move_many_where">
+        <item quantity="other">%1$d件をいつに移動しますか？</item>
+    </plurals>
+    <string name="add_task">タスクを追加</string>
+
+    <!-- Task menu, import and reminders -->
+    <string name="close">閉じる</string>
+    <string name="move_to">%1$sに移動</string>
+    <string name="pick_date">日付を選択</string>
+    <string name="mark_not_done">未完了に戻す</string>
+    <string name="still_running">進行中</string>
+    <string name="set_must_today">今日の必須に設定</string>
+    <string name="set_must_day">その日の必須に設定</string>
+    <string name="flex_about">今回だけ時刻を変更し、次回は元どおり</string>
+    <string name="skip_this_time">今回はスキップ</string>
+    <string name="delete_series">削除して繰り返しも終了</string>
+    <string name="focus_on_which">どのタスクに集中しますか？</string>
+    <string name="focus_on_none">タスクを指定しない</string>
+    <string name="import_title">インポート</string>
+    <string name="import_file">ファイルから</string>
+    <string name="import_file_about">カレンダー（.ics）、表（.csv）、時間割、テキスト</string>
+    <string name="import_clipboard">クリップボードから</string>
+    <string name="import_clipboard_about">チャットの予定や表計算のセルをコピーして、まとめて取り込めます</string>
+    <string name="export">エクスポート</string>
+    <plurals name="export_about">
+        <item quantity="other">未完了のタスク%1$d件。%2$s。</item>
+    </plurals>
+    <string name="save_file">ファイルに保存</string>
+    <string name="share">共有</string>
+    <string name="strong_reminder">強力な通知</string>
+    <string name="strong_reminder_about">予定時刻に画面の最前面に表示し、画面オフなら点灯します</string>
+    <string name="fix_overlay">スマホの使用中は表示できません</string>
+    <string name="fix_overlay_about">「他のアプリの上に重ねて表示」を許可してください</string>
+    <string name="fix_wake">画面オフのときは点灯できません</string>
+    <string name="fix_wake_about">「全画面通知」を許可してください</string>
+    <string name="morning_brief">朝のまとめ</string>
+    <string name="morning_brief_about">%1$sに今日の予定を通知</string>
+    <string name="evening_brief">夜のまとめ</string>
+    <string name="evening_brief_about">%1$sに残りのタスクを通知</string>
+    <string name="weekly_brief">週のまとめ</string>
+    <string name="weekly_brief_about">月曜日の朝に、先週の未達と見直す点を通知</string>
+    <string name="nudge">未開始なら再通知</string>
+    <string name="nudge_about">通常は1回、必須と優先度「高」は3回</string>
+    <string name="nothing_selected">選択なし</string>
+    <plurals name="import_count">
+        <item quantity="other">%1$d件をインポート</item>
+    </plurals>
+    <plurals name="import_found">
+        <item quantity="other">%2$sから%1$d件</item>
+    </plurals>
+    <plurals name="import_known">
+        <item quantity="other">%1$d件は登録済み</item>
+    </plurals>
+    <plurals name="import_past">
+        <item quantity="other">%1$d件は過去の日付</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="other">%1$d件は読み取れずスキップ</item>
+    </plurals>
+    <string name="comma">、</string>
+    <string name="import_one">インポート：%1$s</string>
+    <string name="already_here">登録済み</string>
+    <string name="in_the_past">過去の日付</string>
+
+    <!-- Tabs -->
+    <string name="tab_plan">予定</string>
+    <string name="tab_focus">集中</string>
+    <string name="tab_sleep">睡眠</string>
+
+    <!-- TaskRows -->
+    <string name="any_time">時刻なし</string>
+    <string name="any_length">所要時間なし</string>
+    <plurals name="repeat_streak">
+        <item quantity="other">%2$s、%1$d回連続</item>
+    </plurals>
+    <string name="state_running">進行中：%1$s</string>
+    <string name="state_check_in">着手：%1$s</string>
+    <string name="state_done">完了：%1$s</string>
+    <string name="edit">編集</string>
+    <string name="keyboard_done">完了</string>
+
+    <!-- Pickers -->
+    <string name="tomorrow">明日</string>
+    <string name="next_monday">来週月曜</string>
+    <string name="no_date_choice">日付なし</string>
+    <string name="last_month_arrow">前の月</string>
+    <string name="next_month_arrow">次の月</string>
+    <string name="unit_hours">時間</string>
+    <string name="unit_minutes">分</string>
+    <string name="daily">毎日</string>
+    <string name="workdays">平日</string>
+    <string name="days_off">休日</string>
+    <string name="yearly">毎年</string>
+    <string name="no_repeat">なし</string>
+    <string name="every">間隔</string>
+    <string name="unit_hour_short">時</string>
+    <string name="unit_day_short">日</string>
+    <string name="unit_week_short">週</string>
+    <string name="unit_month_short">月</string>
+    <string name="unit_year_short">年</string>
+    <string name="on_day_of_month">%1$s日</string>
+    <string name="last_day">末日</string>
+    <string name="until">期限</string>
+    <string name="forever">なし</string>
+    <string name="one_month">1か月</string>
+    <string name="three_months">3か月</string>
+    <string name="half_year">半年</string>
+    <string name="one_year">1年</string>
+    <string name="exclude">除外</string>
+    <string name="none">なし</string>
+    <string name="holidays">祝日</string>
+    <string name="if_hit">該当日は</string>
+    <string name="skip">スキップ</string>
+    <string name="postpone">後ろへ</string>
+    <string name="bring_forward">前へ</string>
+    <string name="rule_rare_shift">この設定ではほとんど実施されません。除外の条件を変えるか、「後ろへ」を選んでください。</string>
+    <string name="rule_rare">この設定ではほとんど実施されません。除外の条件を変えてください。</string>
+    <string name="rule_holidays">除外するのは法定の祝日だけです。通常の週末はそのままです。</string>
+    <string name="rule_workdays">中国政府の公式日程に従います。振替出勤の週末は平日として扱います。</string>
+    <string name="rule_unpublished">%1$s年の日程は未発表のため、当面は法定祝日の当日のみを反映します。</string>
+    <string name="decrease">減らす</string>
+    <string name="increase">増やす</string>
+    <string name="automatic">自動</string>
+    <string name="no_lead">なし</string>
+    <string name="evening_before">前日20:00</string>
+    <string name="lead_auto_none">自動：このタスクは、予定時刻の通知だけで十分です。</string>
+    <string name="lead_auto">自動：内容に応じて決まります。このタスクは%1$sに事前通知します。</string>
+    <string name="lead_none">予定時刻にのみ通知します。</string>
+    <string name="lead_about">選んだタイミングで事前に通知します。複数選択できます。予定時刻にも通知します。</string>
+    <string name="any_length_choice">なし</string>
+    <string name="low">低</string>
+    <string name="medium">中</string>
+    <string name="high">高</string>
+    <string name="new_tag">新しいタグ</string>
+    <string name="with_makeup">%1$s（振替出勤）</string>
+    <plurals name="only_left">
+        <item quantity="other">残り%1$d回：%2$s</item>
+    </plurals>
+    <string name="from_to">%1$s〜%2$s</string>
+    <string name="holiday_skip">%1$s（%2$s）は祝日のため、スキップします。</string>
+    <string name="holiday_later">%1$s（%2$s）は祝日です。重なった場合は後ろへずらします。</string>
+    <string name="holiday_earlier">%1$s（%2$s）は祝日です。重なった場合は前へずらします。</string>
+
+    <!-- TaskSheet -->
+    <string name="field_date">日付</string>
+    <string name="field_time">時刻</string>
+    <string name="field_repeat">繰り返し</string>
+    <string name="field_alerts">通知</string>
+    <string name="must_do">必須</string>
+    <string name="field_duration">所要時間</string>
+    <string name="field_step">最初の一歩</string>
+    <string name="field_note">メモ</string>
+    <string name="field_tags">タグ</string>
+    <string name="field_priority">優先度</string>
+    <string name="add_another">続けて追加</string>
+    <string name="add">追加</string>
+    <string name="save">保存</string>
+    <string name="edit_task">編集</string>
+    <string name="delete">削除</string>
+    <string name="changed_today">今日だけ変更しています（%1$s）。ここで時刻を変えると、次回以降も新しい時刻になります。</string>
+    <plurals name="looks_like_many">
+        <item quantity="other">%1$d件のタスクのようです</item>
+    </plurals>
+    <string name="split_up">分けて追加</string>
+    <string name="step_hint">いちばん小さな一歩（例：書類を開く）</string>
+    <string name="title_hint">毎週月水金 20:00 ランニング</string>
+    <string name="clear">消去</string>
+    <string name="until_date">%1$sまで</string>
+    <string name="no_lead_set">事前通知なし</string>
+    <string name="priority_high">優先度：高</string>
+    <string name="priority_medium">優先度：中</string>
+    <string name="priority_low">優先度：低</string>
+    <string name="note_is">メモ：%1$s</string>
+    <string name="change">変更</string>
+    <string name="remove_it">%1$sを外す</string>
+    <string name="warn_past">この時刻はすでに過ぎています。</string>
+    <string name="warn_overlap">%2$sの「%1$s」と時間が重なっています。</string>
+    <string name="warn_asleep">就寝時刻を過ぎています。%1$sから画面がグレーになります。</string>
+    <string name="warn_must_full">%1$sの必須はすでに%2$s件あるため、このタスクは必須になりません。</string>
+    <string name="coming_next">今後の予定：%1$s</string>
+    <string name="info_undated">日付がないため、「いつでも」に入ります。</string>
+    <string name="info_type">そのまま入力すれば、日付、時刻、繰り返し、通知を自動で読み取ります。</string>
+    <string name="info_no_time">時刻がないため、当日の「朝のまとめ」に載ります。</string>
+    <string name="alert_at_prep">%1$sに事前通知</string>
+    <string name="alert_at_due">%1$sに通知</string>
+    <string name="alert_at_nudge">未開始なら%1$sに再通知</string>
+    <plurals name="one_per_time">
+        <item quantity="other">%1$d件に分けて追加</item>
+    </plurals>
+
+    <!-- FocusScreen -->
+    <string name="focus_intro">集中した分だけ、木が大きく育ちます</string>
+    <string name="focus_today">今日は%1$s</string>
+    <plurals name="days_in_a_row">
+        <item quantity="other">%1$d日連続</item>
+    </plurals>
+    <plurals name="focus_none_today">
+        <item quantity="other">今日はまだ植えていません。これまでに%1$d本</item>
+    </plurals>
+    <string name="strict_on">離れると停止</string>
+    <string name="strict_off">離れても継続</string>
+    <string name="unlock_in">あと%1$s集中すると、%2$sを植えられます</string>
+    <string name="plant_a">%1$sを植える</string>
+    <string name="switch_task">変更</string>
+    <string name="no_limit_full">時間制限なし</string>
+    <string name="no_limit">自由</string>
+    <string name="start_open">集中を開始</string>
+    <string name="start_minutes">%1$s分の集中を開始</string>
+    <string name="still_locked">%1$s（未解放）</string>
+    <string name="look_around">ほかの画面を見る（集中は続きます）</string>
+    <string name="add_five">5分追加</string>
+    <string name="minutes_seconds">%1$s分%2$s秒</string>
+    <string name="focused_for">集中時間 %1$s</string>
+    <string name="time_left">残り%1$s</string>
+    <string name="tree_is_paused">一時停止中。木は育っていません</string>
+    <string name="end_too_early">%1$s分未満です。今終了すると木は残りません</string>
+    <string name="end_size">今終了すると、木はこの大きさのままです</string>
+    <string name="stretch">少し歩いて、水を飲みましょう</string>
+    <string name="screen_off_ok">スマホを置きましょう。画面オフでも育ちます</string>
+    <string name="two_minutes_short">まずは2分だけ</string>
+    <string name="grew_a">%1$sが育ちました</string>
+    <string name="ask_end">セッションを終了しますか？</string>
+    <string name="just_planted">%1$sを植えました</string>
+    <string name="growing_for">%1$sを育てて%2$s</string>
+    <string name="keep_going">集中を続ける</string>
+    <string name="add_fifteen">15分追加</string>
+    <string name="finish_up">終了</string>
+    <string name="not_finished">未完了</string>
+
+    <!-- ManageScreen -->
+    <string name="filter_open">未完了</string>
+    <string name="no_date">日付なし</string>
+    <string name="filter_done">完了済み</string>
+    <string name="all_tasks">すべてのタスク</string>
+    <string name="selected_before"></string>
+    <string name="selected_after">件を選択中</string>
+    <string name="cancel">キャンセル</string>
+    <string name="select">選択</string>
+    <string name="search_hint">タイトル、タグ、メモを検索</string>
+    <string name="no_tasks">タスクはまだありません</string>
+    <string name="not_found">見つかりませんでした</string>
+    <string name="select_none">選択を解除</string>
+    <string name="select_all">すべて選択</string>
+    <string name="act_done">完了</string>
+    <string name="act_date">日付を変更</string>
+    <string name="overdue">期限切れ</string>
+    <string name="this_week">今週</string>
+    <string name="next_week">来週</string>
+
+    <!-- PlanScreen -->
+    <string name="plan_from">"%1$sから  ·  今日に戻る"</string>
+    <string name="plan_empty">予定はありません。タップして追加</string>
+    <plurals name="open_count">
+        <item quantity="other">未完了%1$d件</item>
+    </plurals>
+    <string name="holiday_named">%1$sの休み</string>
+    <string name="all_day">終日</string>
+    <string name="bed_at">%1$s 就寝</string>
+
+    <!-- HoldSheet -->
+    <string name="try_30s">30秒試す</string>
+    <string name="len_15m">15分</string>
+    <string name="len_30m">30分</string>
+    <string name="len_1h">1時間</string>
+    <string name="len_2h">2時間</string>
+    <string name="hold_title">今すぐスマホをロック</string>
+    <string name="hold_trial_about">ロックの状態を試せます。画面がグレーになってロックされ、30秒後に自動で解除されます。</string>
+    <string name="hold_about">画面がグレーになり、%1$sまでロックされたままになります。途中でキャンセルできず、再起動しても続きます。\n電話とアラームは通常どおり使えます。</string>
+    <string name="hold_failed">ロックできませんでした。ガードから応答がありません。KernelSUでkantodo_guardが有効になっているか確認してください。</string>
+    <string name="hold_start">ロックを開始</string>
+    <string name="hold_starting">ロックしています</string>
+    <string name="hold_press">長押しでロックを開始</string>
+
+    <!-- SleepScreen -->
+    <string name="lock_now">今すぐロック</string>
+    <string name="sleep_length">睡眠時間</string>
+    <string name="hours_minutes_big">%1$s時間%2$s分</string>
+    <string name="bedtime">就寝</string>
+    <string name="wake_up">起床</string>
+    <string name="every_night">毎晩実行</string>
+    <string name="night_on">就寝時刻になると画面がグレーになります。始まるまでは、いつでもオフにできます。</string>
+    <string name="night_off">オフです。オンにすると、就寝時刻に画面がグレーになります。</string>
+    <string name="discard">変更を破棄</string>
+    <string name="saving">保存中</string>
+    <string name="lights_out_tonight">今夜%1$sに消灯すると、%2$s眠れます</string>
+    <string name="keep_locking">使い続けるとロック</string>
+    <string name="keep_locking_value">画面点灯1分ごと</string>
+    <string name="bed_reminder">就寝前の通知</string>
+    <string name="bed_reminder_value">30分前と5分前</string>
+    <string name="never_interrupts">中断しないもの</string>
+    <string name="never_interrupts_value">通話、アラーム、ナビ</string>
+    <string name="guard_checking">ガードに接続しています…</string>
+    <string name="guard_no_root">root権限がありません。KernelSUの「スーパーユーザー」でKantodoを許可してから、ここに戻ってください。</string>
+    <string name="guard_no_module">ガードモジュールがインストールされていません。KernelSUの「モジュール」でkantodo_guardをインストールして、再起動してください。</string>
+    <string name="guard_outdated">ガードモジュールのバージョンが古すぎます。KernelSUでkantodo_guardを更新して、再起動してください。</string>
+    <string name="guard_stopped">ガードが動作していません。スマホを再起動すると自動で起動します。</string>
+    <string name="night_skipped">今夜のグレー画面はオフにしました。明日の夜は通常どおりです。</string>
+    <string name="guard_old_switch">ガードモジュールが古いバージョンです。更新すると、スイッチの変更がすぐに反映されます。</string>
+    <string name="night_started">今夜はすでに始まっています。このスイッチの変更は明日の朝に反映されます。</string>
+    <string name="night_stops_tomorrow">今夜は%1$sのまま実行し、明日の朝に停止します。</string>
+    <string name="night_changes_tomorrow">今夜は%1$sのままです。変更は明日の朝に反映されます。</string>
+    <string name="night_saves_now">保存するとすぐに反映されます。</string>
+    <string name="night_loosen_tomorrow">今夜はすでに始まっています。条件をゆるめる変更は明日の朝に反映され、今夜は%1$sのままです。</string>
+    <string name="earlier_15">%1$sを15分早める</string>
+    <string name="later_15">%1$sを15分遅らせる</string>
+
+    <!-- SleepViews -->
+    <string name="no_sleep">睡眠なし</string>
+    <string name="night_spoken">%1$sに入眠、%2$sに起床、睡眠%3$s</string>
+    <string name="asleep">入眠</string>
+    <string name="up_late">夜ふかし</string>
+    <string name="be_on_time">今夜は時間どおりに寝ましょう。</string>
+    <string name="short_by">睡眠が%1$s不足</string>
+    <string name="slept_enough">睡眠は十分</string>
+    <string name="late_by">就寝が%1$s遅れ</string>
+    <string name="on_time_bed">時間どおり就寝</string>
+    <string name="played_late">就寝時刻後にスマホを%1$s分使用</string>
+    <plurals name="night_checks">
+        <item quantity="other">夜中にスマホを%1$d回確認</item>
+    </plurals>
+    <string name="slept_after_alarm">アラーム後に二度寝</string>
+    <string name="as_usual">ほぼいつもどおり</string>
+    <string name="track_sleep">睡眠を記録</string>
+    <string name="track_sleep_about">画面の点灯とロック解除から、入眠と起床の時刻を推定します。データはスマホ内にのみ保存されます。</string>
+    <string name="start_tracking">記録を開始</string>
+    <string name="last_night">昨夜</string>
+    <string name="unit_points">点</string>
+    <string name="night_unknown">まだ判定できていません</string>
+    <string name="night_tomorrow">明日の朝、スマホを使うと表示されます。</string>
+    <string name="night_from_tonight">今夜から記録を始めます。</string>
+    <string name="hardly_slept">ほとんど睡眠なし</string>
+    <string name="asleep_at">%1$s 入眠</string>
+    <string name="awake_at">%1$s 起床</string>
+    <string name="sleep_report">睡眠レポート</string>
+
+    <!-- Hills -->
+    <string name="tonight">今夜</string>
+
+    <!-- Statistics sections -->
+    <string name="what_to_change">見直す点</string>
+    <string name="change_now">今すぐ変更</string>
+    <string name="see_nights">該当する夜を見る</string>
+    <string name="see_which">内訳を見る</string>
+    <string name="figures">指標</string>
+    <string name="adjust">調整</string>
+    <string name="when_missed">未達が多い時間帯</string>
+    <string name="excuse_all">すべてお休み扱い</string>
+    <string name="nothing_this_day">この日の記録はありません。</string>
+    <string name="no_value">記録なし</string>
+    <string name="no_timed">時刻を決めたタスクなし</string>
+    <string name="on_time_of">%1$s件中%2$s件が時間どおり</string>
+    <string name="see_late">遅れたタスクを見る</string>
+    <string name="no_must">必須の設定なし</string>
+    <string name="done_of">%1$s件中%2$s件を完了</string>
+    <string name="show_must_only">必須だけを表示</string>
+    <plurals name="days">
+        <item quantity="other">%1$d日</item>
+    </plurals>
+    <plurals name="best_days">
+        <item quantity="other">最長%1$d日</item>
+    </plurals>
+    <string name="no_delay">なし</string>
+    <string name="of_the_late">時間どおりでなかったタスク</string>
+    <string name="no_trees">まだ木がありません</string>
+    <plurals name="rounds_longest">
+        <item quantity="other">%1$d回、最長%2$s分</item>
+    </plurals>
+    <string name="see_focus">日ごとの集中時間を見る</string>
+    <plurals name="times">
+        <item quantity="other">%1$d回</item>
+    </plurals>
+    <string name="set_bedtime_first">就寝時刻を設定後に記録開始</string>
+    <string name="nights_of">%1$s晩中%2$s晩</string>
+    <string name="moved_ahead">当日より前に先送りした分</string>
+    <string name="not_missed">未達に含まれません</string>
+    <string name="figures_empty">すべて非表示です。「調整」から選んでください。</string>
+    <string name="how_counted">計算方法</string>
+    <string name="slot_spoken">%1$s、%2$s回中%3$s回未達</string>
+    <string name="slot_hint">未達 / 対象、時刻を決めたタスクのみ</string>
+    <string name="rate_about">未達率の計算方法</string>
+    <string name="rate_about_1">未達率 = 未達 ÷ 対象。対象は日付のあるタスクで、その日が終わってから数えます。今日終わらなかったタスクは、明日になると未達になります。\n</string>
+    <string name="rate_about_2">翌日以降に完了すると「後日完了」になります。スキップは「お休み扱い」、前もって日付を変えると「日程変更」になり、どちらも未達率に影響しません。日付を過ぎてから変更した場合、元の日は未達のままです。\n</string>
+    <string name="rate_about_3">完了の付け忘れは、%1$s日以内なら後日完了にできます。体調不良や急用のときは、%2$s日以内ならお休み扱いにできます。\n</string>
+    <string name="rate_about_4">1日に何度も繰り返すタスク（2時間ごとに水を飲むなど）は「タスク別」にのみ表示し、合計には含まれません。日付のないタスクは対象外です。</string>
+    <string name="nothing_due">この期間に対象のタスクはありません</string>
+    <string name="sort_by">%1$sで並べ替え</string>
+    <string name="collapse">折りたたむ</string>
+    <string name="last_ten">直近10回を表示</string>
+    <string name="item_spoken">%1$s、対象%2$s回、未達%3$s回、未達率%4$s%%、%5$s回連続</string>
+    <plurals name="missed_in_a_row">
+        <item quantity="other">%1$d回連続で未達</item>
+    </plurals>
+    <string name="hourly_note">1日に複数回、合計には含まず</string>
+    <string name="recent_spoken">直近の結果：%1$s</string>
+    <string name="letter_missed">未</string>
+    <string name="letter_late">後</string>
+    <string name="letter_excused">休</string>
+    <string name="item_counts">当日完了%1$s、後日完了%2$s、お休み扱い%3$s、日程変更%4$s</string>
+    <string name="make_smaller">小さくする</string>
+    <string name="see_records">記録を見る</string>
+    <string name="show_only_this">これだけを表示</string>
+    <plurals name="can_excuse">
+        <item quantity="other">お休み扱いにできる記録%1$d件</item>
+    </plurals>
+    <string name="excuse_these">すべてお休み扱い</string>
+    <string name="none_missed">未達なし。いい調子です</string>
+    <string name="no_records_like_it">該当する記録はありません</string>
+    <string name="drop_filter">この条件を外す</string>
+    <string name="only_showing">%1$sのみ</string>
+    <string name="handle">変更</string>
+    <string name="late_by_time">%1$s遅れ</string>
+    <string name="actually_done">完了していた</string>
+    <string name="excuse">お休み扱い</string>
+    <string name="planted_days">木を植えた日</string>
+    <plurals name="out_of_days">
+        <item quantity="other">全%1$d日</item>
+    </plurals>
+    <string name="average_round">1回の平均</string>
+    <string name="longest_minutes">最長%1$s分</string>
+    <string name="average_day">1日の平均</string>
+    <string name="empty_days_count">集中しなかった日も含む</string>
+    <plurals name="previous_days">
+        <item quantity="other">前の%1$d日間</item>
+    </plurals>
+    <string name="more_by">今回は%1$s増</string>
+    <string name="less_by">今回は%1$s減</string>
+    <string name="spent_on">時間の内訳</string>
+    <string name="no_focus_records">集中の記録はありません</string>
+    <string name="every_round">セッション</string>
+    <string name="round_line">%1$s %2$s、%3$s</string>
+
+    <!-- SleepSection -->
+    <plurals name="archive_nights">
+        <item quantity="other">アーカイブ（%1$d晩）</item>
+    </plurals>
+    <string name="sleep_off_hint">オンにすると、毎晩の睡眠時間がここに表示されます。</string>
+    <string name="sleep_all_archived">この期間に集計対象の夜はありません。</string>
+    <string name="sleep_no_records">まだ記録がありません。明日の朝、スマホを使うと表示されます。</string>
+    <string name="edit_night">この夜を編集</string>
+    <string name="advice">アドバイス</string>
+    <string name="naps">昼寝</string>
+    <plurals name="more_naps">
+        <item quantity="other">ほか%1$d回</item>
+    </plurals>
+    <string name="measures">指標</string>
+    <string name="goal_is">目標%1$s</string>
+    <string name="before_bed">就寝前によく使うアプリ</string>
+    <string name="later_by_min">入眠が%1$s分遅い</string>
+    <string name="earlier_by_min">入眠が%1$s分早い</string>
+    <plurals name="app_nights">
+        <item quantity="other">%1$d晩 · %2$s分</item>
+    </plurals>
+    <string name="each_night">夜ごとの記録</string>
+    <string name="nothing_this_night">この夜の記録はありません</string>
+    <string name="see_night">この夜を見る</string>
+    <string name="points">%1$s点</string>
+    <string name="yesterday">昨日</string>
+    <string name="not_sure">要確認</string>
+    <string name="woken_by_alarm">アラームで起床</string>
+    <string name="count_it">含める</string>
+    <string name="dont_count">含めない</string>
+    <string name="avg_onset">平均入眠時刻</string>
+    <string name="need_four_nights">ばらつきは4晩から表示</string>
+    <string name="swing_of">ばらつき%1$s</string>
+    <string name="avg_onset_about">毎晩の入眠時刻の平均です。スマホを置いてから12分で入眠したものとして計算します。</string>
+    <string name="avg_wake">平均起床時刻</string>
+    <plurals name="nights_average">
+        <item quantity="other">%1$d晩の平均</item>
+    </plurals>
+    <string name="avg_wake_about">アラーム、ロック解除、充電ケーブルの取り外しのうち、最初のものを起床とします。</string>
+    <plurals name="nights">
+        <item quantity="other">%1$d晩</item>
+    </plurals>
+    <string name="no_bedtime">先に就寝時刻を設定</string>
+    <plurals name="of_nights">
+        <item quantity="other">全%1$d晩</item>
+    </plurals>
+    <plurals name="nights_in_a_row">
+        <item quantity="other">%1$d晩連続</item>
+    </plurals>
+    <string name="on_time_bed_about">予定の時刻から30分以内に入眠すると、時間どおりとします。</string>
+    <string name="sleep_debt">睡眠負債</string>
+    <string name="no_debt">なし</string>
+    <string name="last_seven_nights">直近7晩</string>
+    <string name="sleep_debt_about">毎晩の不足分の合計です。多く寝た分は半分だけ差し引きます。1晩%1$sを基準に計算します。</string>
+    <string name="regularity">規則性</string>
+    <string name="very_regular">とても規則的</string>
+    <string name="fairly_regular">ほぼ規則的</string>
+    <string name="irregular">不規則</string>
+    <string name="need_more_nights">連続した数晩の記録が必要</string>
+    <string name="regularity_about">24時間離れた同じ時刻に、睡眠と覚醒の状態がどれだけ一致するかを示します。100点満点です。</string>
+    <string name="jetlag">休日の時差ぼけ</string>
+    <string name="later_than_workdays">平日より遅い</string>
+    <string name="earlier_than_workdays">平日より早い</string>
+    <string name="need_both_days">平日と休日の記録が必要</string>
+    <string name="jetlag_about">休日の睡眠の中間時刻が、平日よりどれだけ遅いかを示します。1時間を超えると、月曜日は時差ぼけのようになります。</string>
+    <string name="past_bedtime">就寝時刻後の使用</string>
+    <string name="per_night">1晩の平均</string>
+    <string name="past_bedtime_about">就寝時刻からスマホを置くまでに、画面が点灯していた時間です。</string>
+    <string name="woke_at_night">夜中の目覚め</string>
+    <plurals name="snoozed">
+        <item quantity="other">二度寝%1$d回</item>
+    </plurals>
+    <string name="unlocked_phone">スマホのロックを解除</string>
+    <string name="woke_at_night_about">入眠後にスマホのロックを解除した回数です。通知による点灯は含まれません。</string>
+    <string name="chronotype">睡眠タイプ</string>
+    <string name="natural_mid">自然な中間時刻 %1$s</string>
+    <string name="chronotype_about">アラームを使わない休日の睡眠の中間時刻から、寝だめの分を差し引いて判定します。</string>
+    <string name="avg_score">平均スコア</string>
+    <string name="out_of_100">100点満点</string>
+    <string name="score_about">睡眠時間40、時間どおり25、安定度20、就寝時刻後の不使用15。</string>
+    <string name="up_all_night">一晩中スマホを使用</string>
+    <string name="enough_goal">睡眠は十分、目標%1$s</string>
+    <string name="below_goal">目標より%1$s不足</string>
+    <string name="awake_at_alarm">%1$s 起床（アラーム）</string>
+    <string name="score_length">睡眠時間</string>
+    <string name="score_calm">眠りの安定度</string>
+    <string name="score_screen">就寝時刻後の不使用</string>
+    <string name="against_plan">予定との差</string>
+    <string name="late_fact">%1$s遅い</string>
+    <string name="early_fact">%1$s早い</string>
+    <string name="right_on_time">ぴったり</string>
+    <string name="still_using">就寝時刻後の使用</string>
+    <string name="used_before_bed">就寝前に使用</string>
+    <string name="forced_locks">強制ロック</string>
+    <string name="phone_moved">入眠後のスマホの動き</string>
+    <string name="awake_used">スマホを%1$s分使用</string>
+    <string name="awake_focused">起きて%1$s分集中</string>
+    <string name="awake_alarm">アラーム後に二度寝</string>
+    <string name="awake_glance">スマホを一瞬確認</string>
+    <string name="awake_moved">画面オフのまま、スマホを持って%1$s分移動</string>
+    <string name="awake_desk">パソコンを%1$s分使用</string>
+    <string name="why_edited">手動で編集しています</string>
+    <string name="why_screen">画面は点灯したままでしたが、%1$s以降は操作がないため、その時点を入眠としました</string>
+    <string name="why_sensed">一晩中の動きを記録しています</string>
+    <string name="why_onset">スマホを早めに置いたため、入眠時刻は推定です</string>
+    <string name="why_wake">遅くまでスマホに触れなかったため、起床時刻は推定です</string>
+    <string name="why_blind">途中でスマホの電源が切れていました</string>
+    <string name="why_unsure">ほかにも眠っていたような時間帯があります</string>
+    <string name="sentence">%1$s。</string>
+    <string name="how_measured">測定方法</string>
+    <string name="how_measured_1">画面の点灯、ロック解除、アプリの使用記録から、夜間で最も長く操作のなかった時間帯を見つけます。\n</string>
+    <string name="how_measured_2">検知をオンにすると、スマホの動きや画面への操作も確認するため、動画をつけたまま眠っても判定できます。\n</string>
+    <string name="how_measured_3">昼寝も記録します。スマホが動かない、前の晩が睡眠不足、午後の時間帯といった条件が重なったときに昼寝とみなします。はっきりしないときは確認し、その答えを次回から反映します。\n</string>
+    <string name="how_measured_4">スマホを置いてテレビを見ていると、眠っていると判定されます。間違っている夜は、タップして修正してください。\n</string>
+    <string name="how_measured_5">データはこのスマホ内にのみ保存されます。</string>
+    <string name="save_night">この夜を記録</string>
+    <string name="save_changes">変更を保存</string>
+    <string name="put_back_stats">統計に戻す</string>
+    <string name="skip_night">統計から除外</string>
+    <string name="reset_night">自動判定に戻す</string>
+    <string name="night_fill_in">この夜は判定できませんでした。手動で入力できます。</string>
+    <string name="night_archived">この夜はアーカイブ済みで、統計には含まれません。</string>
+    <string name="woke_up">起床</string>
+    <string name="archive">アーカイブ</string>
+    <string name="archive_empty">アーカイブは空です。</string>
+    <string name="archive_about">除外した夜をここに保管します。統計には含まれません。</string>
+    <string name="archive_line">%1$s〜%2$s、%3$s</string>
+    <string name="put_back">戻す</string>
+    <string name="earlier_30">%1$sを30分早める</string>
+    <string name="earlier_5">%1$sを5分早める</string>
+    <string name="later_5">%1$sを5分遅らせる</string>
+    <string name="later_30">%1$sを30分遅らせる</string>
+    <string name="need_title">1晩の睡眠目標</string>
+    <string name="need_spoken">1晩の睡眠目標 %1$s</string>
+    <string name="need_from_schedule">睡眠スケジュールの長さに合わせています。</string>
+    <string name="schedule_is">睡眠スケジュールは%1$sです。</string>
+    <plurals name="need_estimate">
+        <item quantity="other">アラームなしで起きた%1$d晩から推定すると、必要な睡眠は%2$sです。</item>
+    </plurals>
+    <string name="change_to">%1$sに変更</string>
+    <string name="use_schedule">睡眠スケジュールに合わせる</string>
+    <string name="tracking_on_about">毎朝1回だけ判定し、バックグラウンドに常駐しません</string>
+    <string name="tracking_off_about">オフの間は、記録を一切読み取りません</string>
+    <string name="sense_on">動きとタッチの検知はオンです。</string>
+    <string name="sense_waiting">検知はまだ始まっていません。しばらくしてから確認してください。</string>
+    <string name="sense_update">ガードモジュールを更新すると、動きとタッチも判定に使えます。</string>
+    <string name="lights_out">消灯</string>
+    <string name="tomorrow_night">明晩</string>
+    <string name="sleep_need">必要な睡眠</string>
+    <string name="ideal_schedule">理想のスケジュール</string>
+    <string name="latest_rise">休日の最も遅い起床</string>
+    <string name="set_bedtime">就寝時刻を設定</string>
+    <string name="set_goal">睡眠目標を設定</string>
+
+    <!-- StatsScreen -->
+    <string name="stats_pick_view">統計、表示する項目を選択</string>
+    <string name="stats_more">目標、指標、エクスポート</string>
+    <plurals name="tasks">
+        <item quantity="other">%1$d件</item>
+    </plurals>
+    <string name="day_counts">当日完了%1$s、後日完了%2$s、未達%3$s</string>
+    <string name="no_record">記録なし</string>
+    <string name="slept_for">睡眠%1$s</string>
+    <string name="used_for">使用%1$s、娯楽%2$s</string>
+    <string name="date_range_short">%1$s〜%2$s日</string>
+    <string name="date_range">%1$s〜%2$s</string>
+    <string name="miss_rate">未達率</string>
+    <string name="slept_that_night">この夜の睡眠</string>
+    <string name="average_night">1晩の平均睡眠</string>
+    <string name="fun_share">娯楽の割合</string>
+    <string name="nothing_planned">予定なし</string>
+    <string name="no_records_yet">まだ記録がありません</string>
+    <string name="see_whole_period">期間全体</string>
+    <string name="nothing_this_day_short">この日の記録はありません</string>
+    <string name="usage_chart_hint">アプリごとの使用時間がここに表示されます</string>
+    <string name="average_use">1日平均%1$s</string>
+    <plurals name="over_days">
+        <item quantity="other">使いすぎ%1$d日</item>
+    </plurals>
+    <string name="attend_hint">タスクに日付を付けると、その日が終わったあとここに表示されます</string>
+    <string name="nothing_due_day">この日に対象のタスクはありません</string>
+    <string name="due_and_missed">対象%1$s件、未達%2$s件</string>
+    <string name="due_count">対象%1$s件</string>
+    <plurals name="same_as_before">
+        <item quantity="other">前の%1$d日間と同じ</item>
+    </plurals>
+    <plurals name="points_up">
+        <item quantity="other">前の%1$d日間より%2$sポイント高い</item>
+    </plurals>
+    <plurals name="points_down">
+        <item quantity="other">前の%1$d日間より%2$sポイント低い</item>
+    </plurals>
+    <string name="no_focus_day">この日は集中の記録がありません</string>
+    <string name="planted_day">木を植えました</string>
+    <string name="no_trees_period">この期間に植えた木はありません</string>
+    <plurals name="rounds_average">
+        <item quantity="other">%1$d回、平均%2$s分</item>
+    </plurals>
+    <string name="sleep_chart_hint">記録をオンにすると、毎晩の睡眠時間がここに表示されます</string>
+    <string name="asleep_awake">%1$sに入眠、%2$sに起床</string>
+    <plurals name="average_of_nights">
+        <item quantity="other">%1$d晩の平均</item>
+    </plurals>
+    <string name="average_asleep_awake">平均%1$sに入眠、%2$sに起床</string>
+    <plurals name="slept_more">
+        <item quantity="other">前の%1$d日間より%2$s長い</item>
+    </plurals>
+    <plurals name="slept_less">
+        <item quantity="other">前の%1$d日間より%2$s短い</item>
+    </plurals>
+    <string name="period_back">前の期間</string>
+    <string name="pick_period">期間を選択</string>
+    <string name="period_forward">次の期間</string>
+    <string name="custom">カスタム</string>
+
+    <!-- StatsSheets -->
+    <string name="tap_first_day">開始日をタップ</string>
+    <string name="view_period">%1$sを表示</string>
+    <plurals name="view_period_days">
+        <item quantity="other">%2$sを表示（%1$d日間）</item>
+    </plurals>
+    <string name="which_period">表示する期間</string>
+    <string name="this_month">今月</string>
+    <string name="last_month">先月</string>
+    <string name="last_7_days">過去7日間</string>
+    <string name="last_30_days">過去30日間</string>
+    <string name="last_90_days">過去90日間</string>
+    <string name="this_week_period">今週</string>
+    <string name="last_week_period">先週</string>
+    <string name="this_year">今年</string>
+    <string name="tap_last_day">終了日をタップするか、この日だけを表示</string>
+    <string name="tap_again">タップで開始日を選び直し、スワイプで月を移動</string>
+    <string name="which_tasks">表示するタスク</string>
+    <string name="single_task">タスクを1つだけ表示</string>
+    <plurals name="recorded_times">
+        <item quantity="other">記録%1$d回</item>
+    </plurals>
+    <string name="miss_goal">未達率の目標</string>
+    <string name="percent_or_less">%以下</string>
+    <string name="miss_goal_spoken">未達率の目標、%1$sパーセント</string>
+    <string name="goal_no_data">過去30日間に対象のタスクはありません。ここで決めた目標は、今後の通知に使います。</string>
+    <string name="goal_met">過去30日間の対象は%1$s件で、未達は%2$s件まで許容範囲です。現在の未達は%3$s件で、目標を満たしています。</string>
+    <string name="goal_not_met">過去30日間の対象は%1$s件で、未達は%2$s件まで許容範囲です。現在の未達は%3$s件で、%4$s件超えています。</string>
+    <string name="which_figures">表示する指標</string>
+    <string name="move_up">前へ移動</string>
+    <string name="move_down">後ろへ移動</string>
+    <string name="stats_title">統計</string>
+    <string name="goal_value">%1$s%%以下</string>
+    <string name="all_hidden">すべて非表示</string>
+    <string name="figures_and_more">%1$sなど%2$s項目</string>
+    <string name="fun_limit">娯楽の上限</string>
+    <string name="fun_limit_warn">%1$s%%、超えたら通知</string>
+    <string name="fun_limit_quiet">%1$s%%、通知なし</string>
+    <string name="export_details">詳細をエクスポート</string>
+    <string name="export_details_about">すべての記録をExcelやGoogleスプレッドシート用に出力</string>
+    <string name="weekly_brief_short">月曜日の朝に先週の結果を通知</string>
+
+    <!-- StatsState -->
+    <string name="metric_attend">タスク</string>
+    <string name="apps">アプリ</string>
+    <string name="overview">概要</string>
+    <string name="section_items">タスク別</string>
+    <string name="section_records">記録</string>
+    <string name="scope_all">すべて</string>
+    <string name="scope_must">必須のみ</string>
+    <string name="kind_all">すべて</string>
+    <string name="missed">未達</string>
+    <string name="made_up">後日完了</string>
+    <string name="kind_tardy">遅れて完了</string>
+    <string name="excused">お休み扱い</string>
+    <string name="moved">日程変更</string>
+    <string name="on_time">当日完了</string>
+    <string name="sort_name">タスク</string>
+    <string name="sort_due">対象</string>
+    <string name="sort_streak">連続</string>
+
+    <!-- App usage section -->
+    <string name="usage_title">毎日使っているアプリを確認</string>
+    <string name="usage_about">システムの使用履歴へのアクセスが必要です。データはスマホ内にのみ保存されます。</string>
+    <string name="turn_on">オンにする</string>
+    <string name="usage_none">まだ記録がありません。しばらくスマホを使ってから確認してください。</string>
+    <string name="usage_off">オンにすると、日ごとの各アプリの使用時間がここに表示されます。</string>
+    <string name="share_of_time">内訳</string>
+    <string name="never_over">使いすぎた日なし</string>
+    <string name="not_over">上限以内</string>
+    <string name="limit_is">上限%1$s%%</string>
+    <string name="only_this_day">この日だけを表示</string>
+    <string name="use_day_spoken">%1$s、使用%2$s、娯楽%3$s%%</string>
+    <string name="over_limit">使いすぎ</string>
+    <plurals name="rest_apps">
+        <item quantity="other">ほか%1$d個</item>
+    </plurals>
+    <string name="change_class">カテゴリを変更</string>
+    <string name="usage_how_1">アプリが画面に表示されていた時間だけを数えます。ホーム画面、ロック画面、Kantodoは含まれません。\n</string>
+    <string name="usage_how_2">娯楽の割合 = 娯楽 ÷ 全体。%1$s%%に達し、%2$s分以上使うと使いすぎとします。\n</string>
+    <string name="usage_how_3">学習とその他に上限はありません。カテゴリが違うときは、アプリをタップして変更できます。</string>
+    <string name="fun_limit_spoken">娯楽の上限、%1$sパーセント</string>
+    <string name="fun_floor">対象になる使用時間</string>
+    <string name="fun_floor_spoken">娯楽が%1$s分以上で判定</string>
+    <string name="warn_over">上限を超えたら通知</string>
+    <string name="warn_over_about">その後も30分超えるごとに再通知</string>
+    <string name="class_about">上限があるのは娯楽だけです。学習とその他は対象外です。</string>
+
+    <!-- FlexSheet -->
+    <string name="flex_apply">適用</string>
+    <string name="flex_reset">元の予定に戻す</string>
+    <string name="next_as_usual">次回は元どおり</string>
+    <string name="push_back">後ろへずらす</string>
+    <string name="this_time_length">今回の所要時間</string>
+    <string name="all_later">すべて%1$s後ろへ</string>
+    <string name="all_earlier">すべて%1$s前へ</string>
+    <string name="during_sleep">この時刻は睡眠時間中です。</string>
+    <plurals name="some_during_sleep">
+        <item quantity="other">%1$d件が睡眠時間と重なります。</item>
+    </plurals>
+    <plurals name="rest_earlier">
+        <item quantity="other">後続の%1$d件も前へ</item>
+    </plurals>
+    <plurals name="rest_later">
+        <item quantity="other">後続の%1$d件も後ろへ</item>
+    </plurals>
+    <plurals name="rest_earlier_done">
+        <item quantity="other">後続の%1$d件を前へずらしました</item>
+    </plurals>
+    <plurals name="rest_later_done">
+        <item quantity="other">後続の%1$d件を後ろへずらしました</item>
+    </plurals>
+    <string name="reset_done">元の予定に戻しました</string>
+    <string name="today_at">今日は%1$sに変更</string>
+    <string name="today_for">今日は所要時間%1$s</string>
+    <string name="today_changed">今日だけ変更しました</string>
+    <string name="shorter">短くする</string>
+    <string name="longer">長くする</string>
+
+    <!-- TodayScreen -->
+    <string name="more_settings">インポート、エクスポート、通知</string>
+    <string name="muted">Kantodoの通知がオフのため、タスクをお知らせできません。</string>
+    <string name="open_settings">オンにする</string>
+    <string name="see_which_apps">アプリの内訳を見る</string>
+    <string name="today_fun">今日の娯楽は%1$s%%、これまでに%2$sです。</string>
+    <string name="look">見る</string>
+    <string name="today_must">今日の必須</string>
+    <string name="empty_today">右下の＋をタップして、今日いちばん大事なことを1つ書きましょう。</string>
+    <string name="no_must_today">まだありません。いちばん大事なタスクを長押しして、必須に設定しましょう。</string>
+    <string name="move_to_today">今日に移動</string>
+    <string name="other_plans">その他の予定</string>
+    <string name="anytime">いつでも</string>
+    <string name="open_sleep">睡眠設定を開く</string>
+    <string name="bed_when">何時に寝ますか？</string>
+    <string name="bed_when_about">設定すると、就寝時刻に画面がグレーになります</string>
+    <string name="until_bed">就寝まで%1$s</string>
+    <string name="gray_from_to">%1$sにグレー、%2$sに元どおり</string>
+    <string name="open_stats">統計を開く</string>
+    <string name="week_perfect">過去7日間の未達なし</string>
+    <string name="week_missed">過去7日間の未達率%1$s%%</string>
+    <string name="week_from_today">今日から記録を開始</string>
+    <plurals name="week_all_done">
+        <item quantity="other">%1$d件すべて完了</item>
+    </plurals>
+    <string name="week_counts">対象%1$s件、未達%2$s件</string>
+
+    <!-- Summaries -->
+    <string name="lead_on_time">予定時刻</string>
+    <string name="lead_ahead">%1$s前</string>
+    <string name="brief_missed_more">昨日の未達%1$s件：%2$sなど</string>
+    <string name="brief_missed">昨日の未達%1$s件：%2$s</string>
+    <plurals name="brief_overdue">
+        <item quantity="other">期限切れのタスクが%1$d件</item>
+    </plurals>
+    <string name="brief_empty">今日の予定はまだありません</string>
+    <string name="brief_empty_about">1分だけ使って、いちばん大事なことを1つ決めましょう。</string>
+    <plurals name="brief_must">
+        <item quantity="other">今日は%1$d件、うち必須%2$s件</item>
+    </plurals>
+    <plurals name="brief_today">
+        <item quantity="other">今日のタスクは%1$d件</item>
+    </plurals>
+    <plurals name="brief_also_overdue">
+        <item quantity="other">ほかに期限切れ%1$d件</item>
+    </plurals>
+    <string name="brief_focused">%1$s分集中しました。</string>
+    <plurals name="brief_all_done">
+        <item quantity="other">今日の%1$d件をすべて完了</item>
+    </plurals>
+    <string name="rest_early">早めに休みましょう。</string>
+    <plurals name="brief_must_left">
+        <item quantity="other">必須があと%1$d件</item>
+    </plurals>
+    <plurals name="brief_left">
+        <item quantity="other">今日はあと%1$d件</item>
+    </plurals>
+
+    <!-- ExchangeC -->
+    <string name="yes">はい</string>
+
+    <!-- Repeat hints -->
+    <string name="hint_days_off">休日も行いますか？</string>
+    <string name="hint_days_off_do">平日のみ</string>
+    <string name="hint_holiday">祝日と重なったら？</string>
+    <string name="hint_holiday_do">祝日はスキップ</string>
+    <string name="hint_pay">休日と重なったら？</string>
+    <string name="hint_pay_do">前の平日に移動</string>
+
+    <!-- Sleep advice -->
+    <plurals name="tip_sleepless">
+        <item quantity="other">ほとんど眠れなかった夜が%1$d晩あります。昼寝はせず、夜は時間どおりに寝ましょう。</item>
+    </plurals>
+    <string name="tip_debt">7晩で%1$s不足しています。早めに寝て、数日かけて取り戻しましょう。</string>
+    <string name="tip_past_bed">就寝時刻後もスマホを%1$s分使っています。</string>
+    <string name="tip_past_bed_app">就寝時刻後もスマホを%1$s分使っています。主に%2$sです。</string>
+    <string name="tip_late">%1$s晩中%2$s晩は時間どおりに就寝し、平均入眠時刻は%3$sです。</string>
+    <plurals name="tip_app">
+        <item quantity="other">寝る前に%2$sを使った%1$d晩は、入眠が平均%3$s分遅くなっています。</item>
+    </plurals>
+    <string name="tip_next_day">睡眠不足の翌日の未達率は%1$s%%、十分に眠れた翌日は%2$s%%です。</string>
+    <string name="tip_jetlag">休日は睡眠が%1$s後ろにずれ、毎週時差ぼけが起きているような状態です。</string>
+    <string name="tip_swing">入眠時刻に%1$sのばらつきがあります。まずは起床時刻を固定しましょう。</string>
+    <string name="tip_drift">入眠が毎週%1$s分ずつ遅くなっています。そろそろ戻しましょう。</string>
+    <plurals name="tip_checks">
+        <item quantity="other">夜中にスマホを%1$d回見ています。手の届かない場所に置きましょう。</item>
+    </plurals>
+    <plurals name="tip_snooze">
+        <item quantity="other">アラーム後に二度寝した日が%1$d日あります。スマホを少し遠くに置きましょう。</item>
+    </plurals>
+    <plurals name="tip_long_naps">
+        <item quantity="other">1時間半を超える昼寝が%1$d回ありました。夜に眠りにくくなるため、昼寝は30分で十分です。</item>
+    </plurals>
+    <string name="tip_short">睡眠は平均%1$sで、%2$s足りません。</string>
+    <plurals name="tip_streak">
+        <item quantity="other">%1$d晩連続で時間どおりに寝ています。今夜も続けましょう。</item>
+    </plurals>
+    <string name="tip_better">以前より%1$s長く眠れています。</string>
+    <string name="can_sleep_full">%1$s眠れます。</string>
+    <plurals name="rhythm_step">
+        <item quantity="other">毎晩%2$s分ずつ早めると、%1$d晩で%3$sになります。</item>
+    </plurals>
+    <string name="rhythm_debt">睡眠負債が%1$sあるため、今夜は%2$s分早めます。</string>
+    <string name="rhythm_unknown">3晩記録すると、生活リズムに合わせて調整します。</string>
+    <string name="rhythm_good">このまま続けましょう。</string>
+    <string name="go_to_bed_now">今すぐ寝ましょう</string>
+    <string name="bed_before">今夜は%1$sまでに消灯</string>
+    <string name="can_sleep">睡眠%1$s</string>
+    <string name="alarm_tomorrow">明日の朝%1$sにアラーム</string>
+    <string name="morning_none">昨夜はほとんど眠れていません。今日は無理をせず、夜は時間どおりに寝ましょう。</string>
+    <string name="morning_night">昨夜は%1$sに入眠、%2$sに起床、睡眠%3$s</string>
+    <string name="morning_short">必要な睡眠より%1$s不足</string>
+    <string name="morning_late">予定より%1$s遅い就寝</string>
+    <string name="morning_used">就寝時刻後にスマホを%1$s分使用</string>
+    <string name="mostly">主に%1$s</string>
+    <string name="weekly_sleep">睡眠は1晩平均%1$s</string>
+    <string name="weekly_on_time">%1$s晩中%2$s晩は時間どおり就寝</string>
+    <string name="type_early">朝型</string>
+    <string name="type_late">夜型</string>
+    <string name="type_middle">中間型</string>
+    <string name="level_sure">この結果は正確です。</string>
+    <string name="level_fair">この結果はおおむね正確です。</string>
+    <string name="level_guess">この結果は推定です。</string>
+
+    <!-- Discipline statistics -->
+    <plurals name="tip_missed">
+        <item quantity="other">「%2$s」が%1$d回連続で未達です。10分だけにするなど内容を小さくするか、時間帯を変えてみましょう。</item>
+    </plurals>
+    <string name="tip_slot">%1$sは未達が最も多く、%2$s回中%3$s回です。大事なことは、この時間帯を避けましょう。</string>
+    <string name="tip_delay">完了したタスクの半分以上が、平均%1$s遅れています。開始時刻を少し後ろへずらすか、事前通知を早めましょう。</string>
+    <plurals name="tip_moved">
+        <item quantity="other">日程変更が%1$d回ありました。何度も変更するタスクは、小さく分けるか、思い切って削除しましょう。</item>
+    </plurals>
+    <plurals name="tip_nights">
+        <item quantity="other">ロック後もスマホを繰り返し手に取った夜が%1$d晩あります。手の届かない場所で充電してみましょう。</item>
+    </plurals>
+    <string name="tip_improved">未達率が前の期間より%1$sポイント下がりました。この調子で続けましょう。</string>
+    <string name="weekly_made_up">後日完了%1$s件</string>
+    <string name="weekly_up">前の週より%1$sポイント高い</string>
+    <string name="weekly_down">前の週より%1$sポイント低い</string>
+    <string name="weekly_most_missed">未達が最多：%1$s、%2$s回中%3$s回</string>
+    <string name="weekly_best">最も安定：%1$s、%2$s回連続</string>
+    <string name="weekly_focus">集中%1$s</string>
+    <string name="weekly_title_good">先週の未達率は%1$s%%、目標達成</string>
+    <string name="weekly_title">先週の未達率は%1$s%%、目標は%2$s%%</string>
+    <plurals name="press_missed">
+        <item quantity="other">%1$d回連続で未達です。</item>
+    </plurals>
+    <string name="press_again">前回は未達でした。今回はやりましょう。</string>
+    <plurals name="press_streak">
+        <item quantity="other">%1$d回連続で達成しています。今日も続けましょう。</item>
+    </plurals>
+
+    <!-- App usage -->
+    <string name="zero_minutes">0分</string>
+    <string name="under_a_minute">1分未満</string>
+    <string name="fun_warning">今日の娯楽は%1$s%%</string>
+    <string name="so_far">これまでに%1$s</string>
+    <string name="fun_evening">今日の娯楽は%1$s、全体の%2$s%%</string>
+
+    <!-- System -->
+    <string name="lang">ja</string>
+    <string name="day_after">明後日</string>
+    <string name="import_to">Kantodoにインポート</string>
+    <string name="focus_service">集中時間を計測し、ユーザーがアプリを離れると一時停止します</string>
+    <string name="holiday_calendar">中国の祝日</string>
+    <string name="holiday_calendar_about">休日と振替出勤日は公式の日程に従います</string>
+    <string name="language">言語</string>
+    <string name="language_system">システムのデフォルト</string>
+    <string name="general">一般</string>
+
+    <!-- Rules and labels -->
+    <string name="list_comma">、</string>
+    <string name="sentence_gap"></string>
+    <string name="every_hour">1時間ごと</string>
+    <string name="every_day">毎日</string>
+    <string name="every_week">毎週</string>
+    <string name="every_month">毎月</string>
+    <string name="every_year">毎年</string>
+    <plurals name="every_n_minutes">
+        <item quantity="other">%1$d分ごと</item>
+    </plurals>
+    <plurals name="every_n_hours">
+        <item quantity="other">%1$d時間ごと</item>
+    </plurals>
+    <plurals name="every_n_days">
+        <item quantity="other">%1$d日ごと</item>
+    </plurals>
+    <plurals name="every_n_weeks">
+        <item quantity="other">%1$d週間ごと</item>
+    </plurals>
+    <plurals name="every_n_months">
+        <item quantity="other">%1$dか月ごと</item>
+    </plurals>
+    <plurals name="every_n_years">
+        <item quantity="other">%1$d年ごと</item>
+    </plurals>
+    <string name="every_workday">平日</string>
+    <string name="every_day_off">休日</string>
+    <string name="every_weekend">毎週末</string>
+    <string name="every_week_on">毎週%1$s曜日</string>
+    <string name="n_weeks_on">%1$sの%2$s曜日</string>
+    <string name="month_on">%1$s %2$s</string>
+    <string name="month_day">%1$s日</string>
+    <string name="month_last_day">末日</string>
+    <string name="nth_first">第1%1$s</string>
+    <string name="nth_second">第2%1$s</string>
+    <string name="nth_third">第3%1$s</string>
+    <string name="nth_fourth">第4%1$s</string>
+    <string name="nth_fifth">第5%1$s</string>
+    <string name="nth_last">最終%1$s</string>
+    <string name="only_on">%1$s曜日のみ</string>
+    <string name="day_range">%1$s〜%2$s</string>
+    <string name="except_skip">%1$sを除く</string>
+    <string name="except_later">%1$sなら後ろへ</string>
+    <string name="except_earlier">%1$sなら前へ</string>
+    <string name="except_workdays">平日</string>
+    <string name="except_days_off">休日</string>
+    <string name="except_holidays">祝日</string>
+    <string name="part_morning">朝</string>
+    <string name="part_forenoon">午前</string>
+    <string name="part_afternoon">午後</string>
+    <string name="part_evening">夜</string>
+    <string name="day_and_part">%1$s曜の%2$s</string>
+    <string name="fig_punctual">時間厳守率</string>
+    <string name="fig_punctual_about">時刻を決めたタスクのうち、当日に完了し、予定の終了時刻からの遅れが30分以内だったものの割合です。所要時間がない場合は30分として計算します。</string>
+    <string name="fig_must">必須の完了率</string>
+    <string name="fig_must_about">必須に設定したタスクのうち、最終的に完了した割合です。後日完了も含まれます。</string>
+    <string name="fig_full">未達なしの連続日数</string>
+    <string name="fig_full_about">未達が1件もない日が何日続いたかを示します。予定のない日は数えず、連続も途切れません。</string>
+    <string name="fig_delay">平均の遅れ</string>
+    <string name="fig_delay_about">時間どおりに完了しなかったタスクが、平均でどれだけ遅れたかを示します。</string>
+    <string name="fig_focus">集中</string>
+    <string name="fig_focus_about">すべてのセッションの合計時間です。3分未満は含まれません。</string>
+    <string name="fig_nights">夜中のスマホ使用</string>
+    <string name="fig_nights_about">睡眠時間中は、画面が1分点灯するごとにロックされます。その合計回数です。</string>
+    <string name="fig_moved">日程変更</string>
+    <string name="fig_moved_about">当日より前に先送りした回数です。未達には含まれません。日付を過ぎてから変更した場合、元の日は未達のままです。</string>
+    <string name="fig_leave">お休み扱い</string>
+    <string name="fig_leave_about">スキップしたタスクと、後からお休み扱いにしたタスクです。未達率には影響しません。</string>
+    <string name="apps_fun">娯楽</string>
+    <string name="apps_study">学習</string>
+    <string name="apps_other">その他</string>
+    <string name="tree_camphor">クスノキ</string>
+    <string name="tree_cherry">サクラ</string>
+    <string name="tree_maple">モミジ</string>
+    <string name="tree_ginkgo">イチョウ</string>
+    <string name="csv_date">日付</string>
+    <string name="csv_weekday">曜日</string>
+    <string name="csv_time">時刻</string>
+    <string name="csv_task">タスク</string>
+    <string name="csv_result">結果</string>
+    <string name="csv_must">必須</string>
+    <string name="csv_done_at">完了日時</string>
+    <string name="csv_late">遅れ（分）</string>
+    <string name="tip_flight">身分証を用意し、早めにチェックインしましょう。</string>
+    <string name="tip_train">身分証を用意し、移動時間に余裕を持ちましょう。</string>
+    <string name="tip_exam">必要なものを先にかばんに入れておきましょう。</string>
+    <string name="tip_deadline">今始めれば間に合います。</string>
+    <string name="tip_appointment">移動にかかる時間を確認しましょう。</string>
+    <string name="tip_meeting">必要なものを先に開いておきましょう。</string>
+    <string name="tip_other">今の作業を切り上げて、次の準備をしましょう。</string>
+    <string name="holiday_new_year">元日</string>
+    <string name="holiday_spring">春節</string>
+    <string name="holiday_qingming">清明節</string>
+    <string name="holiday_labour">労働節</string>
+    <string name="holiday_dragon_boat">端午節</string>
+    <string name="holiday_mid_autumn">中秋節</string>
+    <string name="holiday_national">国慶節</string>
+
+    <!-- Extra -->
+    <string name="reminders_title">リマインダー</string>
+    <string name="filter_repeating">繰り返し</string>
+    <string name="today_short">今日</string>
+    <string name="tonight_short">今夜</string>
+    <string name="sort_rate">未達率</string>
+</resources>

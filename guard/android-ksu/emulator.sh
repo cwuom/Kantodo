@@ -8,7 +8,7 @@ case $S in emulator-*) ;; *) echo '只能用在模拟器上'; exit 2;; esac
 A="${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb -s $S"
 R=/data/local/tmp/kantodo
 $A shell "pkill -f '[g]uard.sh daemon'; pkill -f '[n]c -s 127.0.0.1'; rm -rf $R; mkdir -p $R/bin $R/d" || true
-$A push "$(dirname "$0")/guard.sh" $R/guard.sh >/dev/null
+$A push "$(dirname "$0")/guard.sh" "$(dirname "$0")/texts.sh" $R/ >/dev/null
 for b in kantodo-sense kantodo-wake; do
   [ -f "$(dirname "$0")/build/$b" ] && $A push "$(dirname "$0")/build/$b" $R/$b >/dev/null && $A shell "chmod 755 $R/$b"
 done

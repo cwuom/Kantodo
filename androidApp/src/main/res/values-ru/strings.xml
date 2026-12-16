@@ -1,0 +1,1480 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Messages -->
+    <string name="undo">Отменить</string>
+    <string name="format_calendar">Файл календаря</string>
+    <string name="format_calendar_about">Для календаря телефона, Outlook или Google Календаря</string>
+    <string name="format_table">Таблица</string>
+    <string name="format_table_about">Открывается в Excel, Numbers или Google Таблицах</string>
+    <string name="format_text">Текст</string>
+    <string name="format_text_about">Можно вставить в чат или обратно в Kantodo</string>
+    <string name="toast_finishes_at">Закончится в %1$s</string>
+    <string name="undo_check_in">Отменить начало</string>
+    <string name="toast_checked_in">Начато. Закончится в %1$s</string>
+    <string name="toast_next_time">Следующий раз: %1$s</string>
+    <string name="toast_deleted_one">Удалено: «%1$s»</string>
+    <plurals name="toast_deleted">
+        <item quantity="one">Удалена %1$d задача</item>
+        <item quantity="few">Удалены %1$d задачи</item>
+        <item quantity="many">Удалено %1$d задач</item>
+        <item quantity="other">Удалены %1$d задачи</item>
+    </plurals>
+    <plurals name="toast_done">
+        <item quantity="one">%1$d задача выполнена</item>
+        <item quantity="few">%1$d задачи выполнены</item>
+        <item quantity="many">%1$d задач выполнено</item>
+        <item quantity="other">%1$d задачи выполнены</item>
+    </plurals>
+    <plurals name="toast_started">
+        <item quantity="one">%1$d задача начата</item>
+        <item quantity="few">%1$d задачи начаты</item>
+        <item quantity="many">%1$d задач начато</item>
+        <item quantity="other">%1$d задачи начаты</item>
+    </plurals>
+    <string name="toast_already_running">Уже выполняется</string>
+    <string name="toast_moved_one">Перенесено: %1$s</string>
+    <plurals name="toast_moved">
+        <item quantity="one">%1$d задача перенесена: %2$s</item>
+        <item quantity="few">%1$d задачи перенесены: %2$s</item>
+        <item quantity="many">%1$d задач перенесено: %2$s</item>
+        <item quantity="other">%1$d задачи перенесены: %2$s</item>
+    </plurals>
+    <string name="toast_undated">Перенесено: «В любое время»</string>
+    <string name="toast_last_time">Это был последний раз</string>
+    <string name="toast_skipped">Этот раз отменён. Следующий: %1$s</string>
+    <string name="toast_excused_one">Оправдано: «%1$s»</string>
+    <string name="toast_made_up_one">Сделано позже: «%1$s»</string>
+    <plurals name="toast_excused">
+        <item quantity="one">Оправдан %1$d пропуск</item>
+        <item quantity="few">Оправданы %1$d пропуска</item>
+        <item quantity="many">Оправдано %1$d пропусков</item>
+        <item quantity="other">Оправданы %1$d пропуска</item>
+    </plurals>
+    <plurals name="toast_made_up">
+        <item quantity="one">Сделано позже: %1$d задача</item>
+        <item quantity="few">Сделано позже: %1$d задачи</item>
+        <item quantity="many">Сделано позже: %1$d задач</item>
+        <item quantity="other">Сделано позже: %1$d задачи</item>
+    </plurals>
+    <string name="import_cannot_open">Не удалось открыть файл</string>
+    <string name="import_too_big">Файл слишком большой, максимум 5 МБ</string>
+    <string name="import_nothing">Задачи не найдены</string>
+    <plurals name="toast_imported">
+        <item quantity="one">Импортирована %1$d задача</item>
+        <item quantity="few">Импортированы %1$d задачи</item>
+        <item quantity="many">Импортировано %1$d задач</item>
+        <item quantity="other">Импортированы %1$d задачи</item>
+    </plurals>
+    <string name="toast_saved">Сохранено</string>
+    <string name="toast_not_saved">Не удалось записать файл</string>
+    <string name="toast_finished">Готово: «%1$s»</string>
+    <string name="toast_planted">Посажено: %1$s, %2$s</string>
+    <string name="toast_too_short">Меньше 3 минут, дерево не выросло</string>
+    <string name="seconds">%1$s с</string>
+    <string name="minutes">%1$s мин</string>
+    <string name="toast_away">Перерыв %1$s не засчитан</string>
+    <string name="toast_archived">В архиве, в статистику не входит</string>
+
+    <!-- MainActivity -->
+    <string name="no_file_picker">На устройстве нет приложения для выбора файлов</string>
+    <string name="clipboard_empty">Буфер обмена пуст</string>
+    <string name="usage_access_steps">Найди Kantodo в списке, включи доступ к истории использования и вернись</string>
+    <string name="stats_file_name">Kantodo-статистика-%1$s.csv</string>
+    <string name="no_app_for_it">Нет подходящего приложения</string>
+
+    <!-- AlertActivity -->
+    <plurals name="alert_waiting">
+        <item quantity="one">Ещё %1$d</item>
+        <item quantity="few">Ещё %1$d</item>
+        <item quantity="many">Ещё %1$d</item>
+        <item quantity="other">Ещё %1$d</item>
+    </plurals>
+    <string name="minutes_late">Опоздание %1$s мин</string>
+    <string name="not_started">Ещё не начато</string>
+    <string name="its_time">Пора</string>
+    <string name="flex_title">Изменить на сегодня</string>
+    <string name="was_planned">По плану: %1$s</string>
+    <string name="flex_ask_repeat">Новое время? В следующий раз — как обычно.</string>
+    <string name="flex_ask">Новое время?</string>
+    <plurals name="flex_shift_later">
+        <item quantity="one">Сдвинуть и %1$d задачу после неё</item>
+        <item quantity="few">Сдвинуть и %1$d задачи после неё</item>
+        <item quantity="many">Сдвинуть и %1$d задач после неё</item>
+        <item quantity="other">Сдвинуть и %1$d задачи после неё</item>
+    </plurals>
+    <string name="flex_pick">Выбрать время</string>
+    <string name="back">Назад</string>
+    <string name="two_minutes">Для начала хватит двух минут.</string>
+    <string name="first_step_is">Первый шаг: %1$s</string>
+    <string name="start_focus">Включить фокус</string>
+    <string name="check_in">Начать</string>
+    <string name="mark_done">Готово</string>
+    <string name="in_minutes">Через %1$s мин</string>
+    <string name="got_it">Понятно</string>
+
+    <!-- AlarmReceiver -->
+    <string name="brief_sleep_debt">Накопился недосып. Сегодня лучше лечь пораньше</string>
+
+    <!-- Notifier -->
+    <string name="channel_tasks">Напоминания о задачах</string>
+    <string name="channel_tasks_about">Заранее, в срок и если задача ещё не начата</string>
+    <string name="channel_brief">Сводки за день и неделю</string>
+    <string name="channel_brief_about">Утром — план на день, вечером — что осталось, в понедельник — прошлая неделя</string>
+    <string name="channel_focus">Конец фокуса</string>
+    <string name="channel_focus_about">Когда сеанс закончился или прервался</string>
+    <string name="channel_running">Идёт фокус</string>
+    <string name="channel_running_about">Показывает, сколько времени осталось</string>
+    <string name="too_much_fun">Слишком много развлечений</string>
+    <string name="channel_usage_about">Когда развлечения занимают слишком большую часть дня</string>
+    <string name="alert_prep_title">%1$s: %2$s</string>
+    <string name="alert_prep_step">Приготовить первый шаг: %1$s</string>
+    <string name="start_now">Начать сейчас</string>
+    <string name="alert_due_title">Пора: %1$s</string>
+    <string name="alert_finish_title">Готово: %1$s</string>
+    <string name="alert_finish_text">Прошло %1$s мин, отмечено как готовое.</string>
+    <string name="alert_nudge_title">Не начато: %1$s</string>
+    <string name="minutes_late_full">Опоздание %1$s мин.</string>
+    <string name="nudge_two_minutes">Только две минуты. Не пойдёт — можно остановиться.</string>
+    <string name="nudge_step">Только первый шаг: %1$s</string>
+    <string name="skip_this_one">Не в этот раз</string>
+    <string name="move_to_tomorrow">На завтра</string>
+    <string name="coming_up">Скоро</string>
+    <plurals name="in_days">
+        <item quantity="one">Через %1$d день</item>
+        <item quantity="few">Через %1$d дня</item>
+        <item quantity="many">Через %1$d дней</item>
+        <item quantity="other">Через %1$d дня</item>
+    </plurals>
+    <string name="semicolon">"; "</string>
+    <string name="move_rest_tomorrow">Остальное на завтра</string>
+    <string name="focus_grew">Новое дерево: %1$s, %2$s</string>
+    <string name="focus_over">Сеанс окончен</string>
+    <string name="stretch_full">Самое время размяться и выпить воды.</string>
+    <string name="ask_finished">«%1$s» — готово?</string>
+    <string name="tree_stopped">Дерево перестало расти</string>
+    <string name="tree_stopped_about">Чтобы росло дальше, вернись в Kantodo.</string>
+    <string name="checking_reminders">Проверка напоминаний</string>
+    <string name="free_focus">Свободный фокус</string>
+    <string name="pause">Пауза</string>
+    <string name="resume">Продолжить</string>
+    <string name="end">Завершить</string>
+    <string name="tree_growing">Дерево растёт</string>
+    <string name="tree_paused_away">Дерево не растёт, пока тебя нет</string>
+    <string name="paused">На паузе</string>
+
+    <!-- Basics -->
+    <string name="more_actions">Другие действия</string>
+    <string name="mark_rest">Вых</string>
+    <string name="mark_work">Раб</string>
+    <string name="holiday_about">Праздник</string>
+    <string name="makeup_about">Рабочий день (перенос)</string>
+    <string name="hours">%1$s ч</string>
+    <string name="hours_minutes">%1$s ч %2$s мин</string>
+
+    <!-- NightScreen -->
+    <string name="time_to_sleep">Пора спать</string>
+    <string name="put_phone_down">Отложи телефон</string>
+    <string name="lock_until_sleep">Разблокировка в %1$s, осталось %2$s.\nВсё остальное подождёт до утра.</string>
+    <string name="lock_until_work">Разблокировка в %1$s, осталось %2$s.\nПора заняться тем, что нужно.</string>
+    <string name="gray_until_sleep">Цвета вернутся в %1$s.\nВсё остальное подождёт до утра.</string>
+    <string name="gray_until_work">Цвета вернутся в %1$s.\nПора заняться тем, что нужно.</string>
+    <string name="locks_in">Блокировка через %1$s с</string>
+    <string name="locks_now">Сейчас заблокируется</string>
+    <string name="locks_every">Блокируется после %1$s с включённым экраном</string>
+    <string name="first_thing">Первое дело утром</string>
+    <string name="most_important_now">Сейчас важнее всего</string>
+    <string name="call">Позвонить</string>
+    <string name="turning_off">Отключение…</string>
+    <string name="force_off">Отключить на эту ночь</string>
+    <plurals name="force_off_about">
+        <item quantity="one">Сначала нужно решить %2$s примеров. Только на эту ночь. За 7 дней можно ещё %1$d раз.</item>
+        <item quantity="few">Сначала нужно решить %2$s примеров. Только на эту ночь. За 7 дней можно ещё %1$d раза.</item>
+        <item quantity="many">Сначала нужно решить %2$s примеров. Только на эту ночь. За 7 дней можно ещё %1$d раз.</item>
+        <item quantity="other">Сначала нужно решить %2$s примеров. Только на эту ночь. За 7 дней можно ещё %1$d раза.</item>
+    </plurals>
+    <string name="force_off_used">Обе ночи за 7 дней уже использованы, сегодня отключить нельзя.</string>
+    <string name="calls_and_alarms">Звонки и будильники работают</string>
+    <string name="sums_title">Реши %1$s примеров, чтобы отключить серый экран на эту ночь</string>
+    <string name="sums_done">Верно: %1$s</string>
+    <string name="sums_wrong">Неверно. Вот другой пример</string>
+    <string name="sums_at">№ %1$s</string>
+    <string name="backspace">Стереть</string>
+    <string name="confirm">ОК</string>
+    <string name="force_off_cancel">Не отключать</string>
+
+    <!-- Shell -->
+    <string name="unsaved_changes">Изменения не сохранены</string>
+    <string name="keep_editing">Вернуться</string>
+    <string name="today">Сегодня</string>
+    <string name="toast_added">Добавлено: «%1$s»</string>
+    <string name="not_must">Больше не обязательная</string>
+    <string name="now_must">Теперь обязательная</string>
+    <string name="move_where">На какой день?</string>
+    <plurals name="move_many_where">
+        <item quantity="one">%1$d задача: на какой день?</item>
+        <item quantity="few">%1$d задачи: на какой день?</item>
+        <item quantity="many">%1$d задач: на какой день?</item>
+        <item quantity="other">%1$d задачи: на какой день?</item>
+    </plurals>
+    <string name="add_task">Добавить задачу</string>
+
+    <!-- Task menu, import and reminders -->
+    <string name="close">Закрыть</string>
+    <string name="move_to">Перенести: %1$s</string>
+    <string name="pick_date">Выбрать дату</string>
+    <string name="mark_not_done">Снять отметку «Готово»</string>
+    <string name="still_running">Ещё выполняется</string>
+    <string name="set_must_today">Сделать обязательной на сегодня</string>
+    <string name="set_must_day">Сделать обязательной на этот день</string>
+    <string name="flex_about">Другое время, но только в этот раз</string>
+    <string name="skip_this_time">Не в этот раз</string>
+    <string name="delete_series">Удалить и больше не повторять</string>
+    <string name="focus_on_which">Фокус на какой задаче?</string>
+    <string name="focus_on_none">Без задачи</string>
+    <string name="import_title">Импорт</string>
+    <string name="import_file">Из файла</string>
+    <string name="import_file_about">Календарь .ics, таблица .csv, расписание или текст</string>
+    <string name="import_clipboard">Из буфера обмена</string>
+    <string name="import_clipboard_about">План из чата или ячейки из таблицы добавятся за один раз</string>
+    <string name="export">Экспорт</string>
+    <plurals name="export_about">
+        <item quantity="one">%1$d открытая задача. %2$s.</item>
+        <item quantity="few">%1$d открытые задачи. %2$s.</item>
+        <item quantity="many">%1$d открытых задач. %2$s.</item>
+        <item quantity="other">%1$d открытые задачи. %2$s.</item>
+    </plurals>
+    <string name="save_file">Сохранить файл</string>
+    <string name="share">Поделиться</string>
+    <string name="strong_reminder">Настойчивые напоминания</string>
+    <string name="strong_reminder_about">Всплывают поверх других приложений и включают экран</string>
+    <string name="fix_overlay">Пока не может всплывать поверх приложений</string>
+    <string name="fix_overlay_about">Разрешить «Поверх других приложений»</string>
+    <string name="fix_wake">Пока не может включать экран</string>
+    <string name="fix_wake_about">Разрешить «Полноэкранные уведомления»</string>
+    <string name="morning_brief">Утренняя сводка</string>
+    <string name="morning_brief_about">%1$s, план на сегодня</string>
+    <string name="evening_brief">Вечерняя сводка</string>
+    <string name="evening_brief_about">%1$s, что ещё осталось</string>
+    <string name="weekly_brief">Итоги недели</string>
+    <string name="weekly_brief_about">Утром в понедельник: что пропущено и что изменить</string>
+    <string name="nudge">Напомнить, если не начато</string>
+    <string name="nudge_about">Обычные — один раз, обязательные и с высоким приоритетом — три</string>
+    <string name="nothing_selected">Ничего не выбрано</string>
+    <plurals name="import_count">
+        <item quantity="one">Импортировать %1$d задачу</item>
+        <item quantity="few">Импортировать %1$d задачи</item>
+        <item quantity="many">Импортировать %1$d задач</item>
+        <item quantity="other">Импортировать %1$d задачи</item>
+    </plurals>
+    <plurals name="import_found">
+        <item quantity="one">%2$s: %1$d задача</item>
+        <item quantity="few">%2$s: %1$d задачи</item>
+        <item quantity="many">%2$s: %1$d задач</item>
+        <item quantity="other">%2$s: %1$d задачи</item>
+    </plurals>
+    <plurals name="import_known">
+        <item quantity="one">%1$d уже есть</item>
+        <item quantity="few">%1$d уже есть</item>
+        <item quantity="many">%1$d уже есть</item>
+        <item quantity="other">%1$d уже есть</item>
+    </plurals>
+    <plurals name="import_past">
+        <item quantity="one">%1$d в прошлом</item>
+        <item quantity="few">%1$d в прошлом</item>
+        <item quantity="many">%1$d в прошлом</item>
+        <item quantity="other">%1$d в прошлом</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="one">%1$d не распознана</item>
+        <item quantity="few">%1$d не распознаны</item>
+        <item quantity="many">%1$d не распознано</item>
+        <item quantity="other">%1$d не распознаны</item>
+    </plurals>
+    <string name="comma">", "</string>
+    <string name="import_one">Импортировать: %1$s</string>
+    <string name="already_here">Уже есть</string>
+    <string name="in_the_past">В прошлом</string>
+
+    <!-- Tabs -->
+    <string name="tab_plan">План</string>
+    <string name="tab_focus">Фокус</string>
+    <string name="tab_sleep">Сон</string>
+
+    <!-- TaskRows -->
+    <string name="any_time">Без времени</string>
+    <string name="any_length">Без длительности</string>
+    <plurals name="repeat_streak">
+        <item quantity="one">%2$s, %1$d раз подряд</item>
+        <item quantity="few">%2$s, %1$d раза подряд</item>
+        <item quantity="many">%2$s, %1$d раз подряд</item>
+        <item quantity="other">%2$s, %1$d раза подряд</item>
+    </plurals>
+    <string name="state_running">Выполняется: %1$s</string>
+    <string name="state_check_in">Начать: %1$s</string>
+    <string name="state_done">Готово: %1$s</string>
+    <string name="edit">Изменить</string>
+    <string name="keyboard_done">Готово</string>
+
+    <!-- Pickers -->
+    <string name="tomorrow">Завтра</string>
+    <string name="next_monday">Следующий пн</string>
+    <string name="no_date_choice">Без даты</string>
+    <string name="last_month_arrow">Предыдущий месяц</string>
+    <string name="next_month_arrow">Следующий месяц</string>
+    <string name="unit_hours">ч</string>
+    <string name="unit_minutes">мин</string>
+    <string name="daily">Ежедневно</string>
+    <string name="workdays">Будни</string>
+    <string name="days_off">Выходные</string>
+    <string name="yearly">Ежегодно</string>
+    <string name="no_repeat">Без повтора</string>
+    <string name="every">Раз в</string>
+    <string name="unit_hour_short">Час</string>
+    <string name="unit_day_short">День</string>
+    <string name="unit_week_short">Нед</string>
+    <string name="unit_month_short">Мес</string>
+    <string name="unit_year_short">Год</string>
+    <string name="on_day_of_month">%1$s-го</string>
+    <string name="last_day">Последний день</string>
+    <string name="until">Срок</string>
+    <string name="forever">Всегда</string>
+    <string name="one_month">1 мес</string>
+    <string name="three_months">3 мес</string>
+    <string name="half_year">6 мес</string>
+    <string name="one_year">1 год</string>
+    <string name="exclude">Кроме</string>
+    <string name="none">Нет</string>
+    <string name="holidays">Праздники</string>
+    <string name="if_hit">Тогда</string>
+    <string name="skip">Пропустить</string>
+    <string name="postpone">Позже</string>
+    <string name="bring_forward">Раньше</string>
+    <string name="rule_rare_shift">Так почти никогда не выпадет. Исключи что-то другое или выбери «Позже».</string>
+    <string name="rule_rare">Так почти никогда не выпадет. Исключи что-то другое.</string>
+    <string name="rule_holidays">Исключаются только официальные праздники, обычные выходные остаются.</string>
+    <string name="rule_workdays">По официальному календарю Китая. Рабочие дни, перенесённые на выходные, считаются буднями.</string>
+    <string name="rule_unpublished">Календаря на %1$s год ещё нет, пока учитываются только сами праздники.</string>
+    <string name="decrease">Уменьшить</string>
+    <string name="increase">Увеличить</string>
+    <string name="automatic">Авто</string>
+    <string name="no_lead">Только в срок</string>
+    <string name="evening_before">20:00 накануне</string>
+    <string name="lead_auto_none">Авто: для такой задачи хватит напоминания в срок.</string>
+    <string name="lead_auto">Авто: зависит от задачи. Для этой напомнит заранее: %1$s.</string>
+    <string name="lead_none">Напомнит только в срок.</string>
+    <string name="lead_about">За сколько напомнить заранее. Можно выбрать несколько. В срок напомнит ещё раз.</string>
+    <string name="any_length_choice">Любая</string>
+    <string name="low">Низкий</string>
+    <string name="medium">Средний</string>
+    <string name="high">Высокий</string>
+    <string name="new_tag">Новый тег</string>
+    <string name="with_makeup">%1$s (рабочий)</string>
+    <plurals name="only_left">
+        <item quantity="one">Последний раз: %2$s</item>
+        <item quantity="few">Осталось %1$d раза: %2$s</item>
+        <item quantity="many">Осталось %1$d раз: %2$s</item>
+        <item quantity="other">Осталось %1$d раза: %2$s</item>
+    </plurals>
+    <string name="from_to">%1$s – %2$s</string>
+    <string name="holiday_skip">%1$s, %2$s: повтора не будет.</string>
+    <string name="holiday_later">%1$s, %2$s: повтор сдвинется позже.</string>
+    <string name="holiday_earlier">%1$s, %2$s: повтор сдвинется раньше.</string>
+
+    <!-- TaskSheet -->
+    <string name="field_date">Дата</string>
+    <string name="field_time">Время</string>
+    <string name="field_repeat">Повтор</string>
+    <string name="field_alerts">Напоминание</string>
+    <string name="must_do">Обязательное</string>
+    <string name="field_duration">Длительность</string>
+    <string name="field_step">Первый шаг</string>
+    <string name="field_note">Заметка</string>
+    <string name="field_tags">Теги</string>
+    <string name="field_priority">Приоритет</string>
+    <string name="add_another">Добавить ещё</string>
+    <string name="add">Добавить</string>
+    <string name="save">Сохранить</string>
+    <string name="edit_task">Изменить</string>
+    <string name="delete">Удалить</string>
+    <string name="changed_today">Изменено на сегодня. %1$s. Время, указанное здесь, останется и дальше.</string>
+    <plurals name="looks_like_many">
+        <item quantity="one">Похоже, здесь %1$d задача</item>
+        <item quantity="few">Похоже, здесь %1$d задачи</item>
+        <item quantity="many">Похоже, здесь %1$d задач</item>
+        <item quantity="other">Похоже, здесь %1$d задачи</item>
+    </plurals>
+    <string name="split_up">Разделить</string>
+    <string name="step_hint">Самый маленький первый шаг, например «открыть документ»</string>
+    <string name="title_hint">Бег по пн, ср, пт в 20:00</string>
+    <string name="clear">Очистить</string>
+    <string name="until_date">до %1$s</string>
+    <string name="no_lead_set">Только в срок</string>
+    <string name="priority_high">Высокий приоритет</string>
+    <string name="priority_medium">Средний приоритет</string>
+    <string name="priority_low">Низкий приоритет</string>
+    <string name="note_is">Заметка: %1$s</string>
+    <string name="change">Изменить</string>
+    <string name="remove_it">Убрать: %1$s</string>
+    <string name="warn_past">Это время уже прошло.</string>
+    <string name="warn_overlap">Пересекается с «%1$s» в %2$s.</string>
+    <string name="warn_asleep">В это время уже пора спать: в %1$s экран станет серым.</string>
+    <string name="warn_must_full">%1$s: уже %2$s обязательных, эта пока не считается.</string>
+    <string name="coming_next">Дальше: %1$s</string>
+    <string name="info_undated">Без даты задача попадёт в «В любое время».</string>
+    <string name="info_type">Пиши как есть: дата, время, повтор и напоминания распознаются сами.</string>
+    <string name="info_no_time">Время не указано. Задача будет в утренней сводке.</string>
+    <string name="alert_at_prep">%1$s — заранее</string>
+    <string name="alert_at_due">%1$s — напоминание</string>
+    <string name="alert_at_nudge">%1$s — ещё раз, если не начато</string>
+    <plurals name="one_per_time">
+        <item quantity="one">Добавится %1$d задача</item>
+        <item quantity="few">Добавятся %1$d задачи</item>
+        <item quantity="many">Добавится %1$d задач</item>
+        <item quantity="other">Добавится %1$d задачи</item>
+    </plurals>
+
+    <!-- FocusScreen -->
+    <string name="focus_intro">Чем дольше фокус, тем больше дерево</string>
+    <string name="focus_today">Сегодня %1$s</string>
+    <plurals name="days_in_a_row">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
+    <plurals name="focus_none_today">
+        <item quantity="one">Сегодня деревьев ещё нет, всего %1$d</item>
+        <item quantity="few">Сегодня деревьев ещё нет, всего %1$d</item>
+        <item quantity="many">Сегодня деревьев ещё нет, всего %1$d</item>
+        <item quantity="other">Сегодня деревьев ещё нет, всего %1$d</item>
+    </plurals>
+    <string name="strict_on">Пауза при выходе</string>
+    <string name="strict_off">Без пауз</string>
+    <string name="unlock_in">Ещё %1$s фокуса, и откроется %2$s</string>
+    <string name="plant_a">Посадить: %1$s</string>
+    <string name="switch_task">Сменить</string>
+    <string name="no_limit_full">Без ограничения времени</string>
+    <string name="no_limit">∞</string>
+    <string name="start_open">Начать</string>
+    <string name="start_minutes">Начать, %1$s мин</string>
+    <string name="still_locked">%1$s, пока закрыто</string>
+    <string name="look_around">Посмотреть другие экраны, фокус продолжится</string>
+    <string name="add_five">+5 мин</string>
+    <string name="minutes_seconds">%1$s мин %2$s с</string>
+    <string name="focused_for">В фокусе %1$s</string>
+    <string name="time_left">Осталось %1$s</string>
+    <string name="tree_is_paused">Пауза, дерево не растёт</string>
+    <string name="end_too_early">Меньше %1$s мин: если закончить, дерева не будет</string>
+    <string name="end_size">Если закончить, дерево останется таким</string>
+    <string name="stretch">Самое время размяться и выпить воды</string>
+    <string name="screen_off_ok">Телефон можно отложить: дерево растёт и с выключенным экраном</string>
+    <string name="two_minutes_short">Для начала хватит двух минут</string>
+    <string name="grew_a">Новое дерево: %1$s</string>
+    <string name="ask_end">Завершить сеанс?</string>
+    <string name="just_planted">Посажено: %1$s</string>
+    <string name="growing_for">Растёт %1$s: %2$s</string>
+    <string name="keep_going">Продолжить</string>
+    <string name="add_fifteen">+15 мин</string>
+    <string name="finish_up">Закончить</string>
+    <string name="not_finished">Не готово</string>
+
+    <!-- ManageScreen -->
+    <string name="filter_open">Открытые</string>
+    <string name="no_date">Без даты</string>
+    <string name="filter_done">Готовые</string>
+    <string name="all_tasks">Все задачи</string>
+    <string name="selected_before">"Выбрано: "</string>
+    <string name="selected_after"></string>
+    <string name="cancel">Отмена</string>
+    <string name="select">Выбрать</string>
+    <string name="search_hint">Поиск по названиям, тегам и заметкам</string>
+    <string name="no_tasks">Задач пока нет</string>
+    <string name="not_found">Ничего не найдено</string>
+    <string name="select_none">Снять выбор</string>
+    <string name="select_all">Выбрать все</string>
+    <string name="act_done">Готово</string>
+    <string name="act_date">Перенести</string>
+    <string name="overdue">Просрочено</string>
+    <string name="this_week">На этой неделе</string>
+    <string name="next_week">На следующей неделе</string>
+
+    <!-- PlanScreen -->
+    <string name="plan_from">"С %1$s  ·  К сегодняшнему дню"</string>
+    <string name="plan_empty">Планов нет. Коснись, чтобы добавить</string>
+    <plurals name="open_count">
+        <item quantity="one">%1$d открытая задача</item>
+        <item quantity="few">%1$d открытые задачи</item>
+        <item quantity="many">%1$d открытых задач</item>
+        <item quantity="other">%1$d открытые задачи</item>
+    </plurals>
+    <string name="holiday_named">%1$s, выходной</string>
+    <string name="all_day">Весь день</string>
+    <string name="bed_at">Отбой в %1$s</string>
+
+    <!-- HoldSheet -->
+    <string name="try_30s">Проба 30 с</string>
+    <string name="len_15m">15 мин</string>
+    <string name="len_30m">30 мин</string>
+    <string name="len_1h">1 ч</string>
+    <string name="len_2h">2 ч</string>
+    <string name="hold_title">Заблокировать телефон</string>
+    <string name="hold_trial_about">Проба: экран станет серым и заблокируется, а через 30 секунд всё вернётся.</string>
+    <string name="hold_about">Экран станет серым и останется заблокированным до %1$s. Отменить нельзя, перезагрузка не поможет.\nЗвонки и будильники работают.</string>
+    <string name="hold_failed">Не удалось заблокировать: защита не отвечает. Проверь в KernelSU, включён ли kantodo_guard.</string>
+    <string name="hold_start">Начать блокировку</string>
+    <string name="hold_starting">Блокировка</string>
+    <string name="hold_press">Удерживай для блокировки</string>
+
+    <!-- SleepScreen -->
+    <string name="lock_now">Заблокировать</string>
+    <string name="sleep_length">Сон</string>
+    <string name="hours_minutes_big">%1$s ч %2$s мин</string>
+    <string name="bedtime">Отбой</string>
+    <string name="wake_up">Подъём</string>
+    <string name="every_night">Каждую ночь</string>
+    <string name="night_on">В час отбоя экран станет серым. До этого можно отключить в любой момент.</string>
+    <string name="night_off">Выключено. Если включить, в час отбоя экран станет серым.</string>
+    <string name="discard">Сбросить</string>
+    <string name="saving">Сохранение</string>
+    <string name="lights_out_tonight">Сегодня лечь в %1$s, получится %2$s сна</string>
+    <string name="keep_locking">Повторная блокировка</string>
+    <string name="keep_locking_value">Каждую минуту</string>
+    <string name="bed_reminder">Напоминания об отбое</string>
+    <string name="bed_reminder_value">За 30 и 5 мин</string>
+    <string name="never_interrupts">Не прерывает</string>
+    <string name="never_interrupts_value">Звонки, будильник, навигацию</string>
+    <string name="guard_checking">Подключение к защите…</string>
+    <string name="guard_no_root">Нет прав root. Разреши доступ Kantodo в разделе «Суперпользователь» в KernelSU и вернись сюда.</string>
+    <string name="guard_no_module">Модуль защиты не установлен. Установи kantodo_guard в разделе «Модули» в KernelSU и перезагрузи телефон.</string>
+    <string name="guard_outdated">Модуль защиты устарел. Обнови kantodo_guard в KernelSU и перезагрузи телефон.</string>
+    <string name="guard_stopped">Защита не работает. Она запустится сама после перезагрузки.</string>
+    <string name="night_skipped">На эту ночь серый экран отключён. Завтра всё как обычно.</string>
+    <string name="guard_old_switch">Модуль защиты старой версии. После обновления переключатель будет срабатывать сразу.</string>
+    <string name="night_started">Ночь уже началась, изменение вступит в силу только утром.</string>
+    <string name="night_stops_tomorrow">Эта ночь ещё по расписанию %1$s. С утра отключится.</string>
+    <string name="night_changes_tomorrow">Эта ночь ещё по расписанию %1$s. Новое начнёт действовать с утра.</string>
+    <string name="night_saves_now">Вступит в силу сразу после сохранения.</string>
+    <string name="night_loosen_tomorrow">Ночь уже началась. Смягчить расписание можно только с утра, а пока действует %1$s.</string>
+    <string name="earlier_15">%1$s: на 15 мин раньше</string>
+    <string name="later_15">%1$s: на 15 мин позже</string>
+
+    <!-- SleepViews -->
+    <string name="no_sleep">Без сна</string>
+    <string name="night_spoken">Сон с %1$s до %2$s, всего %3$s</string>
+    <string name="asleep">Сон</string>
+    <string name="up_late">Без сна после отбоя</string>
+    <string name="be_on_time">Сегодня лучше лечь вовремя.</string>
+    <string name="short_by">Недосып %1$s</string>
+    <string name="slept_enough">Сна хватило</string>
+    <string name="late_by">%1$s опоздания к отбою</string>
+    <string name="on_time_bed">Отбой вовремя</string>
+    <string name="played_late">%1$s мин с телефоном после отбоя</string>
+    <plurals name="night_checks">
+        <item quantity="one">%1$d проверка телефона ночью</item>
+        <item quantity="few">%1$d проверки телефона ночью</item>
+        <item quantity="many">%1$d проверок телефона ночью</item>
+        <item quantity="other">%1$d проверки телефона ночью</item>
+    </plurals>
+    <string name="slept_after_alarm">сон после будильника</string>
+    <string name="as_usual">Примерно как обычно</string>
+    <string name="track_sleep">Отслеживать сон</string>
+    <string name="track_sleep_about">Определяет время засыпания и подъёма по включениям экрана и разблокировкам. Данные остаются на телефоне.</string>
+    <string name="start_tracking">Начать отслеживание</string>
+    <string name="last_night">Прошлая ночь</string>
+    <string name="unit_points">б.</string>
+    <string name="night_unknown">Пока не распознано</string>
+    <string name="night_tomorrow">Появится утром, когда возьмёшь телефон в руки.</string>
+    <string name="night_from_tonight">Отслеживание начнётся этой ночью.</string>
+    <string name="hardly_slept">Почти без сна</string>
+    <string name="asleep_at">Сон с %1$s</string>
+    <string name="awake_at">Подъём в %1$s</string>
+    <string name="sleep_report">Отчёт о сне</string>
+
+    <!-- Hills -->
+    <string name="tonight">Сегодня</string>
+
+    <!-- Statistics sections -->
+    <string name="what_to_change">Что изменить</string>
+    <string name="change_now">Изменить</string>
+    <string name="see_nights">Какие ночи</string>
+    <string name="see_which">Какие именно</string>
+    <string name="figures">Показатели</string>
+    <string name="adjust">Настроить</string>
+    <string name="when_missed">Когда больше пропусков</string>
+    <string name="excuse_all">Оправдать все</string>
+    <string name="nothing_this_day">В этот день записей нет.</string>
+    <string name="no_value">Пока нет</string>
+    <string name="no_timed">Нет задач со временем</string>
+    <string name="on_time_of">%2$s из %1$s вовремя</string>
+    <string name="see_late">Показать опоздания</string>
+    <string name="no_must">Обязательных ещё не было</string>
+    <string name="done_of">%2$s из %1$s готово</string>
+    <string name="show_must_only">Только обязательные</string>
+    <plurals name="days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="best_days">
+        <item quantity="one">Рекорд: %1$d день</item>
+        <item quantity="few">Рекорд: %1$d дня</item>
+        <item quantity="many">Рекорд: %1$d дней</item>
+        <item quantity="other">Рекорд: %1$d дня</item>
+    </plurals>
+    <string name="no_delay">Нет</string>
+    <string name="of_the_late">Только с опозданием</string>
+    <string name="no_trees">Деревьев пока нет</string>
+    <plurals name="rounds_longest">
+        <item quantity="one">%1$d сеанс, макс. %2$s мин</item>
+        <item quantity="few">%1$d сеанса, макс. %2$s мин</item>
+        <item quantity="many">%1$d сеансов, макс. %2$s мин</item>
+        <item quantity="other">%1$d сеанса, макс. %2$s мин</item>
+    </plurals>
+    <string name="see_focus">Фокус по дням</string>
+    <plurals name="times">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d раза</item>
+        <item quantity="many">%1$d раз</item>
+        <item quantity="other">%1$d раза</item>
+    </plurals>
+    <string name="set_bedtime_first">Нужно задать время отбоя</string>
+    <string name="nights_of">Ночей: %2$s из %1$s</string>
+    <string name="moved_ahead">Перенесено заранее</string>
+    <string name="not_missed">Не считается пропуском</string>
+    <string name="figures_empty">Всё скрыто. Выбрать показатели можно через «Настроить».</string>
+    <string name="how_counted">Как это считается</string>
+    <string name="slot_spoken">%1$s: пропущено %3$s из %2$s</string>
+    <string name="slot_hint">Пропущено / в плане, только задачи со временем</string>
+    <string name="rate_about">Как считается доля пропусков</string>
+    <string name="rate_about_1">Доля пропусков = пропущено ÷ в плане. В план входят задачи с датой, когда их день уже прошёл. Сегодняшние станут пропусками только завтра.\n</string>
+    <string name="rate_about_2">Задача, сделанная на следующий день или ещё позже, попадает в «Сделано позже». «Не в этот раз» считается оправданным пропуском, а сдвиг заранее — переносом: на долю пропусков они не влияют. Если перенести задачу уже после её дня, тот день останется пропуском.\n</string>
+    <string name="rate_about_3">Задача сделана, но не отмечена? Это можно исправить в течение %1$s дн. Болезнь или срочные дела? Оправдать пропуск можно в течение %2$s дн.\n</string>
+    <string name="rate_about_4">Задачи, которые повторяются в течение дня, например пить воду каждые два часа, показаны только в разделе «Задачи» и не входят в итоги. Задачи без даты не считаются.</string>
+    <string name="nothing_due">За этот период задач не было</string>
+    <string name="sort_by">Сортировать: %1$s</string>
+    <string name="collapse">Свернуть</string>
+    <string name="last_ten">Показать последние десять</string>
+    <string name="item_spoken">%1$s: в плане %2$s, пропущено %3$s, доля пропусков %4$s%%, серия %5$s</string>
+    <plurals name="missed_in_a_row">
+        <item quantity="one">%1$d пропуск подряд</item>
+        <item quantity="few">%1$d пропуска подряд</item>
+        <item quantity="many">%1$d пропусков подряд</item>
+        <item quantity="other">%1$d пропуска подряд</item>
+    </plurals>
+    <string name="hourly_note">Несколько раз в день, не в итогах</string>
+    <string name="recent_spoken">Последние: %1$s</string>
+    <string name="letter_missed">П</string>
+    <string name="letter_late">С</string>
+    <string name="letter_excused">О</string>
+    <string name="item_counts">Вовремя %1$s, позже %2$s, оправдано %3$s, перенесено %4$s</string>
+    <string name="make_smaller">Упростить</string>
+    <string name="see_records">Показать записи</string>
+    <string name="show_only_this">Только эта задача</string>
+    <plurals name="can_excuse">
+        <item quantity="one">Ещё можно оправдать: %1$d</item>
+        <item quantity="few">Ещё можно оправдать: %1$d</item>
+        <item quantity="many">Ещё можно оправдать: %1$d</item>
+        <item quantity="other">Ещё можно оправдать: %1$d</item>
+    </plurals>
+    <string name="excuse_these">Оправдать все</string>
+    <string name="none_missed">Ничего не пропущено, отлично</string>
+    <string name="no_records_like_it">Таких записей нет</string>
+    <string name="drop_filter">Убрать фильтр</string>
+    <string name="only_showing">Только: %1$s</string>
+    <string name="handle">Изменить</string>
+    <string name="late_by_time">Опоздание %1$s</string>
+    <string name="actually_done">Было сделано</string>
+    <string name="excuse">Оправдать</string>
+    <string name="planted_days">Дни с деревом</string>
+    <plurals name="out_of_days">
+        <item quantity="one">Из %1$d дня</item>
+        <item quantity="few">Из %1$d дней</item>
+        <item quantity="many">Из %1$d дней</item>
+        <item quantity="other">Из %1$d дней</item>
+    </plurals>
+    <string name="average_round">Средний сеанс</string>
+    <string name="longest_minutes">Самый долгий %1$s мин</string>
+    <string name="average_day">В среднем за день</string>
+    <string name="empty_days_count">С учётом дней без фокуса</string>
+    <plurals name="previous_days">
+        <item quantity="one">За %1$d день до этого</item>
+        <item quantity="few">За %1$d дня до этого</item>
+        <item quantity="many">За %1$d дней до этого</item>
+        <item quantity="other">За %1$d дня до этого</item>
+    </plurals>
+    <string name="more_by">На %1$s больше</string>
+    <string name="less_by">На %1$s меньше</string>
+    <string name="spent_on">На что ушло время</string>
+    <string name="no_focus_records">Сеансов фокуса нет</string>
+    <string name="every_round">Сеансы</string>
+    <string name="round_line">%1$s %2$s, %3$s</string>
+
+    <!-- SleepSection -->
+    <plurals name="archive_nights">
+        <item quantity="one">Архив: %1$d</item>
+        <item quantity="few">Архив: %1$d</item>
+        <item quantity="many">Архив: %1$d</item>
+        <item quantity="other">Архив: %1$d</item>
+    </plurals>
+    <string name="sleep_off_hint">После включения здесь будет видно, сколько длился сон каждую ночь.</string>
+    <string name="sleep_all_archived">За этот период нет учтённых ночей.</string>
+    <string name="sleep_no_records">Записей пока нет. Первая появится утром, когда возьмёшь телефон в руки.</string>
+    <string name="edit_night">Изменить ночь</string>
+    <string name="advice">Советы</string>
+    <string name="naps">Дневной сон</string>
+    <plurals name="more_naps">
+        <item quantity="one">Ещё %1$d</item>
+        <item quantity="few">Ещё %1$d</item>
+        <item quantity="many">Ещё %1$d</item>
+        <item quantity="other">Ещё %1$d</item>
+    </plurals>
+    <string name="measures">Показатели</string>
+    <string name="goal_is">Цель %1$s</string>
+    <string name="before_bed">Перед сном</string>
+    <string name="later_by_min">На %1$s мин позже</string>
+    <string name="earlier_by_min">На %1$s мин раньше</string>
+    <plurals name="app_nights">
+        <item quantity="one">%1$d ночь · %2$s мин</item>
+        <item quantity="few">%1$d ночи · %2$s мин</item>
+        <item quantity="many">%1$d ночей · %2$s мин</item>
+        <item quantity="other">%1$d ночи · %2$s мин</item>
+    </plurals>
+    <string name="each_night">Ночи</string>
+    <string name="nothing_this_night">В эту ночь записей нет</string>
+    <string name="see_night">Открыть ночь</string>
+    <string name="points">%1$s б.</string>
+    <string name="yesterday">Вчера</string>
+    <string name="not_sure">Под вопросом</string>
+    <string name="woken_by_alarm">Разбудил будильник</string>
+    <string name="count_it">Учесть</string>
+    <string name="dont_count">Не учитывать</string>
+    <string name="avg_onset">Засыпание в среднем</string>
+    <string name="need_four_nights">Разброс после 4 ночей</string>
+    <string name="swing_of">Разброс %1$s</string>
+    <string name="avg_onset_about">Среднее время засыпания. Считается, что сон приходит через 12 минут после того, как телефон отложен.</string>
+    <string name="avg_wake">Подъём в среднем</string>
+    <plurals name="nights_average">
+        <item quantity="one">В среднем за %1$d ночь</item>
+        <item quantity="few">В среднем за %1$d ночи</item>
+        <item quantity="many">В среднем за %1$d ночей</item>
+        <item quantity="other">В среднем за %1$d ночи</item>
+    </plurals>
+    <string name="avg_wake_about">Будильник, разблокировка или отключение зарядки: что раньше.</string>
+    <plurals name="nights">
+        <item quantity="one">%1$d ночь</item>
+        <item quantity="few">%1$d ночи</item>
+        <item quantity="many">%1$d ночей</item>
+        <item quantity="other">%1$d ночи</item>
+    </plurals>
+    <string name="no_bedtime">Сначала задать время отбоя</string>
+    <plurals name="of_nights">
+        <item quantity="one">из %1$d ночи</item>
+        <item quantity="few">из %1$d ночей</item>
+        <item quantity="many">из %1$d ночей</item>
+        <item quantity="other">из %1$d ночей</item>
+    </plurals>
+    <plurals name="nights_in_a_row">
+        <item quantity="one">%1$d подряд</item>
+        <item quantity="few">%1$d подряд</item>
+        <item quantity="many">%1$d подряд</item>
+        <item quantity="other">%1$d подряд</item>
+    </plurals>
+    <string name="on_time_bed_about">Сон начался не позже чем через полчаса после намеченного времени.</string>
+    <string name="sleep_debt">Недосып</string>
+    <string name="no_debt">Нет</string>
+    <string name="last_seven_nights">За 7 ночей</string>
+    <string name="sleep_debt_about">Сумма недосыпа по ночам. Лишний сон возмещает только половину. Норма — %1$s за ночь.</string>
+    <string name="regularity">Регулярность</string>
+    <string name="very_regular">Очень ровный режим</string>
+    <string name="fairly_regular">Довольно ровный режим</string>
+    <string name="irregular">Неровный режим</string>
+    <string name="need_more_nights">Нужно несколько ночей подряд</string>
+    <string name="regularity_about">Насколько совпадает состояние, сон или бодрствование, в одно и то же время соседних суток. Максимум 100.</string>
+    <string name="jetlag">Сдвиг в выходные</string>
+    <string name="later_than_workdays">Позже, чем в будни</string>
+    <string name="earlier_than_workdays">Раньше, чем в будни</string>
+    <string name="need_both_days">Нужны и будни, и выходные</string>
+    <string name="jetlag_about">Насколько позже в выходные середина сна. Если больше часа, понедельник ощущается как после смены часового пояса.</string>
+    <string name="past_bedtime">После отбоя</string>
+    <string name="per_night">В среднем за ночь</string>
+    <string name="past_bedtime_about">Время с включённым экраном от отбоя до момента, когда телефон отложен.</string>
+    <string name="woke_at_night">Пробуждения ночью</string>
+    <plurals name="snoozed">
+        <item quantity="one">Сон после будильника: %1$d</item>
+        <item quantity="few">Сон после будильника: %1$d</item>
+        <item quantity="many">Сон после будильника: %1$d</item>
+        <item quantity="other">Сон после будильника: %1$d</item>
+    </plurals>
+    <string name="unlocked_phone">С разблокировкой телефона</string>
+    <string name="woke_at_night_about">Сколько раз телефон разблокировали после засыпания. Экран, включённый уведомлением, не считается.</string>
+    <string name="chronotype">Хронотип</string>
+    <string name="natural_mid">Середина сна %1$s</string>
+    <string name="chronotype_about">По середине сна в выходные без будильника, за вычетом отсыпания.</string>
+    <string name="avg_score">Средний балл</string>
+    <string name="out_of_100">Из 100</string>
+    <string name="score_about">Длительность 40, своевременность 25, спокойствие 20, вовремя отложенный телефон 15.</string>
+    <string name="up_all_night">Всю ночь с телефоном</string>
+    <string name="enough_goal">Сна хватило. Цель %1$s</string>
+    <string name="below_goal">На %1$s меньше цели</string>
+    <string name="awake_at_alarm">Подъём в %1$s (будильник)</string>
+    <string name="score_length">Длительность</string>
+    <string name="score_calm">Спокойная ночь</string>
+    <string name="score_screen">Телефон отложен вовремя</string>
+    <string name="against_plan">Относительно плана</string>
+    <string name="late_fact">На %1$s позже</string>
+    <string name="early_fact">На %1$s раньше</string>
+    <string name="right_on_time">Точно в срок</string>
+    <string name="still_using">После отбоя</string>
+    <string name="used_before_bed">Перед сном</string>
+    <string name="forced_locks">Принудительная блокировка</string>
+    <string name="phone_moved">Движения телефона</string>
+    <string name="awake_used">С телефоном %1$s мин</string>
+    <string name="awake_focused">Подъём и фокус %1$s мин</string>
+    <string name="awake_alarm">Будильник прозвенел, сон продолжился</string>
+    <string name="awake_glance">Быстрый взгляд</string>
+    <string name="awake_moved">С выключенным экраном, в руках %1$s мин</string>
+    <string name="awake_desk">За компьютером %1$s мин</string>
+    <string name="why_edited">Исправлено вручную</string>
+    <string name="why_screen">Экран горел, но с %1$s его никто не касался, поэтому сон считается с этого времени</string>
+    <string name="why_sensed">Движения записаны за всю ночь</string>
+    <string name="why_onset">Телефон отложен рано, поэтому время засыпания примерное</string>
+    <string name="why_wake">Утром телефон долго не трогали, поэтому время подъёма примерное</string>
+    <string name="why_blind">Часть ночи телефон был выключен</string>
+    <string name="why_unsure">Есть ещё один отрезок, похожий на сон</string>
+    <string name="sentence">%1$s.</string>
+    <string name="how_measured">Как это измеряется</string>
+    <string name="how_measured_1">Самый длинный тихий отрезок ночи находится по экрану, разблокировкам и использованию приложений.\n</string>
+    <string name="how_measured_2">Если включены датчики, учитываются ещё движения телефона и касания экрана, поэтому сон под видео тоже распознаётся.\n</string>
+    <string name="how_measured_3">Дневной сон тоже считается, если всё сходится: телефон неподвижен, прошлая ночь короткая, время послеобеденное. Если уверенности нет, появится вопрос, и ответ запомнится.\n</string>
+    <string name="how_measured_4">Вечер у телевизора, когда телефон отложен, выглядит как сон. Если ночь распознана неверно, нажми на неё и исправь.\n</string>
+    <string name="how_measured_5">Данные хранятся только на этом телефоне.</string>
+    <string name="save_night">Сохранить ночь</string>
+    <string name="save_changes">Сохранить изменения</string>
+    <string name="put_back_stats">Снова учитывать</string>
+    <string name="skip_night">Не учитывать</string>
+    <string name="reset_night">Вернуть авто</string>
+    <string name="night_fill_in">Эта ночь не распознана. Время можно указать вручную.</string>
+    <string name="night_archived">Эта ночь в архиве и не учитывается.</string>
+    <string name="woke_up">Подъём</string>
+    <string name="archive">Архив</string>
+    <string name="archive_empty">Архив пуст.</string>
+    <string name="archive_about">Здесь хранятся ночи, которые не входят в статистику.</string>
+    <string name="archive_line">%1$s – %2$s, %3$s</string>
+    <string name="put_back">Вернуть</string>
+    <string name="earlier_30">%1$s: на 30 мин раньше</string>
+    <string name="earlier_5">%1$s: на 5 мин раньше</string>
+    <string name="later_5">%1$s: на 5 мин позже</string>
+    <string name="later_30">%1$s: на 30 мин позже</string>
+    <string name="need_title">Сколько спать за ночь?</string>
+    <string name="need_spoken">Цель сна %1$s</string>
+    <string name="need_from_schedule">По длине расписания сна.</string>
+    <string name="schedule_is">По расписанию сна выходит %1$s.</string>
+    <plurals name="need_estimate">
+        <item quantity="one">Судя по %1$d ночи без будильника, нужно около %2$s.</item>
+        <item quantity="few">Судя по %1$d ночам без будильника, нужно около %2$s.</item>
+        <item quantity="many">Судя по %1$d ночам без будильника, нужно около %2$s.</item>
+        <item quantity="other">Судя по %1$d ночам без будильника, нужно около %2$s.</item>
+    </plurals>
+    <string name="change_to">Изменить на %1$s</string>
+    <string name="use_schedule">Считать по расписанию</string>
+    <string name="tracking_on_about">Проверка раз в день утром, в фоне ничего не работает</string>
+    <string name="tracking_off_about">Пока выключено, ничего не считывается</string>
+    <string name="sense_on">Датчики движения и касаний включены.</string>
+    <string name="sense_waiting">Датчики ещё не запустились. Загляни позже.</string>
+    <string name="sense_update">После обновления модуля защиты можно учитывать движения и касания.</string>
+    <string name="lights_out">Лечь</string>
+    <string name="tomorrow_night">Завтра</string>
+    <string name="sleep_need">Нужно сна</string>
+    <string name="ideal_schedule">Идеальный режим</string>
+    <string name="latest_rise">В выходные не позже</string>
+    <string name="set_bedtime">Изменить отбой</string>
+    <string name="set_goal">Изменить цель сна</string>
+
+    <!-- StatsScreen -->
+    <string name="stats_pick_view">Статистика, выбрать раздел</string>
+    <string name="stats_more">Цель, показатели и экспорт</string>
+    <plurals name="tasks">
+        <item quantity="one">%1$d задача</item>
+        <item quantity="few">%1$d задачи</item>
+        <item quantity="many">%1$d задач</item>
+        <item quantity="other">%1$d задачи</item>
+    </plurals>
+    <string name="day_counts">Вовремя %1$s, позже %2$s, пропущено %3$s</string>
+    <string name="no_record">Нет записей</string>
+    <string name="slept_for">Сон %1$s</string>
+    <string name="used_for">Всего %1$s, развлечения %2$s</string>
+    <string name="date_range_short">%1$s – %2$s</string>
+    <string name="date_range">%1$s – %2$s</string>
+    <string name="miss_rate">Доля пропусков</string>
+    <string name="slept_that_night">Сон в эту ночь</string>
+    <string name="average_night">В среднем за ночь</string>
+    <string name="fun_share">Развлечения</string>
+    <string name="nothing_planned">Планов нет</string>
+    <string name="no_records_yet">Записей пока нет</string>
+    <string name="see_whole_period">Весь период</string>
+    <string name="nothing_this_day_short">В этот день записей нет</string>
+    <string name="usage_chart_hint">Здесь появится время в приложениях по дням</string>
+    <string name="average_use">В среднем %1$s в день</string>
+    <plurals name="over_days">
+        <item quantity="one">%1$d день сверх лимита</item>
+        <item quantity="few">%1$d дня сверх лимита</item>
+        <item quantity="many">%1$d дней сверх лимита</item>
+        <item quantity="other">%1$d дня сверх лимита</item>
+    </plurals>
+    <string name="attend_hint">Задача с датой появится здесь, когда её день пройдёт</string>
+    <string name="nothing_due_day">В этот день задач не было</string>
+    <string name="due_and_missed">В плане %1$s, пропущено %2$s</string>
+    <string name="due_count">В плане %1$s</string>
+    <plurals name="same_as_before">
+        <item quantity="one">как и за %1$d день до этого</item>
+        <item quantity="few">как и за %1$d дня до этого</item>
+        <item quantity="many">как и за %1$d дней до этого</item>
+        <item quantity="other">как и за %1$d дня до этого</item>
+    </plurals>
+    <plurals name="points_up">
+        <item quantity="one">на %2$s п. п. выше, чем за %1$d день до этого</item>
+        <item quantity="few">на %2$s п. п. выше, чем за %1$d дня до этого</item>
+        <item quantity="many">на %2$s п. п. выше, чем за %1$d дней до этого</item>
+        <item quantity="other">на %2$s п. п. выше, чем за %1$d дня до этого</item>
+    </plurals>
+    <plurals name="points_down">
+        <item quantity="one">на %2$s п. п. ниже, чем за %1$d день до этого</item>
+        <item quantity="few">на %2$s п. п. ниже, чем за %1$d дня до этого</item>
+        <item quantity="many">на %2$s п. п. ниже, чем за %1$d дней до этого</item>
+        <item quantity="other">на %2$s п. п. ниже, чем за %1$d дня до этого</item>
+    </plurals>
+    <string name="no_focus_day">В этот день фокуса не было</string>
+    <string name="planted_day">Дерево посажено</string>
+    <string name="no_trees_period">За этот период деревьев нет</string>
+    <plurals name="rounds_average">
+        <item quantity="one">%1$d сеанс, в среднем %2$s мин</item>
+        <item quantity="few">%1$d сеанса, в среднем %2$s мин</item>
+        <item quantity="many">%1$d сеансов, в среднем %2$s мин</item>
+        <item quantity="other">%1$d сеанса, в среднем %2$s мин</item>
+    </plurals>
+    <string name="sleep_chart_hint">После включения отслеживания здесь появится каждая ночь</string>
+    <string name="asleep_awake">Сон с %1$s до %2$s</string>
+    <plurals name="average_of_nights">
+        <item quantity="one">В среднем за %1$d ночь</item>
+        <item quantity="few">В среднем за %1$d ночи</item>
+        <item quantity="many">В среднем за %1$d ночей</item>
+        <item quantity="other">В среднем за %1$d ночи</item>
+    </plurals>
+    <string name="average_asleep_awake">В среднем сон с %1$s до %2$s</string>
+    <plurals name="slept_more">
+        <item quantity="one">на %2$s больше, чем за %1$d день до этого</item>
+        <item quantity="few">на %2$s больше, чем за %1$d дня до этого</item>
+        <item quantity="many">на %2$s больше, чем за %1$d дней до этого</item>
+        <item quantity="other">на %2$s больше, чем за %1$d дня до этого</item>
+    </plurals>
+    <plurals name="slept_less">
+        <item quantity="one">на %2$s меньше, чем за %1$d день до этого</item>
+        <item quantity="few">на %2$s меньше, чем за %1$d дня до этого</item>
+        <item quantity="many">на %2$s меньше, чем за %1$d дней до этого</item>
+        <item quantity="other">на %2$s меньше, чем за %1$d дня до этого</item>
+    </plurals>
+    <string name="period_back">Предыдущий период</string>
+    <string name="pick_period">Выбрать период</string>
+    <string name="period_forward">Следующий период</string>
+    <string name="custom">Свой</string>
+
+    <!-- StatsSheets -->
+    <string name="tap_first_day">Выбери первый день</string>
+    <string name="view_period">Показать: %1$s</string>
+    <plurals name="view_period_days">
+        <item quantity="one">Показать: %2$s, %1$d день</item>
+        <item quantity="few">Показать: %2$s, %1$d дня</item>
+        <item quantity="many">Показать: %2$s, %1$d дней</item>
+        <item quantity="other">Показать: %2$s, %1$d дня</item>
+    </plurals>
+    <string name="which_period">Какой период?</string>
+    <string name="this_month">Этот месяц</string>
+    <string name="last_month">Прошлый месяц</string>
+    <string name="last_7_days">Последние 7 дней</string>
+    <string name="last_30_days">Последние 30 дней</string>
+    <string name="last_90_days">Последние 90 дней</string>
+    <string name="this_week_period">Эта неделя</string>
+    <string name="last_week_period">Прошлая неделя</string>
+    <string name="this_year">Этот год</string>
+    <string name="tap_last_day">Теперь выбери последний день или оставь только этот</string>
+    <string name="tap_again">Коснись дня, чтобы начать заново. Месяц меняется смахиванием</string>
+    <string name="which_tasks">Какие задачи?</string>
+    <string name="single_task">Одна задача</string>
+    <plurals name="recorded_times">
+        <item quantity="one">%1$d запись</item>
+        <item quantity="few">%1$d записи</item>
+        <item quantity="many">%1$d записей</item>
+        <item quantity="other">%1$d записи</item>
+    </plurals>
+    <string name="miss_goal">Цель по пропускам</string>
+    <string name="percent_or_less">% или меньше</string>
+    <string name="miss_goal_spoken">Цель по пропускам, процентов: %1$s</string>
+    <string name="goal_no_data">За последние 30 дней задач не было. Цель можно задать сейчас, напоминания будут её учитывать.</string>
+    <string name="goal_met">За последние 30 дней в плане %1$s, допустимо пропустить %2$s. Пропущено %3$s, цель достигнута.</string>
+    <string name="goal_not_met">За последние 30 дней в плане %1$s, допустимо пропустить %2$s. Пропущено %3$s, это на %4$s больше.</string>
+    <string name="which_figures">Какие показатели показывать</string>
+    <string name="move_up">Передвинуть вперёд</string>
+    <string name="move_down">Передвинуть назад</string>
+    <string name="stats_title">Статистика</string>
+    <string name="goal_value">Не больше %1$s%%</string>
+    <string name="all_hidden">Всё скрыто</string>
+    <string name="figures_and_more">%1$s и другие, всего %2$s</string>
+    <string name="fun_limit">Лимит развлечений</string>
+    <string name="fun_limit_warn">%1$s%%, с предупреждением</string>
+    <string name="fun_limit_quiet">%1$s%%, без предупреждения</string>
+    <string name="export_details">Экспорт записей</string>
+    <string name="export_details_about">Все записи, для Excel, Numbers или Google Таблиц</string>
+    <string name="weekly_brief_short">Прошлая неделя в цифрах утром в понедельник</string>
+
+    <!-- StatsState -->
+    <string name="metric_attend">Задачи</string>
+    <string name="apps">Приложения</string>
+    <string name="overview">Обзор</string>
+    <string name="section_items">Задачи</string>
+    <string name="section_records">Записи</string>
+    <string name="scope_all">Все задачи</string>
+    <string name="scope_must">Обязательные</string>
+    <string name="kind_all">Все</string>
+    <string name="missed">Пропущено</string>
+    <string name="made_up">Сделано позже</string>
+    <string name="kind_tardy">С опозданием</string>
+    <string name="excused">Оправдано</string>
+    <string name="moved">Перенесено</string>
+    <string name="on_time">Вовремя</string>
+    <string name="sort_name">Задача</string>
+    <string name="sort_due">План</string>
+    <string name="sort_streak">Серия</string>
+
+    <!-- App usage section -->
+    <string name="usage_title">Время в приложениях по дням</string>
+    <string name="usage_about">Нужен доступ к истории использования. Данные остаются на телефоне.</string>
+    <string name="turn_on">Включить</string>
+    <string name="usage_none">Записей пока нет. Загляни сюда чуть позже.</string>
+    <string name="usage_off">После включения здесь будет видно время в каждом приложении.</string>
+    <string name="share_of_time">Распределение</string>
+    <string name="never_over">Лимит ни разу не превышен</string>
+    <string name="not_over">В пределах лимита</string>
+    <string name="limit_is">Лимит %1$s%%</string>
+    <string name="only_this_day">Только этот день</string>
+    <string name="use_day_spoken">%1$s: всего %2$s, развлечения %3$s%%</string>
+    <string name="over_limit">сверх лимита</string>
+    <plurals name="rest_apps">
+        <item quantity="one">Ещё %1$d</item>
+        <item quantity="few">Ещё %1$d</item>
+        <item quantity="many">Ещё %1$d</item>
+        <item quantity="other">Ещё %1$d</item>
+    </plurals>
+    <string name="change_class">Изменить категорию</string>
+    <string name="usage_how_1">Считается только время, когда приложение на экране. Главный экран, экран блокировки и Kantodo не учитываются.\n</string>
+    <string name="usage_how_2">Доля развлечений = развлечения ÷ всё время. Лимит превышен, когда доля достигает %1$s%%, а само время — %2$s мин.\n</string>
+    <string name="usage_how_3">Учёба и прочее не ограничены. Если категория неверная, нажми на приложение и измени её.</string>
+    <string name="fun_limit_spoken">Лимит развлечений, процентов: %1$s</string>
+    <string name="fun_floor">Считать после</string>
+    <string name="fun_floor_spoken">Считать после %1$s мин развлечений</string>
+    <string name="warn_over">Предупреждать о превышении</string>
+    <string name="warn_over_about">И ещё раз за каждые лишние полчаса</string>
+    <string name="class_about">У развлечений есть лимит, у учёбы и прочего нет.</string>
+
+    <!-- FlexSheet -->
+    <string name="flex_apply">Применить</string>
+    <string name="flex_reset">Сбросить</string>
+    <string name="next_as_usual">Дальше как обычно</string>
+    <string name="push_back">Сдвинуть на</string>
+    <string name="this_time_length">Длительность в этот раз</string>
+    <string name="all_later">Все на %1$s позже</string>
+    <string name="all_earlier">Все на %1$s раньше</string>
+    <string name="during_sleep">Это время сна.</string>
+    <plurals name="some_during_sleep">
+        <item quantity="one">%1$d задача попадает на время сна.</item>
+        <item quantity="few">%1$d задачи попадают на время сна.</item>
+        <item quantity="many">%1$d задач попадают на время сна.</item>
+        <item quantity="other">%1$d задачи попадают на время сна.</item>
+    </plurals>
+    <plurals name="rest_earlier">
+        <item quantity="one">ещё %1$d задача раньше</item>
+        <item quantity="few">ещё %1$d задачи раньше</item>
+        <item quantity="many">ещё %1$d задач раньше</item>
+        <item quantity="other">ещё %1$d задачи раньше</item>
+    </plurals>
+    <plurals name="rest_later">
+        <item quantity="one">ещё %1$d задача позже</item>
+        <item quantity="few">ещё %1$d задачи позже</item>
+        <item quantity="many">ещё %1$d задач позже</item>
+        <item quantity="other">ещё %1$d задачи позже</item>
+    </plurals>
+    <plurals name="rest_earlier_done">
+        <item quantity="one">%1$d задача сдвинута раньше</item>
+        <item quantity="few">%1$d задачи сдвинуты раньше</item>
+        <item quantity="many">%1$d задач сдвинуто раньше</item>
+        <item quantity="other">%1$d задачи сдвинуты раньше</item>
+    </plurals>
+    <plurals name="rest_later_done">
+        <item quantity="one">%1$d задача сдвинута позже</item>
+        <item quantity="few">%1$d задачи сдвинуты позже</item>
+        <item quantity="many">%1$d задач сдвинуто позже</item>
+        <item quantity="other">%1$d задачи сдвинуты позже</item>
+    </plurals>
+    <string name="reset_done">Снова по плану</string>
+    <string name="today_at">Сегодня в %1$s</string>
+    <string name="today_for">Сегодня %1$s</string>
+    <string name="today_changed">Изменено на сегодня</string>
+    <string name="shorter">Короче</string>
+    <string name="longer">Дольше</string>
+
+    <!-- TodayScreen -->
+    <string name="more_settings">Импорт, экспорт и напоминания</string>
+    <string name="muted">Уведомления для Kantodo выключены, напоминания не придут.</string>
+    <string name="open_settings">Включить</string>
+    <string name="see_which_apps">Какие приложения</string>
+    <string name="today_fun">Развлечения сегодня: %1$s%%, уже %2$s.</string>
+    <string name="look">Открыть</string>
+    <string name="today_must">Обязательное на сегодня</string>
+    <string name="empty_today">Нажми на плюс и запиши самое важное дело на сегодня.</string>
+    <string name="no_must_today">Пока пусто. Удерживай самую важную задачу, чтобы сделать её обязательной.</string>
+    <string name="move_to_today">На сегодня</string>
+    <string name="other_plans">Ещё сегодня</string>
+    <string name="anytime">В любое время</string>
+    <string name="open_sleep">Открыть настройки сна</string>
+    <string name="bed_when">Во сколько отбой?</string>
+    <string name="bed_when_about">В это время экран сам станет серым</string>
+    <string name="until_bed">До отбоя %1$s</string>
+    <string name="gray_from_to">Серый экран с %1$s до %2$s</string>
+    <string name="open_stats">Открыть статистику</string>
+    <string name="week_perfect">7 дней без пропусков</string>
+    <string name="week_missed">Пропуски за 7 дней: %1$s%%</string>
+    <string name="week_from_today">Учёт с сегодняшнего дня</string>
+    <plurals name="week_all_done">
+        <item quantity="one">Выполнена %1$d задача</item>
+        <item quantity="few">Выполнены все %1$d задачи</item>
+        <item quantity="many">Выполнены все %1$d задач</item>
+        <item quantity="other">Выполнены все %1$d задачи</item>
+    </plurals>
+    <string name="week_counts">Пропущено %2$s из %1$s</string>
+
+    <!-- Summaries -->
+    <string name="lead_on_time">в срок</string>
+    <string name="lead_ahead">за %1$s</string>
+    <string name="brief_missed_more">Вчера пропущено %1$s: %2$s и другие</string>
+    <string name="brief_missed">Вчера пропущено %1$s: %2$s</string>
+    <plurals name="brief_overdue">
+        <item quantity="one">Просрочена %1$d задача</item>
+        <item quantity="few">Просрочены %1$d задачи</item>
+        <item quantity="many">Просрочено %1$d задач</item>
+        <item quantity="other">Просрочены %1$d задачи</item>
+    </plurals>
+    <string name="brief_empty">На сегодня планов нет</string>
+    <string name="brief_empty_about">Удели минуту и выбери одно самое важное дело.</string>
+    <plurals name="brief_must">
+        <item quantity="one">Сегодня %1$d задача, обязательных: %2$s</item>
+        <item quantity="few">Сегодня %1$d задачи, обязательных: %2$s</item>
+        <item quantity="many">Сегодня %1$d задач, обязательных: %2$s</item>
+        <item quantity="other">Сегодня %1$d задачи, обязательных: %2$s</item>
+    </plurals>
+    <plurals name="brief_today">
+        <item quantity="one">Сегодня %1$d задача</item>
+        <item quantity="few">Сегодня %1$d задачи</item>
+        <item quantity="many">Сегодня %1$d задач</item>
+        <item quantity="other">Сегодня %1$d задачи</item>
+    </plurals>
+    <plurals name="brief_also_overdue">
+        <item quantity="one">И ещё просрочено: %1$d</item>
+        <item quantity="few">И ещё просрочено: %1$d</item>
+        <item quantity="many">И ещё просрочено: %1$d</item>
+        <item quantity="other">И ещё просрочено: %1$d</item>
+    </plurals>
+    <string name="brief_focused">Фокус %1$s мин.</string>
+    <plurals name="brief_all_done">
+        <item quantity="one">Сегодня выполнена %1$d задача, это всё</item>
+        <item quantity="few">Сегодня выполнены все %1$d задачи</item>
+        <item quantity="many">Сегодня выполнены все %1$d задач</item>
+        <item quantity="other">Сегодня выполнены все %1$d задачи</item>
+    </plurals>
+    <string name="rest_early">Можно отдыхать.</string>
+    <plurals name="brief_must_left">
+        <item quantity="one">Осталась %1$d обязательная</item>
+        <item quantity="few">Остались %1$d обязательные</item>
+        <item quantity="many">Осталось %1$d обязательных</item>
+        <item quantity="other">Остались %1$d обязательные</item>
+    </plurals>
+    <plurals name="brief_left">
+        <item quantity="one">На сегодня осталась %1$d задача</item>
+        <item quantity="few">На сегодня остались %1$d задачи</item>
+        <item quantity="many">На сегодня осталось %1$d задач</item>
+        <item quantity="other">На сегодня остались %1$d задачи</item>
+    </plurals>
+
+    <!-- ExchangeC -->
+    <string name="yes">Да</string>
+
+    <!-- Repeat hints -->
+    <string name="hint_days_off">И в выходные тоже?</string>
+    <string name="hint_days_off_do">Только в будни</string>
+    <string name="hint_holiday">А в праздники?</string>
+    <string name="hint_holiday_do">Без праздников</string>
+    <string name="hint_pay">А если это выходной?</string>
+    <string name="hint_pay_do">На будний день раньше</string>
+
+    <!-- Sleep advice -->
+    <plurals name="tip_sleepless">
+        <item quantity="one">%1$d ночь почти без сна. Днём лучше не досыпать, а вечером лечь вовремя.</item>
+        <item quantity="few">%1$d ночи почти без сна. Днём лучше не досыпать, а вечером лечь вовремя.</item>
+        <item quantity="many">%1$d ночей почти без сна. Днём лучше не досыпать, а вечером лечь вовремя.</item>
+        <item quantity="other">%1$d ночи почти без сна. Днём лучше не досыпать, а вечером лечь вовремя.</item>
+    </plurals>
+    <string name="tip_debt">Недосып за 7 ночей — %1$s. Лучше ложиться раньше и восполнять его несколько дней.</string>
+    <string name="tip_past_bed">И ещё %1$s мин с телефоном после отбоя.</string>
+    <string name="tip_past_bed_app">И ещё %1$s мин с телефоном после отбоя, в основном %2$s.</string>
+    <string name="tip_late">Отбой вовремя: %2$s из %1$s, засыпание в среднем в %3$s.</string>
+    <plurals name="tip_app">
+        <item quantity="one">%2$s перед сном, %1$d ночь: засыпание в среднем на %3$s мин позже.</item>
+        <item quantity="few">%2$s перед сном, %1$d ночи: засыпание в среднем на %3$s мин позже.</item>
+        <item quantity="many">%2$s перед сном, %1$d ночей: засыпание в среднем на %3$s мин позже.</item>
+        <item quantity="other">%2$s перед сном, %1$d ночи: засыпание в среднем на %3$s мин позже.</item>
+    </plurals>
+    <string name="tip_next_day">После короткой ночи пропускается %1$s%% задач, а когда сна хватает — %2$s%%.</string>
+    <string name="tip_jetlag">В выходные сон сдвигается на %1$s, как будто каждую неделю меняется часовой пояс.</string>
+    <string name="tip_swing">Время засыпания гуляет в пределах %1$s. Для начала стоит закрепить время подъёма.</string>
+    <string name="tip_drift">Каждую неделю засыпание сдвигается на %1$s мин позже. Пора вернуть его назад.</string>
+    <plurals name="tip_checks">
+        <item quantity="one">%1$d проверка телефона ночью. Лучше держать его там, где не дотянуться.</item>
+        <item quantity="few">%1$d проверки телефона ночью. Лучше держать его там, где не дотянуться.</item>
+        <item quantity="many">%1$d проверок телефона ночью. Лучше держать его там, где не дотянуться.</item>
+        <item quantity="other">%1$d проверки телефона ночью. Лучше держать его там, где не дотянуться.</item>
+    </plurals>
+    <plurals name="tip_snooze">
+        <item quantity="one">%1$d день со сном после будильника. Телефон лучше класть подальше.</item>
+        <item quantity="few">%1$d дня со сном после будильника. Телефон лучше класть подальше.</item>
+        <item quantity="many">%1$d дней со сном после будильника. Телефон лучше класть подальше.</item>
+        <item quantity="other">%1$d дня со сном после будильника. Телефон лучше класть подальше.</item>
+    </plurals>
+    <plurals name="tip_long_naps">
+        <item quantity="one">%1$d раз дневной сон был дольше полутора часов, после этого труднее уснуть ночью. Хватит и получаса.</item>
+        <item quantity="few">%1$d раза дневной сон был дольше полутора часов, после этого труднее уснуть ночью. Хватит и получаса.</item>
+        <item quantity="many">%1$d раз дневной сон был дольше полутора часов, после этого труднее уснуть ночью. Хватит и получаса.</item>
+        <item quantity="other">%1$d раза дневной сон был дольше полутора часов, после этого труднее уснуть ночью. Хватит и получаса.</item>
+    </plurals>
+    <string name="tip_short">В среднем %1$s сна, не хватает %2$s.</string>
+    <plurals name="tip_streak">
+        <item quantity="one">Отбой вовремя %1$d ночь подряд. Сегодня не прерывай серию.</item>
+        <item quantity="few">Отбой вовремя %1$d ночи подряд. Сегодня не прерывай серию.</item>
+        <item quantity="many">Отбой вовремя %1$d ночей подряд. Сегодня не прерывай серию.</item>
+        <item quantity="other">Отбой вовремя %1$d ночи подряд. Сегодня не прерывай серию.</item>
+    </plurals>
+    <string name="tip_better">Сна стало больше на %1$s.</string>
+    <string name="can_sleep_full">Получится %1$s сна.</string>
+    <plurals name="rhythm_step">
+        <item quantity="one">Каждый вечер на %2$s мин раньше, через %1$d ночь получится %3$s.</item>
+        <item quantity="few">Каждый вечер на %2$s мин раньше, через %1$d ночи получится %3$s.</item>
+        <item quantity="many">Каждый вечер на %2$s мин раньше, через %1$d ночей получится %3$s.</item>
+        <item quantity="other">Каждый вечер на %2$s мин раньше, через %1$d ночи получится %3$s.</item>
+    </plurals>
+    <string name="rhythm_debt">Недосып %1$s, поэтому сегодня на %2$s мин раньше.</string>
+    <string name="rhythm_unknown">Через три ночи подстроится под твой ритм.</string>
+    <string name="rhythm_good">Так держать.</string>
+    <string name="go_to_bed_now">Пора ложиться</string>
+    <string name="bed_before">Сегодня лечь до %1$s</string>
+    <string name="can_sleep">%1$s сна</string>
+    <string name="alarm_tomorrow">будильник в %1$s</string>
+    <string name="morning_none">Прошлая ночь почти без сна. Сегодня без перегрузок, а вечером лучше лечь вовремя.</string>
+    <string name="morning_night">Сон с %1$s до %2$s, всего %3$s</string>
+    <string name="morning_short">не хватило %1$s</string>
+    <string name="morning_late">на %1$s позже плана</string>
+    <string name="morning_used">%1$s мин с телефоном после отбоя</string>
+    <string name="mostly">в основном %1$s</string>
+    <string name="weekly_sleep">В среднем %1$s сна за ночь</string>
+    <string name="weekly_on_time">отбой вовремя: %2$s из %1$s</string>
+    <string name="type_early">Жаворонок</string>
+    <string name="type_late">Сова</string>
+    <string name="type_middle">Голубь</string>
+    <string name="level_sure">Результат точный.</string>
+    <string name="level_fair">Результат примерно верный.</string>
+    <string name="level_guess">Это лишь оценка.</string>
+
+    <!-- Discipline statistics -->
+    <plurals name="tip_missed">
+        <item quantity="one">«%2$s»: %1$d пропуск подряд. Сделай задачу меньше, например 10 минут, или выбери другое время.</item>
+        <item quantity="few">«%2$s»: %1$d пропуска подряд. Сделай задачу меньше, например 10 минут, или выбери другое время.</item>
+        <item quantity="many">«%2$s»: %1$d пропусков подряд. Сделай задачу меньше, например 10 минут, или выбери другое время.</item>
+        <item quantity="other">«%2$s»: %1$d пропуска подряд. Сделай задачу меньше, например 10 минут, или выбери другое время.</item>
+    </plurals>
+    <string name="tip_slot">Слабое место — %1$s: пропущено %3$s из %2$s. Важное лучше ставить на другое время.</string>
+    <string name="tip_delay">Больше половины задач сделано с опозданием, в среднем %1$s. Стоит сдвинуть начало чуть позже или получать напоминание раньше.</string>
+    <plurals name="tip_moved">
+        <item quantity="one">%1$d перенос. Если задача всё время сдвигается, лучше разбить её или удалить.</item>
+        <item quantity="few">%1$d переноса. Если задача всё время сдвигается, лучше разбить её или удалить.</item>
+        <item quantity="many">%1$d переносов. Если задача всё время сдвигается, лучше разбить её или удалить.</item>
+        <item quantity="other">%1$d переноса. Если задача всё время сдвигается, лучше разбить её или удалить.</item>
+    </plurals>
+    <plurals name="tip_nights">
+        <item quantity="one">После блокировки телефон снова брали в руки: %1$d ночь. Попробуй заряжать его подальше от кровати.</item>
+        <item quantity="few">После блокировки телефон снова брали в руки: %1$d ночи. Попробуй заряжать его подальше от кровати.</item>
+        <item quantity="many">После блокировки телефон снова брали в руки: %1$d ночей. Попробуй заряжать его подальше от кровати.</item>
+        <item quantity="other">После блокировки телефон снова брали в руки: %1$d ночи. Попробуй заряжать его подальше от кровати.</item>
+    </plurals>
+    <string name="tip_improved">Доля пропусков снизилась на %1$s п. п. Так держать.</string>
+    <string name="weekly_made_up">сделано позже %1$s</string>
+    <string name="weekly_up">На %1$s п. п. выше, чем неделей раньше</string>
+    <string name="weekly_down">На %1$s п. п. ниже, чем неделей раньше</string>
+    <string name="weekly_most_missed">Больше всего пропусков: %1$s, %3$s из %2$s</string>
+    <string name="weekly_best">Самая стабильная: %1$s, %2$s подряд</string>
+    <string name="weekly_focus">Фокус %1$s</string>
+    <string name="weekly_title_good">Прошлая неделя: пропущено %1$s%%, цель достигнута</string>
+    <string name="weekly_title">Прошлая неделя: пропущено %1$s%%, цель %2$s%%</string>
+    <plurals name="press_missed">
+        <item quantity="one">%1$d пропуск подряд.</item>
+        <item quantity="few">%1$d пропуска подряд.</item>
+        <item quantity="many">%1$d пропусков подряд.</item>
+        <item quantity="other">%1$d пропуска подряд.</item>
+    </plurals>
+    <string name="press_again">В прошлый раз был пропуск. Теперь без него.</string>
+    <plurals name="press_streak">
+        <item quantity="one">%1$d раз подряд. Не прерывай серию сегодня.</item>
+        <item quantity="few">%1$d раза подряд. Не прерывай серию сегодня.</item>
+        <item quantity="many">%1$d раз подряд. Не прерывай серию сегодня.</item>
+        <item quantity="other">%1$d раза подряд. Не прерывай серию сегодня.</item>
+    </plurals>
+
+    <!-- App usage -->
+    <string name="zero_minutes">0 мин</string>
+    <string name="under_a_minute">Меньше 1 мин</string>
+    <string name="fun_warning">Развлечения сегодня: %1$s%%</string>
+    <string name="so_far">Уже %1$s</string>
+    <string name="fun_evening">Развлечения сегодня %1$s, %2$s%%</string>
+
+    <!-- System -->
+    <string name="lang">ru</string>
+    <string name="day_after">Послезавтра</string>
+    <string name="import_to">Импортировать в Kantodo</string>
+    <string name="focus_service">Отсчитывает время фокуса и ставит паузу, когда пользователь выходит из приложения</string>
+    <string name="holiday_calendar">Праздники Китая</string>
+    <string name="holiday_calendar_about">Выходные и переносы рабочих дней по официальному календарю</string>
+    <string name="language">Язык</string>
+    <string name="language_system">Как в системе</string>
+    <string name="general">Основные</string>
+
+    <!-- Rules and labels -->
+    <string name="list_comma">", "</string>
+    <string name="sentence_gap">" "</string>
+    <string name="every_hour">Каждый час</string>
+    <string name="every_day">Каждый день</string>
+    <string name="every_week">Каждую неделю</string>
+    <string name="every_month">Каждый месяц</string>
+    <string name="every_year">Каждый год</string>
+    <plurals name="every_n_minutes">
+        <item quantity="one">Каждую %1$d минуту</item>
+        <item quantity="few">Каждые %1$d минуты</item>
+        <item quantity="many">Каждые %1$d минут</item>
+        <item quantity="other">Каждые %1$d минуты</item>
+    </plurals>
+    <plurals name="every_n_hours">
+        <item quantity="one">Каждые %1$d час</item>
+        <item quantity="few">Каждые %1$d часа</item>
+        <item quantity="many">Каждые %1$d часов</item>
+        <item quantity="other">Каждые %1$d часа</item>
+    </plurals>
+    <plurals name="every_n_days">
+        <item quantity="one">Каждые %1$d день</item>
+        <item quantity="few">Каждые %1$d дня</item>
+        <item quantity="many">Каждые %1$d дней</item>
+        <item quantity="other">Каждые %1$d дня</item>
+    </plurals>
+    <plurals name="every_n_weeks">
+        <item quantity="one">Каждые %1$d неделю</item>
+        <item quantity="few">Каждые %1$d недели</item>
+        <item quantity="many">Каждые %1$d недель</item>
+        <item quantity="other">Каждые %1$d недели</item>
+    </plurals>
+    <plurals name="every_n_months">
+        <item quantity="one">Каждые %1$d месяц</item>
+        <item quantity="few">Каждые %1$d месяца</item>
+        <item quantity="many">Каждые %1$d месяцев</item>
+        <item quantity="other">Каждые %1$d месяца</item>
+    </plurals>
+    <plurals name="every_n_years">
+        <item quantity="one">Каждые %1$d год</item>
+        <item quantity="few">Каждые %1$d года</item>
+        <item quantity="many">Каждые %1$d лет</item>
+        <item quantity="other">Каждые %1$d года</item>
+    </plurals>
+    <string name="every_workday">По будням</string>
+    <string name="every_day_off">По выходным</string>
+    <string name="every_weekend">По сб и вс</string>
+    <string name="every_week_on">Еженедельно: %1$s</string>
+    <string name="n_weeks_on">%1$s: %2$s</string>
+    <string name="month_on">%1$s: %2$s</string>
+    <string name="month_day">%1$s-го</string>
+    <string name="month_last_day">последний день</string>
+    <string name="nth_first">%1$s № 1</string>
+    <string name="nth_second">%1$s № 2</string>
+    <string name="nth_third">%1$s № 3</string>
+    <string name="nth_fourth">%1$s № 4</string>
+    <string name="nth_fifth">%1$s № 5</string>
+    <string name="nth_last">посл. %1$s</string>
+    <string name="only_on">только %1$s</string>
+    <string name="day_range">%1$s–%2$s</string>
+    <string name="except_skip">кроме %1$s</string>
+    <string name="except_later">вместо %1$s — позже</string>
+    <string name="except_earlier">вместо %1$s — раньше</string>
+    <string name="except_workdays">будней</string>
+    <string name="except_days_off">выходных</string>
+    <string name="except_holidays">праздников</string>
+    <string name="part_morning">раннее утро</string>
+    <string name="part_forenoon">утро</string>
+    <string name="part_afternoon">день</string>
+    <string name="part_evening">вечер</string>
+    <string name="day_and_part">%1$s, %2$s</string>
+    <string name="fig_punctual">Вовремя</string>
+    <string name="fig_punctual_about">Доля задач со временем, сделанных в тот же день и не позже чем через 30 минут после планового конца. Если длительность не указана, берётся 30 минут.</string>
+    <string name="fig_must">Сделано обязательных</string>
+    <string name="fig_must_about">Сколько обязательных задач в итоге сделано, включая сделанные позже.</string>
+    <string name="fig_full">Без пропусков</string>
+    <string name="fig_full_about">Сколько дней подряд без единого пропуска. Дни без планов не считаются и серию не прерывают.</string>
+    <string name="fig_delay">Среднее опоздание</string>
+    <string name="fig_delay_about">На сколько в среднем опоздали задачи, сделанные не вовремя.</string>
+    <string name="fig_focus">Фокус</string>
+    <string name="fig_focus_about">Все сеансы фокуса вместе. Сеансы короче 3 минут не считаются.</string>
+    <string name="fig_nights">Телефон ночью</string>
+    <string name="fig_nights_about">Во время сна телефон блокируется после каждой минуты с включённым экраном. Здесь видно, сколько раз это было.</string>
+    <string name="fig_moved">Перенесено</string>
+    <string name="fig_moved_about">Сколько раз задачи сдвигали до наступления их дня. Это не пропуск. Если перенести задачу уже после её дня, тот день останется пропуском.</string>
+    <string name="fig_leave">Оправдано</string>
+    <string name="fig_leave_about">Задачи, отменённые на один раз или оправданные потом. На долю пропусков не влияют.</string>
+    <string name="apps_fun">Развлечения</string>
+    <string name="apps_study">Учёба</string>
+    <string name="apps_other">Прочее</string>
+    <string name="tree_camphor">лавр</string>
+    <string name="tree_cherry">сакура</string>
+    <string name="tree_maple">клён</string>
+    <string name="tree_ginkgo">гинкго</string>
+    <string name="csv_date">Дата</string>
+    <string name="csv_weekday">День недели</string>
+    <string name="csv_time">Время</string>
+    <string name="csv_task">Задача</string>
+    <string name="csv_result">Результат</string>
+    <string name="csv_must">Обязательное</string>
+    <string name="csv_done_at">Когда сделано</string>
+    <string name="csv_late">Опоздание (мин)</string>
+    <string name="tip_flight">Собери документы и зарегистрируйся заранее.</string>
+    <string name="tip_train">Собери документы и оставь время на дорогу.</string>
+    <string name="tip_exam">Сначала собери всё нужное.</string>
+    <string name="tip_deadline">Если начать сейчас, времени хватит.</string>
+    <string name="tip_appointment">Проверь, сколько занимает дорога.</string>
+    <string name="tip_meeting">Открой заранее всё, что понадобится.</string>
+    <string name="tip_other">Пора заканчивать и переключаться.</string>
+    <string name="holiday_new_year">Новый год</string>
+    <string name="holiday_spring">Праздник весны</string>
+    <string name="holiday_qingming">Цинмин</string>
+    <string name="holiday_labour">День труда</string>
+    <string name="holiday_dragon_boat">Праздник драконьих лодок</string>
+    <string name="holiday_mid_autumn">Праздник середины осени</string>
+    <string name="holiday_national">День образования КНР</string>
+
+    <!-- Extra -->
+    <string name="reminders_title">Напоминания</string>
+    <string name="filter_repeating">С повтором</string>
+    <string name="today_short">Сег.</string>
+    <string name="tonight_short">Сег.</string>
+    <string name="sort_rate">Доля</string>
+</resources>

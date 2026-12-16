@@ -1,5 +1,6 @@
 package moe.ouom.kantodo.ui.stats
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -8,28 +9,38 @@ import androidx.compose.runtime.setValue
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.Attendance
 import moe.ouom.kantodo.core.DayPart
 import moe.ouom.kantodo.core.Entry
 import moe.ouom.kantodo.core.Fix
 import moe.ouom.kantodo.core.Outcome
 import moe.ouom.kantodo.core.Period
+import moe.ouom.kantodo.text.str
 
 /** 顶部图表的内容。 */
-enum class Metric(val label: String) { ATTEND("考勤"), FOCUS("专注"), NIGHT("睡眠"), USE("应用") }
+enum class Metric(@param:StringRes private val name_: Int) {
+    ATTEND(R.string.metric_attend), FOCUS(R.string.tab_focus), NIGHT(R.string.tab_sleep), USE(R.string.apps);
 
-enum class Section(val label: String) { VIEW("总览"), ITEMS("每件事"), RECORDS("记录") }
+    val label: String get() = str(name_)
+}
+
+enum class Section(@param:StringRes private val name_: Int) {
+    VIEW(R.string.overview), ITEMS(R.string.section_items), RECORDS(R.string.section_records);
+
+    val label: String get() = str(name_)
+}
 
 /** 任务范围。 */
 sealed interface Scope {
     val label: String
 
     data object All : Scope {
-        override val label = "全部事项"
+        override val label get() = str(R.string.scope_all)
     }
 
     data object Must : Scope {
-        override val label = "只看必做"
+        override val label get() = str(R.string.scope_must)
     }
 
     data class Tag(val name: String) : Scope {
@@ -39,8 +50,10 @@ sealed interface Scope {
     data class Item(val series: String, override val label: String) : Scope
 }
 
-enum class Kind(val label: String) {
-    ALL("全部"), MISSED("缺勤"), LATE("补做"), TARDY("拖过点"), LEAVE("请假"), MOVED("改期"), ON_TIME("按时");
+enum class Kind(@param:StringRes private val name_: Int) {
+    ALL(R.string.kind_all), MISSED(R.string.missed), LATE(R.string.made_up), TARDY(R.string.kind_tardy), LEAVE(R.string.excused), MOVED(R.string.moved), ON_TIME(R.string.on_time);
+
+    val label: String get() = str(name_)
 
     fun test(e: Entry): Boolean = when (this) {
         ALL -> true
@@ -53,7 +66,11 @@ enum class Kind(val label: String) {
     }
 }
 
-enum class Sort(val label: String) { NAME("事项"), DUE("该做"), MISSED("缺勤"), RATE("缺勤率"), STREAK("连续") }
+enum class Sort(@param:StringRes private val name_: Int) {
+    NAME(R.string.sort_name), DUE(R.string.sort_due), MISSED(R.string.missed), RATE(R.string.sort_rate), STREAK(R.string.sort_streak);
+
+    val label: String get() = str(name_)
+}
 
 enum class StatsSheet { PERIOD, SCOPE, GOAL, FIGURES, MORE, NIGHT, NEED, LIMIT, APP, ARCHIVE }
 

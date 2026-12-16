@@ -27,14 +27,25 @@ data class ParsedTask(
     /** 期限，如“周五前”。 */
     val deadline: Boolean = false,
     val hits: List<Hit> = emptyList(),
+    /** 一句话里写了好几个时间，如“早上七点和晚上七点”，这里是后面几个。 */
+    val also: List<LocalDateTime> = emptyList(),
 )
 
 /**
  * 规则匹配，不确定的内容留在标题里。
  */
 object QuickAdd {
-    fun parse(input: String, now: LocalDateTime, sleep: SleepWindow? = null, ignored: Set<String> = emptySet()): ParsedTask =
-        Parser(input, now, sleep, ignored).run()
+    /** 按文字和界面语言挑几种语言各试一遍，取认出最多的。 */
+    fun parse(input: String, now: LocalDateTime, sleep: SleepWindow? = null, ignored: Set<String> = emptySet()): ParsedTask {
+        val tongues = Tongue.candidates(input)
+        fun read(t: Tongue?, skip: Set<String>) = (if (t == null) Parser(input, now, sleep, skip) else WorldParser(t, input, now, sleep, skip)).run()
+        if (tongues.size == 1) return read(tongues[0], ignored)
+        val (tongue, best) = tongues.map { it to read(it, emptySet()) }.maxBy { (_, p) -> p.hits.sumOf { h -> h.text.sumOf(::weight) } }
+        return if (ignored.isEmpty()) best else read(tongue, ignored)
+    }
+
+    /** 汉字、假名和谚文一个字抵三个字母。 */
+    private fun weight(c: Char): Int = if (!c.isLetterOrDigit()) 0 else if (c >= '\u3040') 3 else 1
 
     private val bullet = Regex("^\\s*(?:[-*•·●○□☐▢◦]|\\[ ?]|\\d{1,2}[.、)）](?!\\d))\\s*")
     private val finished = Regex("^\\s*(?:[-*]\\s*)?(?:\\[[xX]]|[☑✓✔✅])")
@@ -59,41 +70,30 @@ object QuickAdd {
 
     /** 只写了钟点时，上下午按标题行的日期重新判断。 */
     private fun forDay(line: String, day: LocalDate, now: LocalDateTime, sleep: SleepWindow?): LocalTime? =
-        parse("${day.year}年${day.monthValue}月${day.dayOfMonth}日 $line", now, sleep).time
+        parse("$day $line", now, sleep).time
 
     /** 导出成一行文字，保证能被 [parse] 还原。 */
     fun format(task: Task, today: LocalDate): String = buildList {
+        val say = Phrases.current
         val date = task.date
         val rule = task.repeat
         if (rule != null) {
-            if (date != null) add(dateText(date, today) + "起")
-            add(rule.text)
-            if (rule.intraday) add("%02d:%02d到%02d:%02d".format(rule.from.hour, rule.from.minute, rule.to.hour, rule.to.minute))
-            rule.until?.let { add("到" + dateText(it, today)) }
+            if (date != null) add(say.starting(say.date(date, today)))
+            add(say.repeat(rule, today))
         } else if (date != null) {
-            add(dateText(date, today))
+            add(say.date(date, today))
         }
         if (rule?.intraday != true) task.time?.let { add("%02d:%02d".format(it.hour, it.minute)) }
         val plain = parse(task.title, LocalDateTime.of(today, LocalTime.NOON))
-        add(if (plain.title == task.title && plain.hits.isEmpty()) task.title else "「${task.title}」")
-        task.durationMin?.let { add("${it}分钟") }
-        task.alerts?.let { a -> add(if (a.isEmpty()) "不用提醒" else a.joinToString("和") { Lead.phrase(it) } + "提醒") }
+        add(if (plain.title == task.title && plain.hits.isEmpty()) task.title else say.quote(task.title))
+        task.durationMin?.let { add(say.minutes(it)) }
+        task.alerts?.let { add(say.alerts(it)) }
         task.tags.forEach { add("#$it") }
-        when (task.priority) {
-            Priority.HIGH -> add("!高")
-            Priority.MEDIUM -> add("!中")
-            Priority.LOW -> add("!低")
-            Priority.NONE -> Unit
-        }
-        if (task.must) add("必做")
-        if (task.firstStep.isNotEmpty()) add("第一步：${task.firstStep}")
-        if (task.note.isNotEmpty()) add("备注：${task.note.replace('\n', ' ')}")
+        if (task.priority != Priority.NONE) add("!" + say.priority(task.priority))
+        if (task.must) add(say.must)
+        if (task.firstStep.isNotEmpty()) add(say.step(task.firstStep))
+        if (task.note.isNotEmpty()) add(say.note(task.note.replace('\n', ' ')))
     }.joinToString(" ")
-
-    private fun dateText(date: LocalDate, today: LocalDate): String {
-        val short = "${date.monthValue}月${date.dayOfMonth}日"
-        return if (date >= today && date < today.plusYears(1)) short else "${date.year}年$short"
-    }
 
     /** 1 到 999，阿拉伯数字或中文。 */
     internal fun number(s: String): Int? {
@@ -133,32 +133,54 @@ private const val COUNTERS = "[次回遍个篇本顿节场份张道只条杯件]
 
 private data class Clock(val time: LocalTime, val dayShift: Int = 0)
 
-private class Parser(private val raw: String, private val now: LocalDateTime, private val sleep: SleepWindow?, ignored: Set<String>) {
-    private val today = now.toLocalDate()
-    private val s = StringBuilder(normalize(raw))
-    private val hits = mutableListOf<Hit>()
+/**
+ * 中文的识别，其他语言见 [WorldParser]。
+ *
+ * [normal] 把原文归一化，长度不变；[loose] 里的空格只是打字习惯，识别前先收掉；[guards] 匹配到的内容不参与识别。
+ */
+internal open class Parser(
+    private val source: String,
+    protected val now: LocalDateTime,
+    private val sleep: SleepWindow?,
+    ignored: Set<String>,
+    private val normal: (String) -> String = ::normalize,
+    guards: List<Regex> = listOf(link, quoted, version),
+    loose: List<Regex> = looseSpaces,
+) {
+    /** 收掉空格后每个字在 [source] 里的位置。 */
+    private val places: IntArray = loose.fold(source.indices.toList()) { kept, re ->
+        val x = normal(String(CharArray(kept.size) { source[kept[it]] }))
+        val drop = re.findAll(x).flatMap { it.range }.filter { x[it] == ' ' }.toSet()
+        if (drop.isEmpty()) kept else kept.filterIndexed { i, _ -> i !in drop }
+    }.toIntArray()
+    protected val raw = String(CharArray(places.size) { source[places[it]] })
+    private val plain = normal(raw).let { if (loose === looseSpaces) numerals(it) else it }
+    protected val today: LocalDate = now.toLocalDate()
+    protected val s = StringBuilder(plain)
+    protected val hits = mutableListOf<Hit>()
 
     // 匹配结果是惰性读取的，先取快照
-    private val view: String get() = s.toString()
+    protected val view: String get() = s.toString()
 
-    private var date: LocalDate? = null
-    private var period = ""
-    private var time: LocalTime? = null
-    private var minutes: Int? = null
-    private var repeat: Repeat? = null
-    private var timesLimit: Int? = null
-    private var alerts: List<Int>? = null
-    private var deadline = false
+    protected var date: LocalDate? = null
+    protected var period = ""
+    protected var time: LocalTime? = null
+    protected var minutes: Int? = null
+    protected var repeat: Repeat? = null
+    protected var timesLimit: Int? = null
+    protected var alerts: List<Int>? = null
+    protected var deadline = false
 
     init {
         // 链接、引号和版本号里的数字不是时间
-        for (re in listOf(link, quoted, version)) for (m in re.findAll(s.toString()).toList()) keep(m.range)
+        for (re in guards) for (m in re.findAll(s.toString()).toList()) keep(m.range)
         for (phrase in ignored) {
             if (phrase.isBlank()) continue
-            var i = raw.indexOf(phrase)
+            var i = source.indexOf(phrase)
             while (i >= 0) {
-                keep(i until i + phrase.length)
-                i = raw.indexOf(phrase, i + phrase.length)
+                val end = i + phrase.length
+                for (k in places.indices) if (places[k] in i until end) keep(k..k)
+                i = source.indexOf(phrase, end)
             }
         }
     }
@@ -166,7 +188,31 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
     fun run(): ParsedTask {
         val tags = all(tag, HitKind.TAG).map { raw.substring(it.groups[1]!!.range) }.distinct()
         val priority = takePriority()
-        val must = take(must, HitKind.MUST) != null
+        val must = take(mustWords, HitKind.MUST) != null
+        read()
+        val note = tail(noteWords, HitKind.NOTE)
+        val step = tail(stepWords, HitKind.STEP)
+        val title = title()
+        settle(title)
+        return ParsedTask(
+            title, date, time, minutes, tags, priority, repeat, alerts, must, step, note, deadline,
+            hits.sortedBy { it.range.first }.map { h -> (places[h.range.first]..places[h.range.last]).let { Hit(h.kind, it, source.substring(it)) } },
+            also,
+        )
+    }
+
+    /** 标题和备注里保留原来的空格。 */
+    private fun StringBuilder.add(i: Int, after: Int) {
+        if (after >= 0 && i == after + 1 && places[i] > places[after] + 1) append(' ')
+        append(raw[i])
+    }
+
+    protected open val mustWords: Regex get() = must
+    protected open val noteWords: Regex get() = note
+    protected open val stepWords: Regex get() = step
+
+    /** 识别日期、时间、重复和提醒，顺序有讲究：先认出的不再参与后面的匹配。 */
+    protected open fun read() {
         val dayRules = holdDayRules()
         takeAlerts()
         takeRelativeTime()
@@ -177,34 +223,26 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
         if (date == null) takeDate()
         takeDuration()
         takeTime()
-        val note = tail(note, HitKind.NOTE)
-        val step = tail(step, HitKind.STEP)
-        val title = title()
-        settle(title)
-        return ParsedTask(
-            title, date, time, minutes, tags, priority, repeat, alerts, must, step, note, deadline,
-            hits.sortedBy { it.range.first },
-        )
     }
 
-    private fun keep(r: IntRange) = fill(r, KEEP)
+    protected fun keep(r: IntRange) = fill(r, KEEP)
     private fun fill(r: IntRange, c: Char) = r.forEach { if (s[it] != TAKEN) s.setCharAt(it, c) }
 
-    private fun mark(r: IntRange, kind: HitKind) {
+    protected fun mark(r: IntRange, kind: HitKind) {
         var a = r.first
         var b = r.last
-        while (a < b && (raw[a].isWhitespace() || raw[a] in "，,")) a++
-        while (b > a && (raw[b].isWhitespace() || raw[b] in "，,")) b--
+        while (a < b && (raw[a].isWhitespace() || raw[a] in "，,、")) a++
+        while (b > a && (raw[b].isWhitespace() || raw[b] in "，,、")) b--
         hits += Hit(kind, a..b, raw.substring(a, b + 1))
         fill(a..b, TAKEN)
     }
 
-    private fun take(re: Regex, kind: HitKind): MatchResult? = re.find(view)?.also { mark(it.range, kind) }
-    private fun all(re: Regex, kind: HitKind): List<MatchResult> = generateSequence { take(re, kind) }.toList()
+    protected fun take(re: Regex, kind: HitKind): MatchResult? = re.find(view)?.also { mark(it.range, kind) }
+    protected fun all(re: Regex, kind: HitKind): List<MatchResult> = generateSequence { take(re, kind) }.toList()
     private fun MatchResult.g(i: Int) = groups[i]?.value.orEmpty()
     private fun num(x: String): Int? = QuickAdd.number(x)
 
-    private fun takePriority(): Priority {
+    protected open fun takePriority(): Priority {
         val m = take(priority, HitKind.PRIORITY) ?: return if (take(urgent, HitKind.PRIORITY) != null) Priority.HIGH else Priority.NONE
         return when {
             m.g(1) == "高" || m.value.trim() == "!!!" -> Priority.HIGH
@@ -228,6 +266,13 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
 
     /** “2小时后”“半小时后”。 */
     private fun takeRelativeTime() {
+        soon.find(view)?.let { m ->
+            mark(m.range, HitKind.TIME)
+            val at = now.withSecond(0).withNano(0).plusMinutes(SOON)
+            date = at.toLocalDate()
+            time = at.toLocalTime()
+            return
+        }
         val m = relative.find(view) ?: return
         val span = spanMinutes(m.g(1).ifEmpty { m.g(2) }) ?: return
         if (m.value.endsWith("内")) deadline = true
@@ -241,7 +286,9 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
         fun days(x: String) = x.filter { it in "一二三四五六日天" }.map(::weekday).toSet()
         fun use(m: MatchResult, r: Repeat?): Boolean {
             if (r == null) return false
-            mark(m.range.first..(once.matchAt(view, m.range.last + 1)?.range?.last ?: m.range.last), HitKind.REPEAT)
+            val lead = m.range.first - 1
+            val start = if (lead >= 0 && s[lead] in "从在" && (lead == 0 || s[lead - 1] in " ,请")) lead else m.range.first
+            mark(start..(once.matchAt(view, m.range.last + 1)?.range?.last ?: m.range.last), HitKind.REPEAT)
             repeat = r
             return true
         }
@@ -349,6 +396,7 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
     /** “工作日每两小时喝水”：前半句已识别为重复，后半句才是间隔。 */
     private fun takeHourlyWithin() {
         val days = repeat!!
+        if (days.intraday) take(daily, HitKind.REPEAT)
         if (days.every != 1 || days.unit != RepeatUnit.DAY && days.unit != RepeatUnit.WEEK) return
         val m = hourly.find(view) ?: return
         val minutes = hourlyMinutes(m)?.takeIf { it in 5..720 } ?: return
@@ -358,8 +406,8 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
 
     private fun hourlyMinutes(m: MatchResult): Int? = if (m.g(3).isNotEmpty()) num(m.g(3)) else spanMinutes(m.g(1).ifEmpty { "1" } + m.g(2))
 
-    private enum class Mode { OUT, ONLY, LATER, EARLIER }
-    private class DayRule(val mode: Mode, val what: String, val range: IntRange)
+    protected enum class Mode { OUT, ONLY, LATER, EARLIER }
+    protected class DayRule(val mode: Mode, val what: String, val range: IntRange)
 
     /**
      * 先标记，等重复识别完再处理。
@@ -383,14 +431,13 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
         return found
     }
 
-    private fun applyDayRules(rules: List<DayRule>) {
+    protected fun applyDayRules(rules: List<DayRule>) {
         for (d in rules) {
             val alone = repeat == null && date == null
             // 只写“只在工作日”时视为每天
             val base = repeat ?: Repeat(RepeatUnit.DAY).takeIf { alone && (d.mode == Mode.ONLY || d.mode == Mode.OUT && s.getOrElse(d.range.last + 1) { ' ' } in " ,$TAKEN") }
             val next = base?.let { limit(it, d) }?.takeIf { repeat != null || it.except == Except.REST || it.except == Except.WORKDAY }
             if (next == null) {
-                val plain = normalize(raw)
                 d.range.forEach { if (s[it] == KEEP) s.setCharAt(it, plain[it]) }
                 continue
             }
@@ -589,20 +636,47 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
             if (second != null && setRange(spec, second.first, range.first..second.second.last)) return
         }
         pending = spec
+        if (spec.period.isEmpty() && !spec.literal && period.isEmpty()) laterPeriod()
         val tail = timeTail.matchAt(view, range.last + 1)
         if (tail != null) deadline = true
-        mark(withPrefix(range.first..(tail?.range?.last ?: range.last)), HitKind.TIME)
+        val about = tail ?: aboutThen.matchAt(view, range.last + 1)
+        mark(withPrefix(range.first..(about?.range?.last ?: range.last)), HitKind.TIME)
+        if (tail == null) moreTimes(about?.range?.last ?: range.last, listedBy) { specs(strict = false) }
+    }
+
+    /** 紧跟在后面的其他时间。 */
+    protected fun moreTimes(from: Int, separator: Regex, specs: () -> List<Pair<Spec, IntRange>>) {
+        var end = from
+        while (more.size < MAX_TIMES - 1) {
+            val sep = separator.matchAt(view, end + 1) ?: return
+            val next = specs().filter { it.second.first == sep.range.last + 1 }.maxByOrNull { it.second.last } ?: return
+            // 只隔一个空格时，两个都得是 8:00 这样的写法
+            if (sep.value.isBlank() && !(next.first.colon && pending?.colon == true)) return
+            val first = more.lastOrNull() ?: pending
+            more += next.first.let { if (it.period.isEmpty() && !it.literal && it.hour != 12 && first != null) Spec(first.period, it.hour, it.minute, false, it.colon) else it }
+            mark(end + 1..next.second.last, HitKind.TIME)
+            end = next.second.last
+        }
+    }
+
+    /** “8 点出门，明天早上”：时段写在日期后面。 */
+    private fun laterPeriod() {
+        val m = bare.findAll(view).firstOrNull { x -> hits.any { it.range.last == x.range.first - 1 && it.kind == HitKind.DATE } } ?: return
+        period = m.g(1)
+        mark(m.range, HitKind.TIME)
     }
 
     /** 原文里的时刻，上下午待标题确定后再判断。 */
-    private class Spec(val period: String, val hour: Int, val minute: Int, val literal: Boolean, val colon: Boolean = false)
+    protected class Spec(val period: String, val hour: Int, val minute: Int, val literal: Boolean, val colon: Boolean = false)
 
-    private var pending: Spec? = null
-    private var pendingEnd: Spec? = null
+    protected var pending: Spec? = null
+    protected var pendingEnd: Spec? = null
+    private val more = mutableListOf<Spec>()
+    private var also: List<LocalDateTime> = emptyList()
 
     private fun withPrefix(r: IntRange) = if (r.first > 0 && s[r.first - 1] in "从在于") r.first - 1..r.last else r
 
-    private fun setRange(a: Spec, b: Spec, r: IntRange): Boolean {
+    protected fun setRange(a: Spec, b: Spec, r: IntRange): Boolean {
         if (a.hour > 24 || b.hour > 24) return false
         // 课程表里的 8:00-9:40 固定为早上
         pending = if (a.colon && a.hour >= 6) Spec(a.period, a.hour, a.minute, true) else a
@@ -619,10 +693,24 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
             val p = m.g(1).ifEmpty { when (m.g(4)) { "pm" -> "下午"; "am" -> "上午"; else -> "" } }
             add(Spec(p, h, min, m.g(2).length == 2, colon = true) to m.range)
         }
+        for (m in spacedClock.findAll(view)) {
+            val h = m.g(2).toInt().takeIf { it in 1..23 } ?: continue
+            if (m.g(1).isEmpty() && m.g(4).isEmpty()) continue
+            add(Spec(m.g(1), h, m.g(3).toInt(), m.g(2).length == 2, colon = true) to (m.range.first..m.groups[3]!!.range.last))
+        }
         for (m in amPm.findAll(view)) {
             val h = m.g(1).toInt().takeIf { it in 1..12 } ?: continue
             val pm = m.g(2) == "pm"
             add(Spec("", if (pm) h % 12 + 12 else h % 12, 0, true) to m.range)
+        }
+        for (m in shortOf.findAll(view)) {
+            val h = num(m.g(3).ifEmpty { m.g(4) })?.takeIf { it in 1..24 } ?: continue
+            val less = m.g(2).ifEmpty { m.g(5) }.let { if (it == "一刻") 15 else num(it) }?.takeIf { it in 1..59 } ?: continue
+            add(Spec(m.g(1), if (h == 1) 12 else h - 1, 60 - less, h > 13) to m.range)
+        }
+        for (m in pastHour.findAll(view)) {
+            val h = num(m.g(2))?.takeIf { it <= 24 } ?: continue
+            add(Spec(m.g(1), h, num(m.g(3))?.takeIf { it in 1..59 } ?: continue, h > 12) to m.range)
         }
         for (m in atNine.findAll(view)) add(Spec("", m.g(1).toInt().takeIf { it in 1..23 } ?: continue, 0, false) to m.range)
         for (m in earlyEight.findAll(view)) add(Spec(if (m.g(1) == "早") "早上" else "晚上", num(m.g(2)) ?: continue, 0, false) to m.range)
@@ -638,11 +726,14 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
             }
             if (!strict || isClock(m)) add(Spec(m.g(1), h, min, h == 0 || h > 12 || m.g(2).startsWith("0")) to m.range)
         }
-    }.sortedBy { it.second.first }
+    }.sortedWith(compareBy<Pair<Spec, IntRange>> { it.second.first }.thenByDescending { it.second.last })
 
     /** “学一点”“讲两点意见”不是时间：只有中文数字且无上下午和分钟时，前面必须紧跟日期或重复。 */
     private fun isClock(m: MatchResult): Boolean {
-        if (m.g(1).isNotEmpty() || m.g(2)[0].isDigit() || m.g(3).isNotEmpty()) return true
+        if (m.g(1).isNotEmpty() || m.g(3).isNotEmpty()) return true
+        if (askNext.matchAt(view, m.range.last + 1) != null || m.value == "零点") return true
+        // “买 3 点水果”“写 2 点建议”
+        if (m.g(2)[0].isDigit()) return amount.find(view.substring(0, m.range.first)) == null || view.getOrElse(m.range.last + 1) { ' ' } !in '\u4e00'..'\u9fff'
         if (m.value.endsWith("时")) return false
         var i = m.range.first - 1
         while (i >= 0 && s[i] in " ,") i--
@@ -661,6 +752,11 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
             period = m.g(1)
             mark(m.range, HitKind.TIME)
         }
+        timeFromPeriod()
+    }
+
+    /** 只知道时段时取一个常用的钟点。 */
+    protected fun timeFromPeriod() {
         if (period.isEmpty()) return
         val bed = sleep?.bed
         val at = when (period) {
@@ -704,6 +800,12 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
         }
         val t = time
         val rule = repeat
+        if (t != null && rule?.intraday != true) also = more.map { resolve(it, title) }.mapNotNull { c ->
+            val passed = date == null && c.time <= now.toLocalTime()
+            val from = (date ?: today).plusDays(if (passed) 1 else 0)
+            val on = if (rule == null) from.plusDays(c.dayShift.toLong()) else rule.anchoredTo(from).firstOnOrAfter(from)
+            on.atTime(c.time).takeIf { c.time != t }
+        }.distinct()
         if (rule != null) {
             val limit = rule.until
             var from = date ?: today
@@ -750,7 +852,7 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
             "" -> when {
                 h == 0 || h > 12 -> at(h)
                 h in 4..11 && nightWords.containsMatchIn(title) -> at(h + 12)
-                h == 12 && "睡" in title -> at(24)
+                h == 12 && sleepWords.containsMatchIn(title) -> at(24)
                 morningWords.containsMatchIn(title) -> at(h)
                 repeat == null && (date == null || date == today) -> {
                     val same = LocalTime.of(h, p.minute)
@@ -772,7 +874,7 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
     private fun tail(re: Regex, kind: HitKind): String {
         val m = re.find(view) ?: return ""
         val body = m.groups[1]!!.range
-        val text = body.filter { s[it] != TAKEN }.map { raw[it] }.joinToString("").replace(spaces, " ").trim(' ', ',', '，', '。', ';', '；')
+        val text = buildString { var last = -1; for (i in body) if (s[i] != TAKEN) { add(i, last); last = i } }.replace(spaces, " ").trim(' ', ',', '，', '。', ';', '；')
         if (text.isEmpty()) return ""
         // 中间可能夹着时间，分段标记避免覆盖
         var a = -1
@@ -792,7 +894,8 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
         var i = 0
         while (i < s.length) {
             if (s[i] != TAKEN) {
-                out.append(raw[i++])
+                out.add(i, i - 1)
+                i++
                 continue
             }
             while (i < s.length && s[i] == TAKEN) i++
@@ -801,134 +904,213 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
             val right = raw.getOrNull(i)
             out.append(if (left != null && right != null && cjk(left) && cjk(right)) "" else " ")
         }
-        val plain = out.toString().replace(spaces, " ").trim()
-        var t = plain.replace(edgeEnd, "")
-        while (true) {
-            val n = t.replace(edgeStart, "").let { x -> if (hits.isEmpty()) x else x.replace(filler, "") }
-            if (n == t || n.isEmpty()) break
-            t = n
-        }
-        t = t.ifEmpty { plain.replace(edgeEnd, "").replace(edgeStart, "") }
-        if (t.none { it.isLetterOrDigit() } && hits.isNotEmpty() && t.length <= 2) return ""
-        return if (t.length > 2 && t.first() == '「' && t.indexOf('」') == t.lastIndex) t.substring(1, t.lastIndex) else t
+        return clean(out.toString().replace(spaces, " ").trim())
     }
 
-    private fun cjk(c: Char) = c in '\u4e00'..'\u9fff'
+    /** 去掉首尾的标点和“记得”“提醒我”。 */
+    protected open fun clean(plain: String): String {
+        var t = plain
+        var asked = false
+        fun cut(re: Regex) = re.find(normal(t))?.also { t = t.removeRange(it.range) }
+        if (hits.isEmpty()) {
+            cut(edgeEnd)
+            cut(edgeStart)
+            return unwrap(t.ifEmpty { plain })
+        }
+        // “帮我设一个……的提醒”只留中间
+        wrapped.matchEntire(normal(t))?.let { m -> t = t.substring((m.groups[1]!!.takeIf { it.value.isNotBlank() } ?: m.groups[2]!!).range) }
+        while (t.isNotEmpty()) {
+            val before = t
+            cut(edgeEnd)
+            cut(edgeStart)
+            if (cut(asking) != null) asked = true
+            cut(filler)
+            if (repeat != null) cut(always)
+            if (duty.containsMatchIn(normal(t))) {
+                t = t.drop(1).removeSuffix("了")
+                asked = true
+            }
+            if (asked) cut(particle)
+            if (t == before) break
+        }
+        if (t.isNotEmpty() && t.any { it.isLetterOrDigit() } || t.length > 2) return unwrap(t)
+        // 只说了“提醒我”，没说什么事
+        return if (plain.any { it.isLetterOrDigit() }) Txt.FIELD_ALERTS() else ""
+    }
 
-    private fun next(dow: DayOfWeek) = today.plusDays(Math.floorMod(dow.ordinal - today.dayOfWeek.ordinal, 7).toLong())
+    private fun unwrap(t: String): String {
+        return if (t.length > 2 && t.first() == '「' && t.indexOf('」') == t.lastIndex || hits.isNotEmpty() && t.length > 2 && t.first() in "“\"" && t.indexOfAny(charArrayOf('”', '"'), 1) == t.lastIndex) t.substring(1, t.lastIndex) else t
+    }
 
-    private fun day(y: Int, m: Int, d: Int): LocalDate? = try {
+    private fun cjk(c: Char) = c in '\u4e00'..'\u9fff' || c in '\u3040'..'\u30ff'
+
+    protected fun next(dow: DayOfWeek) = today.plusDays(Math.floorMod(dow.ordinal - today.dayOfWeek.ordinal, 7).toLong())
+
+    protected fun day(y: Int, m: Int, d: Int): LocalDate? = try {
         LocalDate.of(y, m, d)
     } catch (_: DateTimeException) {
         null
     }
 
     /** 未写年份时，已过的日期算明年。 */
-    private fun upcoming(m: Int, d: Int): LocalDate? = (0..4).firstNotNullOfOrNull { y -> day(today.year + y, m, d)?.takeIf { it >= today } }
+    protected fun upcoming(m: Int, d: Int): LocalDate? = (0..4).firstNotNullOfOrNull { y -> day(today.year + y, m, d)?.takeIf { it >= today } }
 
-    private companion object {
-        val spaces = Regex("\\s+")
+    companion object {
+        private val spaces = Regex("\\s+")
+
+        /** “提醒我”“叫我一声”。后面是别人时不算，如“提醒我妈”。 */
+        private const val ASK = "(?:(?:给|跟)我)?(?:提醒|通知|告诉|提示|叫醒|叫|喊|催)(?:一下|一声|下)?\\s*我(?!妈|爸|哥|姐|弟|妹|爷|奶|姥|外公|外婆|儿子|女儿|闺女|孩子|娃|老婆|老公|媳妇|对象|男朋友|女朋友|朋友|老板|老师|同事|同学|室友|家|们|的(?!时候))(?:\\s*(?:一下|一声))?"
+        /** “提醒我”前面常见的话。 */
+        private const val LEAD = "[你您就都要再请得]|的?时候|记得|麻烦|帮忙|以后|之后|一到|到点了?|到时候?|到时间了?|准时|按时|及时|务必|一定|响铃|弹窗|(?:给我)?(?:设置?|定|建|发|来|弹|加)(?:一?个|一[条项])?(?:提醒|通知|消息|闹钟|闹铃)"
+        private const val NUM = "零一二两三四五六七八九十"
+        private const val DIGIT = "[\\d零一二两三四五六七八九十百]"
+        private const val UNIT = "(?:点|时(?![间候代])|分(?![享别析组类])|刻(?!意)|号|日|月|年|周|星期|礼拜|天|个?半?个?(?:小时|钟头)|个(?:月|星期|礼拜)|h(?![a-z])|min)"
+
+        /** 这些位置的空格不影响意思：“5 点 30”“提醒 我”“每 周 一”。 */
+        private val looseSpaces = listOf(
+            Regex("(?<=$DIGIT) +(?=$UNIT)|(?<=\\d) +(?=: *[0-5]\\d(?!\\d))|(?<=\\d:|\\d :) +(?=[0-5]\\d(?!\\d))|(?<=半|个) +(?=个?(?:小时|钟头))"),
+            Regex("(?<=$DIGIT[点时]) +(?=(?:半(?!个|小时|天|年)|整|[一三]刻|(?:[0-5]\\d|零[一二三四五六七八九]|[二三四五]?十[一二三四五六七八九]?)(?:分(?!钟)|(?!\\d| *(?:$COUNTED|分|小时|h|min)))))"),
+            Regex("(?<=提醒|通知|告诉|叫|喊|催) +(?=我)|(?<=每) +(?=[\\d天日周星礼个月年隔一二两三四五六七八九十])|(?<=周|星期|礼拜) +(?=[一二三四五六日天末1-7](?![起直定下些个共般边]))|(?<=[下这本]) +(?=个?(?:周|星期|礼拜|月))|(?<=月) +(?=$DIGIT{1,3} *[号日])|(?<=年) +(?=$DIGIT{1,2} *月)|(?<=\\d[号日]) +(?=[、,和及] *\\d)|(?<=\\d[号日] ?[、,和及]) +(?=\\d)|(?<=月的) +(?=\\d)|(?<=[早晚]) +(?=上 ?[$NUM\\d])|(?<=[上中下]) +(?=午 ?[$NUM\\d])|(?<=小时|钟头) +(?=$DIGIT{1,3} *分)"),
+            Regex("(?<=分钟|小时|钟头|天|周|月|星期) +(?=(?:以|之)?[后前](?![\\u4e00-\\u9fff]*端))"),
+            Regex("$WK[一二三四五六日天1-7](?: +[一二三四五六日天1-7](?=$| |[早上中下晚凌每]))+"),
+        )
+        private val weekdayDigits = Regex("(?<=周|星期|礼拜)[1-7](?:(?:[、,和到-]|到周|-周)?[1-7])*(?![\\d:./点时个天次回遍分号月日年%小节场h])")
+        private val dottedClock = Regex("(?:$PERIOD)\\d{1,2}\\.(?=[0-5]\\d(?!\\d))")
+
+        /** “周3”写成“周三”，“下午5.30”写成“下午5:30”，长度不变。 */
+        private fun numerals(x: String): String = x
+            .replace(weekdayDigits) { m -> m.value.map { c -> if (c in '1'..'7') "一二三四五六日"[c - '1'] else c }.joinToString("") }
+            .replace(dottedClock) { m -> m.value.dropLast(1) + ":" }
+
         val link = Regex("(?:https?://|www\\.)\\S+|\\S+@\\S+\\.\\w+")
         val quoted = Regex("「[^」]*」|『[^』]*』|《[^》]*》|“[^”]*”|\"[^\"]*\"")
-        val version = Regex("(?i)(?<![\\w.])(?!\\d{4}\\.\\d{1,2}\\.\\d{1,2}(?!\\d))(?!(?<![^\\s])(?:1[0-2]|[1-9])\\.(?:[12]\\d|3[01])(?![\\d.]))v?\\d+\\.\\d+(?:\\.\\d+)*(?![\\d.]|\\s*个?(?:小时|h\\b|钟头))|(?<=第)$N(?=[章节课页讲集部期题回])")
+        private val version = Regex("(?i)(?<![\\w.])(?!\\d{4}\\.\\d{1,2}\\.\\d{1,2}(?!\\d))(?!(?<![^\\s])(?:1[0-2]|[1-9])\\.(?:[12]\\d|3[01])(?![\\d.]))v?\\d+\\.\\d+(?:\\.\\d+)*(?![\\d.]|\\s*个?(?:小时|h\\b|钟头))|(?<=第)$N(?=[章节课页讲集部期题回])")
 
-        val tag = Regex("#([^\\s#!,，。;；\uE000\uE001]+)")
-        val priority = Regex("!(高|中|低)(?:优先级?)?|!{2,3}(?=\\s|$)")
-        val urgent = Regex("(?<![^\\s\\[(【（])(?:紧急|重要|加急)(?=[\\s\\])】）:,]|$)")
-        val must = Regex("!?(?<![\\u4e00-\\u9fff])(?:今[天日]|当天)?必做(?![\\u4e00-\\u9fff])")
-        val note = Regex("(?:^|[\\s,;；。\uE000])(?:备注|附注)[: ]\\s*(.+)$")
-        val step = Regex("(?:^|[\\s,;；。\uE000])(?:第一步(?:是|先)?[: ]?|(?<=[,;；。])\\s*先(?=[\\u4e00-\\u9fff]))\\s*(.+)$")
+        private val tag = Regex("#([^\\s#!,，。;；\uE000\uE001]+)")
+        private val priority = Regex("!(高|中|低)(?:优先级?)?|!{2,3}(?=\\s|$)")
+        private val urgent = Regex("(?<![^\\s\\[(【（])(?:紧急|重要|加急)(?=[\\s\\])】）:,]|$)")
+        private val must = Regex("!?(?<![\\u4e00-\\u9fff])(?:今[天日]|当天)?必做(?![\\u4e00-\\u9fff])")
+        private val note = Regex("(?:^|[\\s,;；。\uE000])(?:备注|附注)[ :]\\s*(.+)$")
+        private val step = Regex("(?:^|[\\s,;；。\uE000])(?:第一步(?:是|先)?[ :]?|(?<=[,;；。])\\s*先(?=[\\u4e00-\\u9fff]))\\s*(.+)$")
 
-        const val SPAN = "(?:半个?(?:小时|钟头)|半天|一刻钟|三刻钟|(?:$N|\\d+\\.\\d+)\\s*(?:$HALF_UNIT(?:$N\\s*分钟?)?|分钟|分|天|周|个?星期|h|min))"
-        const val LENGTH = "(?:半个?(?:小时|钟头)|一刻钟|三刻钟|(?:$N|\\d+\\.\\d+)\\s*(?:$HALF_UNIT(?:$N\\s*分钟?)?|分钟|h|min))"
-        val spanRe = Regex(SPAN)
-        val ahead = Regex("提前\\s*(?:$SPAN|一晚)(?:\\s*[和、,及跟与]\\s*(?:提前)?\\s*$SPAN)*\\s*(?:提醒|通知|叫|告诉|喊)(?:一下|一声)?我?|提前\\s*$SPAN(?=$|[\\s,;；。\uE000])")
-        val before = Regex("(?:$SPAN[和、,及跟与]?)*(?:$SPAN\\s*(?:以|之)?前|(?:前一天|前一晚|头天)(?:晚上?)?)(?:[和、,及跟与]\\s*(?:提前)?$SPAN(?:(?:以|之)?前)?)*\\s*(?:提醒|通知|叫)(?:一下|一声)?我?")
-        val eve = Regex("(?<!提)前一天|前一晚|提前一晚|头天")
-        val noAlert = Regex("(?:不用|不要|无需|不必|不需要|别)\\s*(?:提前)?\\s*(?:提醒|通知)我?|(?:不用|不要|无需|不必|不需要|别|不)\\s*提前(?=$|[\\s,，;；。\uE000])")
-        val relative = Regex("(?:再?过\\s*)?($LENGTH)\\s*(?:$AFTER|(?:以|之)?内)|再?过\\s*($LENGTH)")
+        private const val SPAN = "(?:半个?(?:小时|钟头)|半天|一刻钟|三刻钟|(?:$N|\\d+\\.\\d+)\\s*(?:$HALF_UNIT(?:$N\\s*分钟?)?|分钟|分|天|周|个?星期|h|min))"
+        private const val LENGTH = "(?:半个?(?:小时|钟头)|一刻钟|三刻钟|(?:$N|\\d+\\.\\d+)\\s*(?:$HALF_UNIT(?:$N\\s*分钟?)?|分钟|h|min))"
+        private val spanRe = Regex(SPAN)
+        private val ahead = Regex("提前\\s*(?:$SPAN|一晚)(?:\\s*[和、,及跟与]\\s*(?:提前)?\\s*$SPAN)*\\s*(?:提醒|通知|叫|告诉|喊)(?:一下|一声)?我?|提前\\s*$SPAN(?=$|[\\s,;；。\uE000])")
+        private val before = Regex("(?:$SPAN[和、,及跟与]?)*(?:$SPAN\\s*(?:以|之)?前|(?:前一天|前一晚|头天)(?:晚上?)?)(?:[和、,及跟与]\\s*(?:提前)?$SPAN(?:(?:以|之)?前)?)*\\s*(?:提醒|通知|叫)(?:一下|一声)?我?")
+        private val eve = Regex("(?<!提)前一天|前一晚|提前一晚|头天")
+        private val noAlert = Regex("(?:不用|不要|无需|不必|不需要|别)\\s*(?:提前)?\\s*(?:提醒|通知)我?|(?:不用|不要|无需|不必|不需要|别|不)\\s*提前(?=$|[\\s,，;；。\uE000])")
+        /** “等会儿提醒我”：没有说多久，按半小时算。 */
+        private const val SOON = 30L
+        private val soon = Regex("(?:(?:等|待|过)(?:一?会儿?|一下)|一会儿?)(?:$AFTER)?\\s*(?=$ASK)|(?<=提醒我|通知我|叫我|喊我)\\s*(?:(?:等|待|过)一?会儿?|一会儿?)(?:$AFTER)?")
+        private val relative = Regex("(?:再?过\\s*)?($LENGTH)\\s*(?:$AFTER|(?:以|之)?内)|再?过\\s*($LENGTH)")
 
-        val workday = Regex("(?:每个?|每逢)(?:法定)?(?:工作日|上班日)(?![志程常记报])|(?<![个天\\d$N])(?:法定)?工作日(?![内后前志程常记报])(?:每天)?")
-        val restDay = Regex("(?:每个?|每逢)(?:法定)?(?:休息日|非工作日)|(?<![\\u4e00-\\u9fff])(?:法定)?(?:休息日|非工作日)(?![内后前的安表程])(?:每天)?")
+        private val workday = Regex("(?:每个?|每逢)(?:法定)?(?:工作日|上班日)(?![志程常报]|记(?![得着住]))|(?<![个天\\d$N])(?:法定)?工作日(?![内后前志程常报]|记(?![得着住]))(?:每天)?")
+        private val restDay = Regex("(?:每个?|每逢)(?:法定)?(?:休息日|非工作日)|(?<![\\u4e00-\\u9fff])(?:法定)?(?:休息日|非工作日)(?![内后前的安表程])(?:每天)?")
 
-        val repeating = Regex("每|天天|隔[一两天日周]|工作日|休息日|连续|坚持|(?:周|星期)$WD(?:$WD|、|到)|\\b(?:every|daily|weekly|monthly)\\b")
-        private const val KIND = "(?:法定)?(?:周末|双休日?|节假日|假日|假期|节日|放假|(?:休息日|非工作日|工作日|上班日)(?![志程常记报]))"
+        private val repeating = Regex("每|天天|隔[一两天日周]|工作日|休息日|连续|坚持|(?:周|星期)$WD(?:$WD|、|到)|\\b(?:every|daily|weekly|monthly)\\b")
+        private const val KIND = "(?:法定)?(?:周末|双休日?|节假日|假日|假期|节日|放假|(?:休息日|非工作日|工作日|上班日)(?![志程常报]|记(?![得着住])))"
         private const val WHAT = "($KIND(?:[、和及或跟与]+$KIND)*|$WK$WD(?:\\s*(?:到|-|~)\\s*$WK?$WD|(?:[、和及或跟与]$WK?$WD)*))"
         private const val STOP = "(?=$|[\\s,;。每都\uE000])"
-        val shifted = Regex("(?<![每个到下这本逢])(?:(?:如果|要是)?(?:遇到?|碰到?|碰上|赶上|逢|是))?\\s*$WHAT(?:的话|时)?\\s*,?\\s*(?:就|则|自动|往后|向后|往前|向前|要)*(顺延|延后|推迟|后延|提前(?!\\s*(?:$N\\s*(?:个|小时|钟|分|天|周|星期|晚|刻|h|min)|半|提醒|通知|叫)))(?:(?:到|至)?(?:(?:下|上|前|后)一?个?|最近的?)?(?:工作日|休息日|$WK$WD))?")
-        val onlyOn = Regex("(?:只在|仅在|仅限于?|只限|只有)\\s*$WHAT(?:的时候|时|才)?")
-        val leaveOut = Regex("(?:(?<![扫清删解])除[了开]?|不含|不包括|不包含|排除|跳过|避开|去掉)\\s*$WHAT\\s*(?:以外|之外|外)?(?:的?(?:日子|时候))?都?")
-        val englishOut = Regex("\\b(?:except|skip(?:ping)?|excluding|but\\s+not)\\s+(?:on\\s+)?(weekends?|holidays?|weekdays?|workdays?)\\b")
-        val englishOnly = Regex("\\bonly\\s+(?:on\\s+)?(weekends?|weekdays?|workdays?)\\b")
-        val leftOut = Regex("(?<![每个到下这本])(?:遇到?|碰到?|碰上|赶上)?$WHAT(?:的话|就|都)*(?:除外|(?:以外|之外)|(?:不算|不用做?|不做|不去|不上|不用提醒|不提醒|跳过|休息|暂停)$STOP)")
-        val weekend = Regex("每个?(?:周末|双休日)|(?:每个?)?$WK[六](?:和|、)?$WK?[日天](?=每|都)|每个?$WK[六][、和]?$WK?[日天]")
-        val dayRange = Regex("(每个?|下下个?|下个?|这个?|本)?$WK($WD)\\s*(?:到|-|~)\\s*$WK?($WD)(?!$COUNTERS)\\s*(每天|天天|都)?")
-        val compactDays = Regex("(?<![每隔的下这本])(?:周|星期)(?:$WD{2,7}|[一二三四五六](?:、$WD)+)(?!$COUNTERS)")
-        val someDays = Regex("(?<!每|每个)(下下|下|这|本)?个?$WK$WD(?:[、,和及跟与]$WK$WD)+")
-        val timesAWeek = Regex("(?:每|一)个?$WK\\s*($N)\\s*[次回遍]")
-        val weekly = Regex("(?:每隔?\\s*(?:($N)\\s*)?个?$WK|隔一?个?$WK)(?:的?$WK?($WDS)(?!$COUNTERS))?")
-        val monthlyNth = Regex("每隔?\\s*(?:($N)\\s*个)?个?月的?(?:第($N)个?|最后一?个?)$WK($WD)")
+        private val shifted = Regex("(?<![每个到下这本逢])(?:(?:如果|要是)?(?:遇到?|碰到?|碰上|赶上|逢|是))?\\s*$WHAT(?:的话|时)?\\s*,?\\s*(?:就|则|自动|往后|向后|往前|向前|要)*(顺延|延后|推迟|后延|提前(?!\\s*(?:$N\\s*(?:个|小时|钟|分|天|周|星期|晚|刻|h|min)|半|提醒|通知|叫)))(?:(?:到|至)?(?:(?:下|上|前|后)一?个?|最近的?)?(?:工作日|休息日|$WK$WD))?")
+        private val onlyOn = Regex("(?:只在|仅在|仅限于?|只限|只有)\\s*$WHAT(?:的时候|时|才)?")
+        private val leaveOut = Regex("(?:(?<![扫清删解])除[了开]?|不含|不包括|不包含|排除|跳过|避开|去掉)\\s*$WHAT\\s*(?:以外|之外|外)?(?:的?(?:日子|时候))?都?")
+        private val englishOut = Regex("\\b(?:except|skip(?:ping)?|excluding|but\\s+not)\\s+(?:on\\s+)?(weekends?|holidays?|weekdays?|workdays?)\\b")
+        private val englishOnly = Regex("\\bonly\\s+(?:on\\s+)?(weekends?|weekdays?|workdays?)\\b")
+        private val leftOut = Regex("(?<![每个到下这本])(?:遇到?|碰到?|碰上|赶上)?$WHAT(?:的话|就|都)*(?:除外|(?:以外|之外)|(?:不算|不用做?|不做|不去|不上|不用提醒|不提醒|跳过|休息|暂停)$STOP)")
+        private val weekend = Regex("每个?(?:周末|双休日)|(?:每个?)?$WK[六](?:和|、)?$WK?[日天](?=每|都)|每个?$WK[六][、和]?$WK?[日天]")
+        private val dayRange = Regex("(每个?|下下个?|下个?|这个?|本)?$WK($WD)\\s*(?:到|-|~)\\s*$WK?($WD)(?!$COUNTERS)\\s*(每天|天天|都)?")
+        private val compactDays = Regex("(?<![每隔的下这本])(?:周|星期)(?:$WD{2,7}|[一二三四五六](?:、$WD)+)(?!$COUNTERS)")
+        private val someDays = Regex("(?<!每|每个)(下下|下|这|本)?个?$WK$WD(?:[、,和及跟与]$WK$WD)+")
+        private val timesAWeek = Regex("(?:每|一)个?$WK\\s*($N)\\s*[次回遍]")
+        private val weekly = Regex("(?:每隔?\\s*(?:($N)\\s*)?个?$WK|隔一?个?$WK)(?:的?$WK?($WDS)(?!$COUNTERS))?")
+        private val monthlyNth = Regex("每隔?\\s*(?:($N)\\s*个)?个?月的?(?:第($N)个?|最后一?个?)$WK($WD)")
         private const val DOM = "(?:最后一天|$N\\s*[日号]?)"
-        val monthly = Regex("每隔?\\s*(?:($N)\\s*个)?个?月(?:的?(月?[底末初]|$DOM(?:[、,和及]$DOM)*(?<=[日号天])))?(?!\\s*$N?\\s*[次回遍])")
-        val timesAMonth = Regex("(?:每|一)个?月\\s*($N)\\s*[次回遍]")
-        val quarterly = Regex("每个?(?:季度|季|半年)")
-        val yearly = Regex("每隔?\\s*($N)?\\s*年|每逢(?=生日|春节|中秋|端午|国庆)")
-        val hourly = Regex("每隔?\\s*(?:(半|$N|\\d+\\.\\d+)?\\s*($HALF_UNIT)|($N)\\s*分钟?)")
-        val everySo = Regex("每?隔?\\s*($N)\\s*(天|日|个?月|年|个?$WK)\\s*[一1]\\s*[次回遍]")
-        val everyOtherDay = Regex("每?隔[天日]|每?隔一[天日]")
-        val everyNDays = Regex("(?:每(隔)?|隔)\\s*($N)\\s*[天日]")
-        val daily = Regex("每[天日]|天天|每一天|每[早晚](?![上晨])|每(?=晚上|早上|早晨)|nightly")
-        val english = Regex("\\b(?:every\\s+(?:(\\d{1,2}|other)\\s+)?(weekdays?|weekends?|days?|weeks?|months?|years?|hours?|mon|tue|wed|thu|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?|daily|weekly|monthly|yearly)\\b")
-        val once = Regex("\\s*[一1]\\s*[次回遍]")
-        val forDays = Regex("(?:连续|坚持|持续|接下来|未来|今后)\\s*($N)\\s*天(?:每天)?")
-        val inTotal = Regex("(?:一?共|总共|重复)\\s*($N)\\s*[次回遍天]")
-        val untilWord = Regex("(?:一?直到|截止到?|截至|到)\\s*")
+        private val monthly = Regex("每隔?\\s*(?:($N)\\s*个)?个?月(?:的?(月?[底末初]|$DOM(?:[、,和及]$DOM)*(?<=[日号天])))?(?!\\s*$N?\\s*[次回遍])")
+        private val timesAMonth = Regex("(?:每|一)个?月\\s*($N)\\s*[次回遍]")
+        private val quarterly = Regex("每个?(?:季度|季|半年)")
+        private val yearly = Regex("每隔?\\s*($N)?\\s*年|每逢(?=生日|春节|中秋|端午|国庆)")
+        private val hourly = Regex("每隔?\\s*(?:(半|$N|\\d+\\.\\d+)?\\s*($HALF_UNIT)|($N)\\s*分钟?)")
+        private val everySo = Regex("每?隔?\\s*($N)\\s*(天|日|个?月|年|个?$WK)\\s*[一1]\\s*[次回遍]")
+        private val everyOtherDay = Regex("每?隔[天日]|每?隔一[天日]")
+        private val everyNDays = Regex("(?:每(隔)?|隔)\\s*($N)\\s*[天日]")
+        private val daily = Regex("每[天日]|天天|每一天|每[早晚](?![上晨])|每(?=晚上|早上|早晨)|nightly")
+        private val english = Regex("\\b(?:every\\s+(?:(\\d{1,2}|other)\\s+)?(weekdays?|weekends?|days?|weeks?|months?|years?|hours?|mon|tue|wed|thu|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?|daily|weekly|monthly|yearly)\\b")
+        private val once = Regex("\\s*[一1]\\s*[次回遍]")
+        private val forDays = Regex("(?:连续|坚持|持续|接下来|未来|今后)\\s*($N)\\s*天(?:每天)?")
+        private val inTotal = Regex("(?:一?共|总共|重复)\\s*($N)\\s*[次回遍天]")
+        private val untilWord = Regex("(?:一?直到|截止到?|截至|到)\\s*")
 
-        val fullDate = Regex("(\\d{4})(?:年|[-/.])(\\d{1,2})(?:月|[-/.])(\\d{1,2})(?!\\d)[日号]?")
-        val monthDay = Regex("(今年|明年)?(?<![\\d年])($N)月($N)(?!\\d)(?:[日号]|(?![天周个月份人]))")
-        val slashDate = Regex("(?<![\\d./-])(\\d{1,2})/(\\d{1,2})(?![\\d./%])(?![杯个份碗勺])")
-        val relativeDay = Regex("大后[天日]|后[天日晚]|[明今](?:[天日](?!天)|晚(?!上)|早(?![上晨])|夜)|[明今](?=晚上|早上|早晨)|\\b(?:today|tonight|tomorrow)\\b")
-        val daysLater = Regex("(?:再?过)?(?:(半)个?|($N)\\s*)(天|日|$WK|个$WK|个?月|年)\\s*$AFTER")
-        val within = Regex("($N)\\s*(天|日|个?$WK|个?月)(?:以|之)?内")
-        val thisWithin = Regex("(?:这|本)个?(周|月)(?:以|之)?内")
-        val dotDate = Regex("^\\s*(1[0-2]|[1-9])\\.([12]\\d|3[01])(?![\\d.]|\\s*(?:个|小时|[倍米元寸版分折万亿公斤升度%kmg]))")
-        val weekDay = Regex("(下下|下|这|本)?个?$WK([一二三四五六日天末])(?!$COUNTERS)")
-        val nextWeek = Regex("(?:下下|下)个?$WK(?![一二三四五六日天末])")
-        val monthPart = Regex("(?<![\\d$N])(这|本|下)?个?月([底末初中])(?![考测旬])")
-        val monthOffsetDay = Regex("(这|本|下)个?月($N)(?!\\d)[日号]?")
-        val nextMonth = Regex("下个?月(?![\\d底末初中]|$N[日号])")
-        val yearEnd = Regex("年[底末](?![考奖总])")
-        val dayOfMonth = Regex("(?<![\\d月第$N])($N)(?:号(?![楼线门机桌店院馆厅位码铺床柜库仓台球选手字房车坑])|日(?![游内间志记常报程语本元]))")
-        val holiday = Regex("(${Holidays.names.joinToString("|")})(?:节|当?天)?")
-        val englishDate = Regex("\\b(next\\s+)?(mon|tue|wed|thu|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?\\b")
-        val preposition = Regex("\\b(?:by|on|at|due)\\s+$")
-        val dateTail = Regex("\\s*(?:(之前|以前|前(?![端台往面辈女男任期后天进卫排夜])|截止|到期)|开始|起(?![床来飞跑草名点])|那天|当天|的(?=[\\u4e00-\\u9fff\\w]))")
+        private val fullDate = Regex("(\\d{4})(?:年|[-/.])(\\d{1,2})(?:月|[-/.])(\\d{1,2})(?!\\d)[日号]?")
+        private val monthDay = Regex("(今年|明年)?(?<![\\d年])($N)月($N)(?!\\d)(?:[日号]|(?![天周个月份人]))")
+        private val slashDate = Regex("(?<![\\d./-])(\\d{1,2})/(\\d{1,2})(?![\\d./%])(?![杯个份碗勺])")
+        private val relativeDay = Regex("大后[天日]|后[天日晚]|[明今](?:[天日](?!天)|晚(?!上)|早(?![上晨])|夜)|[明今](?=晚上|早上|早晨)|\\b(?:today|tonight|tomorrow)\\b")
+        private val daysLater = Regex("(?:再?过)?(?:(半)个?|($N)\\s*)(天|日|$WK|个$WK|个?月|年)\\s*$AFTER")
+        private val within = Regex("($N)\\s*(天|日|个?$WK|个?月)(?:以|之)?内")
+        private val thisWithin = Regex("(?:这|本)个?(周|月)(?:以|之)?内")
+        private val dotDate = Regex("^\\s*(1[0-2]|[1-9])\\.([12]\\d|3[01])(?![\\d.]|\\s*(?:个|小时|[倍米元寸版分折万亿公斤升度%kmg]))")
+        private val weekDay = Regex("(下下|下|这|本)?个?$WK([一二三四五六日天末])(?!$COUNTERS)")
+        private val nextWeek = Regex("(?:下下|下)个?$WK(?![一二三四五六日天末])")
+        private val monthPart = Regex("(?<![\\d$N])(这|本|下)?个?月([底末初中])(?![考测旬])")
+        private val monthOffsetDay = Regex("(这|本|下)个?月($N)(?!\\d)[日号]?")
+        private val nextMonth = Regex("下个?月(?![\\d底末初中]|$N[日号])")
+        private val yearEnd = Regex("年[底末](?![考奖总])")
+        private val dayOfMonth = Regex("(?<![\\d月第$N])($N)(?:号(?![楼线门机桌店院馆厅位码铺床柜库仓台球选手字房车坑])|日(?![游内间志记常报程语本元]))")
+        private val holiday = Regex("(${Holidays.names.joinToString("|")})(?:节|当?天)?")
+        private val englishDate = Regex("\\b(next\\s+)?(mon|tue|wed|thu|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?\\b")
+        private val preposition = Regex("\\b(?:by|on|at|due)\\s+$")
+        private val dateTail = Regex("\\s*(?:((?:之|以)?内(?![容部存心衣科饰陆政测网外])|之前|以前|前(?![端台往面辈女男任期后天进卫排夜])|截止|到期)|开始|起(?![床来飞跑草名点])|那天|当天|的(?=[\\u4e00-\\u9fff\\w]))")
 
-        val tomatoes = Regex("($N)个番茄钟?")
-        val duration = Regex("(?<!提前|提前\\s|早)(?:用时|花|时长|大概|大约|约|每次)?\\s*($LENGTH)(?!\\s*(?:$AFTER|前|内|[个人]))")
-        val clock = Regex("(?:($PERIOD)\\s*)?(?<![\\d:])(\\d{1,2}):(\\d{2})(?![\\d:])\\s*(am|pm)?")
-        val amPm = Regex("(?<![\\w:])(\\d{1,2})\\s*(am|pm)\\b")
-        private const val MINUTE = "半|一刻|三刻|整|钟(?!头)|(?:[0-5]\\d|[零一二三四五]?十[一二三四五六七八九]?|零[一二三四五六七八九])分?(?!\\d|[钟个人件次页道篇张本章节题份组天周月年岁块元%])|$N\\s*分(?!钟)"
-        val oclock = Regex("(?:($PERIOD)\\s*)?(?<!\\d)($N)(?:点(?![心赞击滴]|\\d+\\s*(?:倍|万|亿))|时(?![间代候刻尚长常段区装光]))($MINUTE)?")
-        val atNine = Regex("\\bat\\s+(\\d{1,2})(?![\\d:]|\\s*(?:am|pm))\\b")
-        val earlyEight = Regex("(早|晚)([六七八九]|十一?)(?=$|[\\s,的有上课开去起])")
-        val listed = Regex("[、,]|建议|意见|想法|原因|要求|理由|说明|体会|注意|心得|不足|启示|总结|问题|感想")
-        val shortRange = Regex("(?:($PERIOD)\\s*)?(?<![\\d:/月-])($N)\\s*(?:-|~|到)\\s*($N)点(?![心赞])(半|\\d{1,2}分?)?")
-        val timeTail = Regex("\\s*(?:之前|以前|前(?![端台往面辈女男任期后天进卫排夜]))")
-        val rangeSep = Regex("\\s*(?:到|-|~)\\s*")
-        val bare = Regex("(临?睡前|起床后|午饭后|晚饭后|凌晨|清晨|大清早|大早上|一大早|早上|早晨|上午|中午|正午|下午|午后|傍晚|晚上|夜里|夜晚|半夜|深夜)(?![好茶饭班])的?")
-        val nightWords = Regex("睡觉|睡|夜宵|宵夜|晚饭|晚餐|晚自习|晚课|洗澡|下班|放学|晚会|夜跑")
-        val morningWords = Regex("起床|早饭|早餐|早操|晨|早读|早自习|早课|上班|早会")
+        private val tomatoes = Regex("($N)个番茄钟?")
+        private val duration = Regex("(?<!提前|提前\\s|早|差)(?:用时|花|时长|大概|大约|约|每次)?\\s*($LENGTH)(?!\\s*(?:$AFTER|前|内|[个人]))")
+        private val clock = Regex("(?:($PERIOD)\\s*)?(?<![\\d:])(\\d{1,2}):(\\d{2})(?![\\d:])(?:\\s*(am|pm))?")
 
-        val edgeStart = Regex("^[\\s,，、。;；:：]+")
-        val edgeEnd = Regex("[\\s,，、。;；:：]+$|(?<=\\S)\\s*(?:提醒我|提醒一下|提醒|叫我)$")
-        val filler = Regex("^(?:(?:记得|别忘了|别忘|不要忘记|不要忘了|麻烦|帮我|请|到时候?)\\s*(?:提醒我|叫我|喊我|通知我)?|提醒我|叫我|喊我|通知我|我(?:要|得|需要|想要?)|需要|得(?=[去把给交写做])|是(?=[\\u4e00-\\u9fff])(?!否)|的(?=\\S))\\s*")
+        /** “17 30 提醒我”：没有“点”，要有时段或者“提醒我”才算。 */
+        private val spacedClock = Regex("(?:($PERIOD)\\s*|(?<![\\d:./-]))(\\d{1,2}) ([0-5]\\d)(?![\\d:.%/-]|\\s*(?:$COUNTED|分钟|小时|号|日|点|时|h|min))(\\s*$ASK)?")
+        private val amPm = Regex("(?:(?:$PERIOD)\\s*)?(?<![\\w:])(\\d{1,2})\\s*(am|pm)\\b")
+        /** 后面跟着这些字，数字就是数量而不是几分。 */
+        private const val COUNTED = "(?:[钟个人件次页道篇张本章节题份组月年岁块元%只条遍杯碗瓶米千斤圈趟词单句步层名位场集度克升毫秒]|天(?!天)|周(?![一二三四五六日天末])|下(?![周个星礼月午])|公[里斤])"
+        private const val MINUTE = "半|一刻|三刻|整|钟(?!头)|(?:[0-5]\\d|[零一二三四五]?十[一二三四五六七八九]?|零[一二三四五六七八九])分?(?!\\d|$COUNTED)|$N\\s*分(?!钟)"
+        private val oclock = Regex("(?:($PERIOD)\\s*)?(?<!\\d)($N)(?:点(?![心赞击滴]|\\d+\\s*(?:倍|万|亿))|时(?![间代候刻尚长常段区装光]))($MINUTE)?")
+        private val atNine = Regex("\\bat\\s+(\\d{1,2})(?![\\d:]|\\s*(?:am|pm))\\b")
+        private val earlyEight = Regex("(早|晚)([六七八九]|十一?|[6-9]|1[01])(?=$|[\\s,的有上课开去起])")
+        private val listed = Regex("[、,]|建议|意见|想法|原因|要求|理由|说明|体会|注意|心得|不足|启示|总结|问题|感想")
+        private val shortRange = Regex("(?:($PERIOD)\\s*)?(?<![\\d:/月-])($N)\\s*(?:-|~|到)\\s*($N)点(?![心赞])(半|\\d{1,2}分?)?")
+        private val timeTail = Regex("\\s*(?:之前|以前|前(?![端台往面辈女男任期后天进卫排夜]))")
+        private val shortOf = Regex("(?:($PERIOD)\\s*)?(?:差(一刻|$N)分?钟?(?:不?到)?\\s*($N)点(?!\\d)|(?<!\\d)($N)点差(一刻|$N)分?钟?)")
+        private val pastHour = Regex("(?:($PERIOD)\\s*)?(?<!\\d)($N)点过\\s*($N)分(?!钟)")
+        private const val MAX_TIMES = 6
+        private val listedBy = Regex("\\s*(?:、|,|和|及|与|跟|以及|还有|再)\\s*(?:在|到)?|\\s+")
+        private val aboutThen = Regex("(?:\\s*(?:整(?![理个天夜套])|钟(?![表点头])))?(?:\\s*(?:左右|前后|上下|多(?![喝吃睡看])))?(?:\\s*(?:的?时候|那会儿?|那阵|时分))?")
+        private val rangeSep = Regex("\\s*(?:到|-|~)\\s*")
+        private val bare = Regex("(临?睡前|起床后|午饭后|晚饭后|凌晨|清晨|大清早|大早上|一大早|早上|早晨|上午|中午|正午|下午|午后|傍晚|晚上|夜里|夜晚|半夜|深夜)(?![好茶饭班])的?")
+        private val nightWords = Regex("睡觉|睡|夜宵|宵夜|晚饭|晚餐|晚自习|晚课|洗澡|下班|放学|晚会|夜跑|夕食|夕飯|晩ご飯|就寝|寝る|저녁|취침|(?i)\\b(?:dinner|supper|bedtime|go to bed|sleep|cena|cenar|dormir|diner|dîner|abendessen|jantar)\\b|ужин|спать")
+        private val sleepWords = Regex("睡|就寝|寝る|취침|(?i)\\b(?:bed|bedtime|sleep|dormir|schlafen)\\b|спать")
+        private val morningWords = Regex("起床|早饭|早餐|早操|晨|早读|早自习|早课|上班|早会|起きる|朝食|기상|아침|(?i)\\b(?:wake|get up|breakfast|desayun\\w*|petit[- ]déjeuner|frühstück\\w*|aufstehen|café da manhã|acordar)\\b|завтрак|подъем|подъём")
 
-        fun weekday(c: Char): DayOfWeek = DayOfWeek.of("一二三四五六日".indexOf(if (c == '天') '日' else c) + 1)
-        fun englishDay(x: String): DayOfWeek = DayOfWeek.of(listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun").indexOf(x.take(3)) + 1)
+        private val edgeStart = Regex("^[\\s,，、。;；:：]+")
+        private val edgeEnd = Regex("[\\s,，、。;；:：]+$|(?<=\\S)\\s*(?:记得)?(?:的?时候)?(?:(?:(?:$LEAD)\\s*){0,4}$ASK|提醒(?:一下)?|叫醒)$")
+        private val askNext = Regex("\\s*(?:(?:$LEAD)\\s*){0,4}$ASK\\s*")
+        private val asking = Regex("^${askNext.pattern}")
+        private val amount = Regex("(?:[买写列提讲说加补学]|准备|总结)\\s*$")
+        private val always = Regex("^(?:(?:以后|往后|今后)(?![的再])|都(?![市江是柏灵督]))(?=[\\u4e00-\\u9fff])")
+        private val particle = Regex("(?<=[\\u4e00-\\u9fff])(?:(?<![酒网贴水书茶氧冰影])吧|[哦噢喔啊呀啦呗嘛哟]|[~!])+$")
+        private val filler = Regex(
+            "^(?:(?:记得|记一下|记个|别忘了?|不要忘[记了]|麻烦你?|拜托你?|劳驾|帮忙|帮我|请(?=\\s|在|于|你帮)|到时候?|到点了?|到时间了?)\\s*|" +
+                "提醒(?=吃饭|吃药|喝水|睡觉|起床|休息|运动|锻炼|跑步|复习|打卡|开会|下班|上课|缴费|还款|充电|站起来|[去交买带拿取关做背写看洗浇喂遛])|给我(?:发|来|弹|设|定)个?(?:提醒|通知|消息|闹钟)|" +
+                "(?:设置?|定|建|新建|添加|加|创建|安排)(?:一?个|一[条项])?新?的?(?:提醒|闹钟|闹铃|任务|日程|待办|事项)(?=[\\s:,])|(?:提醒|闹钟|闹铃|任务|日程|待办)[:,]|" +
+                "我(?:要|得|需要|想要?|打算|计划)|需要|得(?=[去把给交写做])|是(?=[\\u4e00-\\u9fff])(?!是?否|时候|不是)|的(?=\\s*\\S)|我(?=[有去])|有一?[个场次节](?=[\\u4e00-\\u9fff]{2})|(?:一下|一声)(?=[\\s\\u4e00-\\u9fff]))\\s*",
+        )
+
+        /** “该吃饭了”“要交作业”。 */
+        private val duty = Regex("^(?:该(?![死项公]|.*的)|要(?![求点闻事领素害塞道价么不是债账钱饭强挟命]))(?=\\s*[\\u4e00-\\u9fff])")
+        private val wrapped = Regex("^\\s*(?:请|麻烦)?(?:帮我|给我|我要|我想)?(?:设置?|定|建|新建|添加|加|创建|安排)(?:一?个|一[条项])(.*?)的?(提醒|闹钟|闹铃|日程|任务|待办)[。.]?\\s*$")
+
+        private fun weekday(c: Char): DayOfWeek = DayOfWeek.of("一二三四五六日".indexOf(if (c == '天') '日' else c) + 1)
+        private fun englishDay(x: String): DayOfWeek = DayOfWeek.of(listOf("mon", "tue", "wed", "thu", "fri", "sat", "sun").indexOf(x.take(3)) + 1)
 
         /** 时长换算成分钟，支持“一个半小时”“1小时40分钟”“1.5小时”“三天”。 */
-        fun spanMinutes(text: String): Int? {
+        private fun spanMinutes(text: String): Int? {
             val x = text.replace(" ", "").replace("钟头", "小时")
             when (x) {
                 "半小时", "半个小时" -> return 30
@@ -953,8 +1135,8 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
             }
         }
 
-        private const val FROM = "０１２３４５６７８９：＃！，～—–－至點後週兩鐘鍾號個時開間禮從雙節國慶為續連堅\u3000"
-        private const val TO = "0123456789:#!,~---到点后周两钟钟号个时开间礼从双节国庆为续连坚 "
+        private const val FROM = "０１２３４５６７８９：＃！，～—–－至點後週兩鐘鍾號個時開間禮從雙節國慶為續連堅順過內幾歲勞動陽聖誕親裡裏飯覺還遞這頭與來結備註優級緊總該無須應課長約給記幫請隻僅掃業補鬧設創會聲訴煩託駕準務辦項發彈條媽爺兒師闆們電學買帶關寫鍛煉運複習澆餵繳費當體醫藥錢車書標題籤飛機場議診掛鐵遊試筆論賽檢講匯訓網見貸險鬆讀單詞訂購麼嗎圖館練員組織資實驗園燈歷歸債賬剛纔曆臺灣處\u3000"
+        private const val TO = "0123456789:#!,~---到点后周两钟钟号个时开间礼从双节国庆为续连坚顺过内几岁劳动阳圣诞亲里里饭觉还递这头与来结备注优级紧总该无须应课长约给记帮请只仅扫业补闹设创会声诉烦托驾准务办项发弹条妈爷儿师板们电学买带关写锻炼运复习浇喂缴费当体医药钱车书标题签飞机场议诊挂铁游试笔论赛检讲汇训网见贷险松读单词订购么吗图馆练员组织资实验园灯历归债账刚才历台湾处 "
 
         /** 全角、繁体逐字归一化，长度不变以保持位置对应。 */
         fun normalize(x: String): String = buildString(x.length) {
@@ -969,7 +1151,7 @@ private class Parser(private val raw: String, private val now: LocalDateTime, pr
 /** 节日。农历查表，覆盖到 2036 年。 */
 internal object Holidays {
     private val fixed = mapOf(
-        "元旦" to (1 to 1), "情人节" to (2 to 14), "妇女节" to (3 to 8), "愚人节" to (4 to 1), "劳动节" to (5 to 1), "五一" to (5 to 1),
+        "元旦" to (1 to 1), "情人节" to (2 to 14), "三八妇女节" to (3 to 8), "妇女节" to (3 to 8), "三八节" to (3 to 8), "愚人节" to (4 to 1), "劳动节" to (5 to 1), "五一" to (5 to 1),
         "青年节" to (5 to 4), "儿童节" to (6 to 1), "六一" to (6 to 1), "教师节" to (9 to 10), "国庆" to (10 to 1), "十一" to (10 to 1),
         "万圣" to (10 to 31), "双十一" to (11 to 11), "平安夜" to (12 to 24), "圣诞" to (12 to 25), "跨年夜" to (12 to 31),
     )

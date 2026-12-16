@@ -43,7 +43,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import java.time.LocalDateTime
 import kotlinx.coroutines.launch
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.minuteOfDay
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Choice
 import moe.ouom.kantodo.ui.Palette
 import moe.ouom.kantodo.ui.RevealValue
@@ -53,7 +55,7 @@ import moe.ouom.kantodo.ui.Text
 import moe.ouom.kantodo.ui.clockText
 
 private const val TRIAL = 30
-private val choices = listOf(TRIAL to "试 30 秒", 900 to "15 分钟", 1800 to "30 分钟", 3600 to "1 小时", 7200 to "2 小时")
+private fun choices() = listOf(TRIAL to str(R.string.try_30s), 900 to str(R.string.len_15m), 1800 to str(R.string.len_30m), 3600 to str(R.string.len_1h), 7200 to str(R.string.len_2h))
 private const val PRESS_MS = 1500
 
 /** 强制锁定，长按开始，开始后无法取消。 */
@@ -61,17 +63,17 @@ private const val PRESS_MS = 1500
 fun HoldSheet(now: LocalDateTime, busy: Boolean, onStart: (seconds: Int) -> Unit) = SheetBody {
     var seconds by rememberSaveable { mutableIntStateOf(TRIAL) }
     var asked by remember { mutableStateOf(false) }
-    Text("现在锁住手机", 24.sp, Modifier.semantics { heading() }, weight = FontWeight.SemiBold)
+    Text(str(R.string.hold_title), 24.sp, Modifier.semantics { heading() }, weight = FontWeight.SemiBold)
     FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp), maxItemsInEachRow = 3) {
-        choices.forEach { (value, label) -> Choice(label, value == seconds, Modifier.weight(1f), !busy, 48.dp) { seconds = value } }
+        choices().forEach { (value, label) -> Choice(label, value == seconds, Modifier.weight(1f), !busy, 48.dp) { seconds = value } }
     }
     val end = clockText(now.toLocalTime().plusSeconds(seconds.toLong()).minuteOfDay)
     SwapText(
-        if (seconds == TRIAL) "先看看锁住是什么样：屏幕变灰，停在锁定界面，30 秒后自己放开。"
-        else "手机会变灰，并一直停在锁定界面，到 $end 才放开。中途不能取消，重启也会继续。\n电话和闹钟照常可用。",
+        if (seconds == TRIAL) str(R.string.hold_trial_about)
+        else str(R.string.hold_about, end),
         16.sp, color = Palette.InkSoft, line = 1.55.em,
     )
-    RevealValue("没有锁上，守护进程没有回应。到 KernelSU 里看看 kantodo_guard 是否启用。".takeIf { asked && !busy }) { Text(it, 15.sp, color = Palette.Accent, line = 1.5.em) }
+    RevealValue(str(R.string.hold_failed).takeIf { asked && !busy }) { Text(it, 15.sp, color = Palette.Accent, line = 1.5.em) }
     PressToStart(busy, if (seconds == TRIAL) 400 else PRESS_MS) {
         asked = true
         onStart(seconds)
@@ -96,7 +98,7 @@ private fun PressToStart(busy: Boolean, pressMs: Int, onStart: () -> Unit) {
             .drawBehind { drawRect(Color.Black.copy(alpha = .26f), size = Size(size.width * progress.value, size.height)) }
             .semantics {
                 role = Role.Button
-                onLongClick("开始锁定") {
+                onLongClick(str(R.string.hold_start)) {
                     start()
                     true
                 }
@@ -123,5 +125,5 @@ private fun PressToStart(busy: Boolean, pressMs: Int, onStart: () -> Unit) {
                 }
             },
         contentAlignment = Alignment.Center,
-    ) { SwapText(if (busy) "正在锁定" else "按住开始锁定", 18.sp, color = Color.White, weight = FontWeight.SemiBold, align = Alignment.Center) }
+    ) { SwapText(if (busy) str(R.string.hold_starting) else str(R.string.hold_press), 18.sp, color = Color.White, weight = FontWeight.SemiBold, align = Alignment.Center) }
 }

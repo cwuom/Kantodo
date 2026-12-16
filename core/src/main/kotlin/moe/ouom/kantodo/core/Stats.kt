@@ -8,12 +8,15 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import kotlin.math.roundToInt
 
 /** 某一天的结果。前三种计入应做次数，请假和改期不计。 */
-enum class Outcome(val label: String) {
-    ON_TIME("按时"), LATE("补做"), MISSED("缺勤"), LEAVE("请假"), MOVED("改期");
+enum class Outcome(private val key: Txt) {
+    ON_TIME(Txt.ON_TIME), LATE(Txt.MADE_UP), MISSED(Txt.MISSED), LEAVE(Txt.EXCUSED), MOVED(Txt.MOVED);
+
+    val label: String get() = key()
 
     val due: Boolean get() = this <= MISSED
 }
@@ -138,8 +141,10 @@ data class ItemStat(
     val recent: List<Outcome>,
 )
 
-enum class DayPart(val label: String, val from: Int) {
-    MORNING("早上", 5), FORENOON("上午", 9), AFTERNOON("下午", 12), EVENING("晚上", 18);
+enum class DayPart(private val key: Txt, val from: Int) {
+    MORNING(Txt.PART_MORNING, 5), FORENOON(Txt.PART_FORENOON, 9), AFTERNOON(Txt.PART_AFTERNOON, 12), EVENING(Txt.PART_EVENING, 18);
+
+    val label: String get() = key()
 
     companion object {
         fun of(t: LocalTime): DayPart = entries.lastOrNull { t.hour >= it.from } ?: EVENING
@@ -210,15 +215,18 @@ data class Report(
 }
 
 /** 统计页可选的指标，[about] 是计算说明。 */
-enum class Figure(val label: String, val about: String) {
-    PUNCTUAL("准点率", "定了几点的事里，当天做完、而且没比计划结束晚过 30 分钟的占多少。没写时长的按 30 分钟算。"),
-    MUST("必做完成率", "设为必做的事，最后做完了多少，隔天补做的也算。"),
-    FULL("连续全勤", "连着几天一件没缺。没安排的日子不算，也不打断。"),
-    DELAY("平均拖延", "没准点做完的那些，平均晚了多久。"),
-    FOCUS("专注", "每一轮专注的时长加起来，不到 3 分钟的不算。"),
-    NIGHTS("夜里又拿起手机", "睡觉时间里每亮屏一分钟会被锁一次，这里是一共锁了几次。"),
-    MOVED("改期", "没到那天就往后挪的次数，不算缺勤。过期以后再改，原来那天仍然算缺勤。"),
-    LEAVE("请假", "跳过的和事后算请假的，不进缺勤率。"),
+enum class Figure(private val name_: Txt, private val how: Txt) {
+    PUNCTUAL(Txt.FIG_PUNCTUAL, Txt.FIG_PUNCTUAL_ABOUT),
+    MUST(Txt.FIG_MUST, Txt.FIG_MUST_ABOUT),
+    FULL(Txt.FIG_FULL, Txt.FIG_FULL_ABOUT),
+    DELAY(Txt.FIG_DELAY, Txt.FIG_DELAY_ABOUT),
+    FOCUS(Txt.FIG_FOCUS, Txt.FIG_FOCUS_ABOUT),
+    NIGHTS(Txt.FIG_NIGHTS, Txt.FIG_NIGHTS_ABOUT),
+    MOVED(Txt.FIG_MOVED, Txt.FIG_MOVED_ABOUT),
+    LEAVE(Txt.FIG_LEAVE, Txt.FIG_LEAVE_ABOUT);
+
+    val label: String get() = name_()
+    val about: String get() = how()
 }
 
 sealed interface Fix {
@@ -290,14 +298,14 @@ object Stats {
 
     /** 最多三条建议，样本不足的不给。 */
     fun advice(r: Report): List<Tip> = buildList {
-        r.items.filter { !it.hourly && it.missing >= 3 }.maxByOrNull { it.missing }?.let { add(Tip("「${it.title}」连着 ${it.missing} 次没做。先把它改小，比如只做 10 分钟，或者换个时间。", Fix.Edit(it.series))) }
-        r.worst?.let { s -> add(Tip("${CN_DAY[s.day.ordinal]}${s.part.label}最容易缺，${s.count.due} 次里缺了 ${s.count.missed} 次。别把要紧的事排在这时候。", Fix.At(s.day, s.part))) }
+        r.items.filter { !it.hourly && it.missing >= 3 }.maxByOrNull { it.missing }?.let { add(Tip(Qty.TIP_MISSED(it.missing, it.title), Fix.Edit(it.series))) }
+        r.worst?.let { s -> add(Tip(Txt.TIP_SLOT(dayPart(s.day, s.part), s.count.due, s.count.missed), Fix.At(s.day, s.part))) }
         val delay = r.delay
-        if (r.timed >= 4 && delay != null && r.punctual * 2 < r.timed) add(Tip("做完的事有一半以上拖过了点，平均晚 ${span(delay)}。开始时间往后挪一点，或者把预备提醒提早。", Fix.Tardy))
-        if (size < 3 && r.count.moved >= 4) add(Tip("改期了 ${r.count.moved} 次。一改再改的事，拆小一点，或者干脆删掉。", Fix.Moved))
+        if (r.timed >= 4 && delay != null && r.punctual * 2 < r.timed) add(Tip(Txt.TIP_DELAY(span(delay)), Fix.Tardy))
+        if (size < 3 && r.count.moved >= 4) add(Tip(Qty.TIP_MOVED(r.count.moved), Fix.Moved))
         val late = r.nights.filter { it.locks >= 5 }
-        if (size < 3 && late.size >= 2) add(Tip("有 ${late.size} 个晚上锁屏后还在反复拿起手机，充电线放到够不着的地方试试。", Fix.Nights))
-        if (size < 3) r.change?.let { c -> if (c <= -5) add(Tip("缺勤率比上一段低了 ${-c} 个百分点，照这样继续。")) }
+        if (size < 3 && late.size >= 2) add(Tip(Qty.TIP_NIGHTS(late.size), Fix.Nights))
+        if (size < 3) r.change?.let { c -> if (c <= -5) add(Tip(Txt.TIP_IMPROVED(-c))) }
     }.take(3)
 
     /** 周报，[sunday] 是上周最后一天。没有应做任务时不发。 */
@@ -306,13 +314,13 @@ object Stats {
         val rate = r.count.absence ?: return null
         val change = r.change
         val lines = listOfNotNull(
-            "该做 ${r.count.due} 件，缺了 ${r.count.missed} 件" + if (r.count.late > 0) "，补做 ${r.count.late} 件" else "",
-            if (change == null || change == 0) null else if (change > 0) "比前一周高了 $change 个百分点" else "比前一周低了 ${-change} 个百分点",
-            r.items.firstOrNull { !it.hourly && it.count.missed > 0 }?.let { "缺得最多：${it.title}，${it.count.due} 次缺 ${it.count.missed} 次" },
-            r.items.filter { !it.hourly && it.streak >= 3 }.maxByOrNull { it.streak }?.let { "最稳：${it.title}，连续 ${it.streak} 次" },
-            if (r.focus.minutes > 0) "专注 ${span(r.focus.minutes)}" else null,
+            clauses(Txt.DUE_AND_MISSED(r.count.due, r.count.missed), if (r.count.late > 0) Txt.WEEKLY_MADE_UP(r.count.late) else null),
+            if (change == null || change == 0) null else if (change > 0) Txt.WEEKLY_UP(change) else Txt.WEEKLY_DOWN(-change),
+            r.items.firstOrNull { !it.hourly && it.count.missed > 0 }?.let { Txt.WEEKLY_MOST_MISSED(it.title, it.count.due, it.count.missed) },
+            r.items.filter { !it.hourly && it.streak >= 3 }.maxByOrNull { it.streak }?.let { Txt.WEEKLY_BEST(it.title, it.streak) },
+            if (r.focus.minutes > 0) Txt.WEEKLY_FOCUS(span(r.focus.minutes)) else null,
         ) + advice(r).take(1).map { it.text }
-        return Brief(if (rate <= goal) "上周缺勤率 $rate%，达标了" else "上周缺勤率 $rate%，目标是 $goal%", lines)
+        return Brief(if (rate <= goal) Txt.WEEKLY_TITLE_GOOD(rate) else Txt.WEEKLY_TITLE(rate, goal), lines)
     }
 
     /** 到点提醒里附加的一句，依据最近的连续完成或缺勤。 */
@@ -321,19 +329,24 @@ object Stats {
         val mine = entries.filter { it.series == (task.series ?: task.id) && it.outcome.due && it.day < (task.date ?: return null) }
         val missing = mine.takeWhile { it.outcome == Outcome.MISSED }.size
         val streak = mine.takeWhile { it.outcome != Outcome.MISSED }.size
-        return if (missing >= 2) "已经连着 $missing 次没做了。" else if (missing == 1) "上次没做，这次别再缺。" else if (streak >= 3) "已经连续 $streak 次，别断在今天。" else null
+        return if (missing >= 2) Qty.PRESS_MISSED(missing) else if (missing == 1) Txt.PRESS_AGAIN() else if (streak >= 3) Qty.PRESS_STREAK(streak) else null
     }
 
-    fun span(m: Int): String = if (m < 60) "$m 分钟" else if (m % 60 == 0) "${m / 60} 小时" else "${m / 60} 小时 ${m % 60} 分"
+    fun span(m: Int): String = if (m < 60) Txt.MINUTES(m) else if (m % 60 == 0) Txt.HOURS(m / 60) else Txt.HOURS_MINUTES(m / 60, m % 60)
 
-    fun csv(entries: List<Entry>): String = entries.joinToString("\r\n", "﻿日期,星期,时间,事项,结果,必做,完成时间,晚了(分钟)\r\n", "\r\n") { e ->
+    fun csv(entries: List<Entry>): String = entries.joinToString("\r\n", "\uFEFF" + TABLE.joinToString(",") { it() } + "\r\n", "\r\n") { e ->
         listOf(
-            e.day.toString(), CN_DAY[e.day.dayOfWeek.ordinal], e.time?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty(), e.title, e.outcome.label, if (e.must) "是" else "",
+            e.day.toString(), dayShort(e.day.dayOfWeek), e.time?.let { "%02d:%02d".format(it.hour, it.minute) }.orEmpty(), e.title, e.outcome.label, if (e.must) Txt.YES() else "",
             e.doneAt?.let { "%s %02d:%02d".format(it.toLocalDate(), it.hour, it.minute) }.orEmpty(), e.delayMin?.takeIf { it > 0 }?.toString().orEmpty(),
         ).joinToString(",") { Csv.cell(it) }
     }
 
-    private val CN_DAY = listOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+    private val TABLE = listOf(Txt.CSV_DATE, Txt.CSV_WEEKDAY, Txt.CSV_TIME, Txt.CSV_TASK, Txt.CSV_RESULT, Txt.CSV_MUST, Txt.CSV_DONE_AT, Txt.CSV_LATE)
+
+    private fun dayShort(d: DayOfWeek) = if (Words.chinese) (if (Words.traditional) "週" else "周") + "一二三四五六日"[d.ordinal] else d.getDisplayName(TextStyle.SHORT_STANDALONE, Words.current.locale)
+
+    /** “周三晚上” */
+    fun dayPart(d: DayOfWeek, p: DayPart): String = Txt.DAY_AND_PART(dayShort(d), p.label)
 }
 
 /** 从守护进程日志统计每晚锁屏次数。日志只有月日，没有年份。 */

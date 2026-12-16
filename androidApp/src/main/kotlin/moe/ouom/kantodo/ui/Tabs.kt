@@ -1,5 +1,6 @@
 package moe.ouom.kantodo.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -26,9 +27,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import moe.ouom.kantodo.R
+import moe.ouom.kantodo.text.str
 
-enum class Tab(val label: String, val icon: Icon) {
-    TODAY("今天", Icon.Today), PLAN("计划", Icon.Plan), FOCUS("专注", Icon.Focus), SLEEP("睡眠", Icon.Sleep);
+enum class Tab(@param:StringRes private val name_: Int, val icon: Icon) {
+    TODAY(R.string.today, Icon.Today), PLAN(R.string.tab_plan, Icon.Plan), FOCUS(R.string.tab_focus, Icon.Focus), SLEEP(R.string.tab_sleep, Icon.Sleep);
+
+    val label: String get() = str(name_)
 
     /** 内容直接放在风景上，没有纸面。 */
     val bare: Boolean get() = this >= FOCUS

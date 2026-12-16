@@ -27,19 +27,28 @@ import moe.ouom.kantodo.core.Brief
 import moe.ouom.kantodo.core.Occasion
 import moe.ouom.kantodo.core.Task
 import moe.ouom.kantodo.core.Tree
+import moe.ouom.kantodo.core.sentences
 import moe.ouom.kantodo.data.FocusSession
+import moe.ouom.kantodo.text.dayName
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
+import moe.ouom.kantodo.ui.spanText
 
 class Notifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
     init {
+        channels()
+    }
+
+    fun channels() {
         fun channel(id: String, name: String, level: Int, about: String) =
             manager.createNotificationChannel(NotificationChannel(id, name, level).apply { description = about })
-        channel(TASKS, "任务提醒", NotificationManager.IMPORTANCE_HIGH, "任务开始前、到时间和没动静时提醒")
-        channel(BRIEF, "汇总和周报", NotificationManager.IMPORTANCE_DEFAULT, "早上看今天要做什么，晚上看还剩什么，周一看上周表现")
-        channel(FOCUS, "专注结束", NotificationManager.IMPORTANCE_HIGH, "一轮专注时间到，或中途离开")
-        channel(RUNNING, "正在专注", NotificationManager.IMPORTANCE_LOW, "专注时在通知栏显示剩余时间")
-        channel(USAGE, "娱乐过多", NotificationManager.IMPORTANCE_HIGH, "今天娱乐类应用占比过高时提醒")
+        channel(TASKS, str(R.string.channel_tasks), NotificationManager.IMPORTANCE_HIGH, str(R.string.channel_tasks_about))
+        channel(BRIEF, str(R.string.channel_brief), NotificationManager.IMPORTANCE_DEFAULT, str(R.string.channel_brief_about))
+        channel(FOCUS, str(R.string.channel_focus), NotificationManager.IMPORTANCE_HIGH, str(R.string.channel_focus_about))
+        channel(RUNNING, str(R.string.channel_running), NotificationManager.IMPORTANCE_LOW, str(R.string.channel_running_about))
+        channel(USAGE, str(R.string.too_much_fun), NotificationManager.IMPORTANCE_HIGH, str(R.string.channel_usage_about))
     }
 
     val allowed: Boolean
@@ -99,30 +108,30 @@ class Notifier(private val context: Context) {
         val b = builder(TASKS).setContentIntent(open(MainActivity.FOCUS, task.id))
         when (kind) {
             AlertKind.PREP -> {
-                b.setContentTitle("${whenText(start, task.time != null, now)}：${task.title}")
-                    .setContentText(if (step.isNotEmpty()) "先准备好第一步：$step" else tip)
+                b.setContentTitle(str(R.string.alert_prep_title, whenText(start, task.time != null, now), task.title))
+                    .setContentText(if (step.isNotEmpty()) str(R.string.alert_prep_step, step) else tip)
                     .setContentIntent(open(MainActivity.TODAY, task.id))
-                    .addAction(action("现在开始", open(MainActivity.FOCUS, task.id)))
+                    .addAction(action(str(R.string.start_now), open(MainActivity.FOCUS, task.id)))
             }
             AlertKind.DUE -> {
-                b.setContentTitle("到时间了：${task.title}")
-                    .setContentText(push.orEmpty() + if (step.isEmpty()) "先做两分钟就好。" else "第一步：$step")
-                    .addAction(action("开始专注", open(MainActivity.FOCUS, task.id)))
-                    .addAction(action(if (task.lasting) "签到" else "做完了", broadcast(AlarmReceiver.TASK_DONE, task.id)))
-                    .addAction(action("${AlarmReceiver.SNOOZE_MIN} 分钟后", broadcast(AlarmReceiver.TASK_SNOOZE, task.id)))
+                b.setContentTitle(str(R.string.alert_due_title, task.title))
+                    .setContentText(sentences(push, if (step.isEmpty()) str(R.string.two_minutes) else str(R.string.first_step_is, step)))
+                    .addAction(action(str(R.string.start_focus), open(MainActivity.FOCUS, task.id)))
+                    .addAction(action(if (task.lasting) str(R.string.check_in) else str(R.string.mark_done), broadcast(AlarmReceiver.TASK_DONE, task.id)))
+                    .addAction(action(str(R.string.in_minutes, AlarmReceiver.SNOOZE_MIN), broadcast(AlarmReceiver.TASK_SNOOZE, task.id)))
             }
             AlertKind.FINISH -> {
-                b.setContentTitle("做完了：${task.title}")
-                    .setContentText("${task.durationMin ?: 0} 分钟到了，已记为完成。")
+                b.setContentTitle(str(R.string.alert_finish_title, task.title))
+                    .setContentText(str(R.string.alert_finish_text, task.durationMin ?: 0))
                     .setContentIntent(open(MainActivity.TODAY, task.id))
             }
             AlertKind.NUDGE -> {
                 val late = start?.let { Duration.between(it, now).toMinutes() }?.takeIf { it > 0 }
-                b.setContentTitle("还没开始：${task.title}")
-                    .setContentText(push.orEmpty() + (if (late != null && push == null) "已经过了 $late 分钟。" else "") + if (step.isEmpty()) "只做两分钟，做不下去再停。" else "只做第一步：$step")
-                    .addAction(action("开始专注", open(MainActivity.FOCUS, task.id)))
-                    .addAction(action(if (task.lasting) "签到" else "做完了", broadcast(AlarmReceiver.TASK_DONE, task.id)))
-                    .addAction(action(if (task.repeat != null) "跳过这次" else "改到明天", broadcast(AlarmReceiver.TASK_TOMORROW, task.id)))
+                b.setContentTitle(str(R.string.alert_nudge_title, task.title))
+                    .setContentText(sentences(push, if (late != null && push == null) str(R.string.minutes_late_full, late) else null, if (step.isEmpty()) str(R.string.nudge_two_minutes) else str(R.string.nudge_step, step)))
+                    .addAction(action(str(R.string.start_focus), open(MainActivity.FOCUS, task.id)))
+                    .addAction(action(if (task.lasting) str(R.string.check_in) else str(R.string.mark_done), broadcast(AlarmReceiver.TASK_DONE, task.id)))
+                    .addAction(action(if (task.repeat != null) str(R.string.skip_this_one) else str(R.string.move_to_tomorrow), broadcast(AlarmReceiver.TASK_TOMORROW, task.id)))
             }
         }
         when (loud) {
@@ -147,14 +156,14 @@ class Notifier(private val context: Context) {
     }
 
     private fun whenText(start: LocalDateTime?, timed: Boolean, now: LocalDateTime): String {
-        if (start == null) return "快到了"
+        if (start == null) return str(R.string.coming_up)
         val clock = "%02d:%02d".format(start.hour, start.minute)
         val days = start.toLocalDate().toEpochDay() - now.toLocalDate().toEpochDay()
-        val day = when (days) { 0L -> "今天"; 1L -> "明天"; 2L -> "后天"; else -> "$days 天后" }
+        val day = if (days in 0L..2L) dayName(start.toLocalDate(), now.toLocalDate()) else qty(R.plurals.in_days, days.toInt())
         if (!timed) return day
         // 闹钟会略晚触发，取最近的整分钟
         val minutes = (Duration.between(now, start).seconds + 30) / 60
-        return if (minutes in 1..90) "$minutes 分钟后" else "$day $clock"
+        return if (minutes in 1..90) str(R.string.in_minutes, minutes) else "$day $clock"
     }
 
     fun brief(brief: Brief, morning: Boolean) {
@@ -162,17 +171,17 @@ class Notifier(private val context: Context) {
         brief.lines.forEach(style::addLine)
         val b = builder(BRIEF)
             .setContentTitle(brief.title)
-            .setContentText(brief.lines.joinToString("；"))
+            .setContentText(brief.lines.joinToString(str(R.string.semicolon)))
             .setStyle(style)
             .setContentIntent(open(MainActivity.TODAY, null))
-        if (!morning && brief.openIds.isNotEmpty()) b.addAction(action("剩下的改到明天", broadcast(AlarmReceiver.MOVE_TOMORROW, null)))
+        if (!morning && brief.openIds.isNotEmpty()) b.addAction(action(str(R.string.move_rest_tomorrow), broadcast(AlarmReceiver.MOVE_TOMORROW, null)))
         post(BRIEF, b.build())
     }
 
     fun weekly(brief: Brief) {
         val style = Notification.InboxStyle()
         brief.lines.forEach(style::addLine)
-        post(WEEK, builder(BRIEF).setContentTitle(brief.title).setContentText(brief.lines.joinToString("；")).setStyle(style).setContentIntent(open(MainActivity.STATS, null)).build())
+        post(WEEK, builder(BRIEF).setContentTitle(brief.title).setContentText(brief.lines.joinToString(str(R.string.semicolon))).setStyle(style).setContentIntent(open(MainActivity.STATS, null)).build())
     }
 
     /** 娱乐超限提醒，点击进入应用统计。 */
@@ -184,8 +193,8 @@ class Notifier(private val context: Context) {
     fun focusEnd(session: FocusSession, tree: Tree?) = post(
         FOCUS,
         builder(FOCUS)
-            .setContentTitle(if (tree != null) "长成了一棵${tree.species.label}，${tree.minutes} 分钟" else "这一轮结束了")
-            .setContentText(if (session.taskId == null) "起来走走，喝口水。" else "「${session.title}」做完了吗？")
+            .setContentTitle(if (tree != null) str(R.string.focus_grew, tree.species.label, spanText(tree.minutes)) else str(R.string.focus_over))
+            .setContentText(if (session.taskId == null) str(R.string.stretch_full) else str(R.string.ask_finished, session.title))
             .setContentIntent(open(MainActivity.FOCUS, null))
             .build(),
     )
@@ -193,8 +202,8 @@ class Notifier(private val context: Context) {
     fun focusAway() = post(
         FOCUS,
         builder(FOCUS)
-            .setContentTitle("树停下来了")
-            .setContentText("回到 Kantodo，它才会接着长。")
+            .setContentTitle(str(R.string.tree_stopped))
+            .setContentText(str(R.string.tree_stopped_about))
             .setContentIntent(open(MainActivity.FOCUS, null))
             .build(),
     )
@@ -203,7 +212,7 @@ class Notifier(private val context: Context) {
     fun waking(): Notification = Notification.Builder(context, RUNNING)
         .setSmallIcon(R.drawable.ic_notification)
         .setColor(0xFF234448.toInt())
-        .setContentTitle("正在核对提醒")
+        .setContentTitle(str(R.string.checking_reminders))
         .setShowWhen(false)
         .setOnlyAlertOnce(true)
         .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_DEFERRED)
@@ -218,16 +227,16 @@ class Notifier(private val context: Context) {
             .setCategory(Notification.CATEGORY_STOPWATCH)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setContentTitle(session.title.ifEmpty { "自由专注" })
+            .setContentTitle(session.title.ifEmpty { str(R.string.free_focus) })
             .setContentIntent(open(MainActivity.FOCUS, null))
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(action(if (t.running) "暂停" else "继续", broadcast(AlarmReceiver.FOCUS_TOGGLE, null)))
-            .addAction(action("结束", broadcast(AlarmReceiver.FOCUS_STOP, null)))
+            .addAction(action(if (t.running) str(R.string.pause) else str(R.string.resume), broadcast(AlarmReceiver.FOCUS_TOGGLE, null)))
+            .addAction(action(str(R.string.end), broadcast(AlarmReceiver.FOCUS_STOP, null)))
         if (t.running) {
-            b.setContentText("树正在长").setShowWhen(true).setUsesChronometer(true)
+            b.setContentText(str(R.string.tree_growing)).setShowWhen(true).setUsesChronometer(true)
             if (session.open) b.setWhen(now - t.spent(now)) else b.setWhen(t.endsAt!!).setChronometerCountDown(true)
         } else {
-            b.setContentText(if (session.awayAt != null) "你离开了，树停着没长" else "已暂停").setShowWhen(false)
+            b.setContentText(if (session.awayAt != null) str(R.string.tree_paused_away) else str(R.string.paused)).setShowWhen(false)
         }
         return b.build()
     }

@@ -3,6 +3,7 @@ package moe.ouom.kantodo
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -56,16 +57,24 @@ import moe.ouom.kantodo.core.Stats
 import moe.ouom.kantodo.core.Task
 import moe.ouom.kantodo.core.Tree
 import moe.ouom.kantodo.core.UseDay
+import moe.ouom.kantodo.core.clauses
 import moe.ouom.kantodo.data.FocusSession
 import moe.ouom.kantodo.data.Settings
 import moe.ouom.kantodo.focus.FocusControl
+import moe.ouom.kantodo.text.monthDay
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
+import moe.ouom.kantodo.ui.spanText
 
-data class Toast(val text: String, val label: String = "撤销", val action: (() -> Unit)? = null)
+data class Toast(val text: String, val label: String = str(R.string.undo), val action: (() -> Unit)? = null)
 
-enum class ExportFormat(val label: String, val about: String, val extension: String, val mime: String) {
-    ICS("日历文件", "导入手机日历、Outlook、Google 日历", "ics", "text/calendar"),
-    CSV("表格", "用 Excel 或 WPS 打开", "csv", "text/csv"),
-    TEXT("文字", "发到聊天里，或贴回 Kantodo", "txt", "text/plain"),
+enum class ExportFormat(@param:StringRes private val name_: Int, @param:StringRes private val use: Int, val extension: String, val mime: String) {
+    ICS(R.string.format_calendar, R.string.format_calendar_about, "ics", "text/calendar"),
+    CSV(R.string.format_table, R.string.format_table_about, "csv", "text/csv"),
+    TEXT(R.string.format_text, R.string.format_text_about, "txt", "text/plain");
+
+    val label: String get() = str(name_)
+    val about: String get() = str(use)
 }
 
 class AppModel(private val app: KantodoApp) : ViewModel() {
@@ -125,17 +134,17 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
     /** 勾选。有时长的任务首次勾选为签到，进行中再次点击只提示剩余时间。 */
     fun toggle(task: Task) = launch {
         if (!task.done && task.running) {
-            show(Toast("${clock(task.endsAt ?: 0)} 才算完成", "撤销签到") { launch { app.tasks.start(task.id, false) } })
+            show(Toast(str(R.string.toast_finishes_at, clock(task.endsAt ?: 0)), str(R.string.undo_check_in)) { launch { app.tasks.start(task.id, false) } })
             return@launch
         }
         if (!task.done && task.lasting) {
             app.tasks.start(task.id, true)
-            show(Toast("签到了，${clock(System.currentTimeMillis() + (task.durationMin ?: 0) * 60_000L)} 完成") { launch { app.tasks.start(task.id, false) } })
+            show(Toast(str(R.string.toast_checked_in, clock(System.currentTimeMillis() + (task.durationMin ?: 0) * 60_000L))) { launch { app.tasks.start(task.id, false) } })
             return@launch
         }
         app.tasks.setDone(task.id, !task.done)
         val next = if (!task.done && task.repeat != null) app.tasks.all().find { !it.done && it.series == (task.series ?: task.id) } else null
-        next?.date?.let { show(Toast("下一次：${it.monthValue}月${it.dayOfMonth}日") { launch { app.tasks.setDone(task.id, false) } }) }
+        next?.date?.let { show(Toast(str(R.string.toast_next_time, monthDay(it))) { launch { app.tasks.setDone(task.id, false) } }) }
     }
 
     /** 应用在前台时由这里结算，不依赖闹钟。 */
@@ -150,9 +159,9 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
     }
 
     fun save(draft: Draft, now: LocalDateTime) {
-        val task = draft.resolve(now, settings.value.sleep, UUID.randomUUID().toString(), System.currentTimeMillis())
+        val made = draft.resolveAll(now, settings.value.sleep, System.currentTimeMillis()) { UUID.randomUUID().toString() }
         unsaved = null
-        launch { app.tasks.save(task) }
+        launch { made.forEach { app.tasks.save(it) } }
     }
 
     fun put(task: Task, message: String? = null, before: Task? = null) = launch {
@@ -163,7 +172,7 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
     fun delete(tasks: List<Task>) = launch {
         val ids = tasks.map { it.id }
         app.tasks.delete(ids)
-        show(Toast(if (tasks.size == 1) "已删除「${tasks[0].title}」" else "已删除 ${tasks.size} 件") { launch { app.tasks.restore(ids) } })
+        show(Toast(if (tasks.size == 1) str(R.string.toast_deleted_one, tasks[0].title) else qty(R.plurals.toast_deleted, tasks.size)) { launch { app.tasks.restore(ids) } })
     }
 
     fun complete(tasks: List<Task>) = launch {
@@ -171,8 +180,8 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
         val (sign, finish) = tasks.filterNot { it.done || it.running }.partition { it.lasting }
         finish.forEach { app.tasks.setDone(it.id, true) }
         sign.forEach { app.tasks.start(it.id, true) }
-        val text = listOfNotNull(if (finish.isNotEmpty()) "${finish.size} 件已完成" else null, if (sign.isNotEmpty()) "${sign.size} 件已签到" else null).joinToString("，")
-        if (text.isEmpty()) show(Toast("已经在进行中")) else show(Toast(text) {
+        val text = clauses(if (finish.isNotEmpty()) qty(R.plurals.toast_done, finish.size) else null, if (sign.isNotEmpty()) qty(R.plurals.toast_started, sign.size) else null)
+        if (text.isEmpty()) show(Toast(str(R.string.toast_already_running))) else show(Toast(text) {
             launch {
                 finish.forEach { app.tasks.setDone(it.id, false) }
                 sign.forEach { app.tasks.start(it.id, false) }
@@ -190,12 +199,12 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
             },
             moved = true,
         )
-        show(Toast(if (open.size == 1) "已移到$label" else "${open.size} 件已移到$label") { launch { app.tasks.saveAll(open) } })
+        show(Toast(if (open.size == 1) str(R.string.toast_moved_one, label) else qty(R.plurals.toast_moved, open.size, label)) { launch { app.tasks.saveAll(open) } })
     }
 
     fun undate(tasks: List<Task>) = launch {
         app.tasks.saveAll(tasks.map { it.copy(date = null, time = null, repeat = null, must = false) })
-        show(Toast("放进“有空再做”了") { launch { app.tasks.saveAll(tasks) } })
+        show(Toast(str(R.string.toast_undated)) { launch { app.tasks.saveAll(tasks) } })
     }
 
     /** 仅调整今天。[before] 用于撤销；时间变了的同时清掉旧通知。 */
@@ -211,14 +220,16 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
 
     fun skip(task: Task) = launch {
         val next = app.tasks.skip(task)
-        show(if (next == null) Toast("这是最后一次了") else Toast("这次跳过，下一次 ${next.date!!.monthValue}月${next.date!!.dayOfMonth}日") { launch { app.tasks.save(task) } })
+        show(if (next == null) Toast(str(R.string.toast_last_time)) else Toast(str(R.string.toast_skipped, monthDay(next.date!!))) { launch { app.tasks.save(task) } })
     }
 
     /** 补签或请假，可撤销。 */
     fun excuse(entries: List<Entry>, outcome: Outcome) = launch {
         entries.forEach { app.tasks.setOutcome(it.id, outcome) }
-        val what = if (entries.size == 1) "「${entries[0].title}」" else " ${entries.size} 件"
-        show(Toast((if (outcome == Outcome.LEAVE) "已算请假" else "已补签") + what) { launch { entries.forEach { app.tasks.setOutcome(it.id, it.outcome) } } })
+        val leave = outcome == Outcome.LEAVE
+        val text = if (entries.size == 1) entries[0].title.let { if (leave) str(R.string.toast_excused_one, it) else str(R.string.toast_made_up_one, it) }
+        else entries.size.let { if (leave) qty(R.plurals.toast_excused, it) else qty(R.plurals.toast_made_up, it) }
+        show(Toast(text) { launch { entries.forEach { app.tasks.setOutcome(it.id, it.outcome) } } })
     }
 
     suspend fun statsTable(): String = withContext(Dispatchers.Default) { Stats.csv(app.tasks.entries()) }
@@ -234,8 +245,8 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
             }
         }
         when {
-            bytes == null -> show(Toast("打不开这个文件"))
-            bytes.size > MAX_FILE -> show(Toast("文件太大，最多 5 MB"))
+            bytes == null -> show(Toast(str(R.string.import_cannot_open)))
+            bytes.size > MAX_FILE -> show(Toast(str(R.string.import_too_big)))
             else -> preview { Importer.read(bytes, app.tasks.all(), LocalDateTime.now(), ZoneId.systemDefault(), settings.value.sleep) }
         }
     }
@@ -244,7 +255,7 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
 
     private suspend fun preview(read: suspend () -> ImportPreview) {
         val p = withContext(Dispatchers.Default) { read() }
-        if (p.items.isEmpty()) show(Toast("没有读到日程")) else importing = p
+        if (p.items.isEmpty()) show(Toast(str(R.string.import_nothing))) else importing = p
     }
 
     fun confirmImport(tasks: List<Task>) = launch {
@@ -255,7 +266,7 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
         app.tasks.saveAll(fresh)
         app.tasks.rollForward()
         importing = null
-        show(Toast("导入了 ${fresh.size} 件") { launch { app.tasks.delete(fresh.map { it.id }) } })
+        show(Toast(qty(R.plurals.toast_imported, fresh.size)) { launch { app.tasks.delete(fresh.map { it.id }) } })
     }
 
     /** 导出未完成的任务。 */
@@ -278,7 +289,7 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
                 false
             }
         }
-        show(Toast(if (ok) "已保存" else "没能写入文件"))
+        show(Toast(if (ok) str(R.string.toast_saved) else str(R.string.toast_not_saved)))
     }
 
     fun startFocus(task: Task?, minutes: Int? = task?.durationMin ?: FocusControl.DEFAULT_MINUTES) = app.focusControl.start(task, minutes)
@@ -289,9 +300,9 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
 
     fun endFocus(done: Task?) = launch {
         val tree = app.focusControl.end(done)
-        if (done != null && !done.done) show(Toast("「${done.title}」做完了") { launch { app.tasks.setDone(done.id, false) } })
-        else if (tree != null) show(Toast("种下一棵${tree.species.label}，${tree.minutes} 分钟"))
-        else show(Toast("不到 3 分钟，没有留下树"))
+        if (done != null && !done.done) show(Toast(str(R.string.toast_finished, done.title)) { launch { app.tasks.setDone(done.id, false) } })
+        else if (tree != null) show(Toast(str(R.string.toast_planted, tree.species.label, spanText(tree.minutes))))
+        else show(Toast(str(R.string.toast_too_short)))
     }
 
     /** 计时结束时由界面调用，与闹钟重复触发无副作用。 */
@@ -299,7 +310,7 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
 
     fun returned() {
         val away = app.focusControl.back()
-        if (away != null) show(Toast("离开了 ${if (away < 60_000) "${away / 1000} 秒" else "${away / 60_000} 分钟"}，没算进去"))
+        if (away != null) show(Toast(str(R.string.toast_away, if (away < 60_000) str(R.string.seconds, away / 1000) else str(R.string.minutes, away / 60_000))))
         app.focusControl.ensureService()
         launch { app.tasks.settle() }
         syncSleep()
@@ -348,7 +359,7 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
     /** 标为不算的夜晚进入归档，可恢复。 */
     fun skipSleep(day: LocalDate, skipped: Boolean) {
         launch { app.sleep.skip(day, skipped) }
-        if (skipped) show(Toast("已归档，不计入统计") { skipSleep(day, false) })
+        if (skipped) show(Toast(str(R.string.toast_archived)) { skipSleep(day, false) })
     }
     fun resetSleep(day: LocalDate) = launch { app.sleep.reset(day) }
     fun markNap(nap: Nap, real: Boolean?) = launch { app.sleep.mark(nap, real) }

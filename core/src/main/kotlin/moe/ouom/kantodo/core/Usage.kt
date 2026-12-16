@@ -5,7 +5,11 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
-enum class AppClass(val label: String) { FUN("娱乐"), STUDY("学习"), OTHER("其他") }
+enum class AppClass(private val key: Txt) {
+    FUN(Txt.APPS_FUN), STUDY(Txt.APPS_STUDY), OTHER(Txt.APPS_OTHER);
+
+    val label: String get() = key()
+}
 
 /**
  * 需要据此区分，否则会误判为应用已关闭。
@@ -136,16 +140,16 @@ object Usage {
         return UseReport(period, days, apps, days.fold(UseShare()) { a, b -> a + b.share })
     }
 
-    fun span(seconds: Int): String = if (seconds < 60) (if (seconds <= 0) "0 分钟" else "不到 1 分钟") else Stats.span(seconds / 60)
+    fun span(seconds: Int): String = if (seconds < 60) (if (seconds <= 0) Txt.ZERO_MINUTES() else Txt.UNDER_A_MINUTE()) else Stats.span(seconds / 60)
 
     /** 提醒文案，[top] 是娱乐类应用的名称和秒数，从多到少。 */
     fun warning(s: UseShare, top: List<Pair<String, Int>>): Brief = Brief(
-        "今天娱乐占了 ${s.percent ?: 0}%",
-        listOf("已经 ${span(s.play)}" + top.take(2).joinToString("") { "，${it.first} ${span(it.second)}" } + "。"),
+        Txt.FUN_WARNING(s.percent ?: 0),
+        listOf(Txt.SENTENCE(clauses(Txt.SO_FAR(span(s.play)), *top.take(2).map { "${it.first} ${span(it.second)}" }.toTypedArray()))),
     )
 
     /** 晚间汇总里附带的一句，未超限为 null。 */
-    fun evening(s: UseShare, limit: UseLimit): String? = if (over(s, limit)) "今天娱乐 ${span(s.play)}，占 ${s.percent}%" else null
+    fun evening(s: UseShare, limit: UseLimit): String? = if (over(s, limit)) Txt.FUN_EVENING(span(s.play), s.percent) else null
 }
 
 /** 应用分类。依次查内置表、按包名识别游戏、取应用自报的类别。用户的修改在外层优先。 */

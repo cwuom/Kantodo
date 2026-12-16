@@ -1,0 +1,1222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Messages -->
+    <string name="undo">復原</string>
+    <string name="format_calendar">行事曆檔</string>
+    <string name="format_calendar_about">可匯入手機行事曆、Outlook、Google 日曆</string>
+    <string name="format_table">試算表</string>
+    <string name="format_table_about">用 Excel 或 Google 試算表開啟</string>
+    <string name="format_text">文字</string>
+    <string name="format_text_about">傳到聊天裡，或貼回 Kantodo</string>
+    <string name="toast_finishes_at">%1$s 才算完成</string>
+    <string name="undo_check_in">取消簽到</string>
+    <string name="toast_checked_in">已簽到，%1$s 完成</string>
+    <string name="toast_next_time">下一次：%1$s</string>
+    <string name="toast_deleted_one">已刪除「%1$s」</string>
+    <plurals name="toast_deleted">
+        <item quantity="other">已刪除 %1$d 件</item>
+    </plurals>
+    <plurals name="toast_done">
+        <item quantity="other">%1$d 件已完成</item>
+    </plurals>
+    <plurals name="toast_started">
+        <item quantity="other">%1$d 件已簽到</item>
+    </plurals>
+    <string name="toast_already_running">已經在進行中</string>
+    <string name="toast_moved_one">已移到%1$s</string>
+    <plurals name="toast_moved">
+        <item quantity="other">%1$d 件已移到%2$s</item>
+    </plurals>
+    <string name="toast_undated">放進「有空再做」了</string>
+    <string name="toast_last_time">這是最後一次了</string>
+    <string name="toast_skipped">這次跳過，下一次 %1$s</string>
+    <string name="toast_excused_one">「%1$s」已算請假</string>
+    <string name="toast_made_up_one">「%1$s」已補簽</string>
+    <plurals name="toast_excused">
+        <item quantity="other">%1$d 件已算請假</item>
+    </plurals>
+    <plurals name="toast_made_up">
+        <item quantity="other">%1$d 件已補簽</item>
+    </plurals>
+    <string name="import_cannot_open">無法開啟這個檔案</string>
+    <string name="import_too_big">檔案太大，上限 5 MB</string>
+    <string name="import_nothing">沒有讀到行程</string>
+    <plurals name="toast_imported">
+        <item quantity="other">匯入了 %1$d 件</item>
+    </plurals>
+    <string name="toast_saved">已儲存</string>
+    <string name="toast_not_saved">無法寫入檔案</string>
+    <string name="toast_finished">「%1$s」做完了</string>
+    <string name="toast_planted">種下一棵%1$s，%2$s</string>
+    <string name="toast_too_short">不到 3 分鐘，沒有留下樹</string>
+    <string name="seconds">%1$s 秒</string>
+    <string name="minutes">%1$s 分鐘</string>
+    <string name="toast_away">離開了 %1$s，這段沒算進去</string>
+    <string name="toast_archived">已封存，不計入統計</string>
+
+    <!-- MainActivity -->
+    <string name="no_file_picker">這台裝置沒有檔案選擇器</string>
+    <string name="clipboard_empty">剪貼簿是空的</string>
+    <string name="usage_access_steps">在清單裡找到 Kantodo，開啟「允許存取使用情況」，再回來</string>
+    <string name="stats_file_name">Kantodo-統計-%1$s.csv</string>
+    <string name="no_app_for_it">沒有能開啟它的 App</string>
+
+    <!-- AlertActivity -->
+    <plurals name="alert_waiting">
+        <item quantity="other">還有 %1$d 件</item>
+    </plurals>
+    <string name="minutes_late">已經過了 %1$s 分鐘</string>
+    <string name="not_started">還沒開始</string>
+    <string name="its_time">時間到了</string>
+    <string name="flex_title">只改今天</string>
+    <string name="was_planned">原定 %1$s</string>
+    <string name="flex_ask_repeat">改到幾點？下次照舊。</string>
+    <string name="flex_ask">改到幾點？</string>
+    <plurals name="flex_shift_later">
+        <item quantity="other">後面 %1$d 件也順延</item>
+    </plurals>
+    <string name="flex_pick">自己選</string>
+    <string name="back">返回</string>
+    <string name="two_minutes">先做兩分鐘就好。</string>
+    <string name="first_step_is">第一步：%1$s</string>
+    <string name="start_focus">開始專注</string>
+    <string name="check_in">簽到</string>
+    <string name="mark_done">做完了</string>
+    <string name="in_minutes">%1$s 分鐘後</string>
+    <string name="got_it">知道了</string>
+
+    <!-- AlarmReceiver -->
+    <string name="brief_sleep_debt">這幾天睡得不夠，今晚早點睡</string>
+
+    <!-- Notifier -->
+    <string name="channel_tasks">任務提醒</string>
+    <string name="channel_tasks_about">任務開始前、時間到了，以及遲遲沒開始時提醒</string>
+    <string name="channel_brief">摘要和每週回顧</string>
+    <string name="channel_brief_about">早上看今天要做什麼，晚上看還剩什麼，週一看上週表現</string>
+    <string name="channel_focus">專注結束</string>
+    <string name="channel_focus_about">一輪專注時間到，或中途離開</string>
+    <string name="channel_running">正在專注</string>
+    <string name="channel_running_about">專注時在通知列顯示剩餘時間</string>
+    <string name="too_much_fun">娛樂過多</string>
+    <string name="channel_usage_about">今天娛樂類 App 占比過高時提醒</string>
+    <string name="alert_prep_title">%1$s：%2$s</string>
+    <string name="alert_prep_step">先準備好第一步：%1$s</string>
+    <string name="start_now">現在開始</string>
+    <string name="alert_due_title">時間到了：%1$s</string>
+    <string name="alert_finish_title">做完了：%1$s</string>
+    <string name="alert_finish_text">%1$s 分鐘到了，已記為完成。</string>
+    <string name="alert_nudge_title">還沒開始：%1$s</string>
+    <string name="minutes_late_full">已經過了 %1$s 分鐘。</string>
+    <string name="nudge_two_minutes">只做兩分鐘，做不下去再停。</string>
+    <string name="nudge_step">只做第一步：%1$s</string>
+    <string name="skip_this_one">跳過這次</string>
+    <string name="move_to_tomorrow">改到明天</string>
+    <string name="coming_up">快到了</string>
+    <plurals name="in_days">
+        <item quantity="other">%1$d 天後</item>
+    </plurals>
+    <string name="semicolon">；</string>
+    <string name="move_rest_tomorrow">剩下的改到明天</string>
+    <string name="focus_grew">長成了一棵%1$s，%2$s</string>
+    <string name="focus_over">這一輪結束了</string>
+    <string name="stretch_full">起來走走，喝口水。</string>
+    <string name="ask_finished">「%1$s」做完了嗎？</string>
+    <string name="tree_stopped">樹停下來了</string>
+    <string name="tree_stopped_about">回到 Kantodo，它才會繼續長。</string>
+    <string name="checking_reminders">正在確認提醒</string>
+    <string name="free_focus">自由專注</string>
+    <string name="pause">暫停</string>
+    <string name="resume">繼續</string>
+    <string name="end">結束</string>
+    <string name="tree_growing">樹正在長</string>
+    <string name="tree_paused_away">你離開了，樹停著沒長</string>
+    <string name="paused">已暫停</string>
+
+    <!-- Basics -->
+    <string name="more_actions">更多動作</string>
+    <string name="mark_rest">休</string>
+    <string name="mark_work">班</string>
+    <string name="holiday_about">放假</string>
+    <string name="makeup_about">補班</string>
+    <string name="hours">%1$s 小時</string>
+    <string name="hours_minutes">%1$s 小時 %2$s 分</string>
+
+    <!-- NightScreen -->
+    <string name="time_to_sleep">該睡覺了</string>
+    <string name="put_phone_down">放下手機</string>
+    <string name="lock_until_sleep">%1$s 解鎖，還有 %2$s。\n沒做完的事，明天早上再看。</string>
+    <string name="lock_until_work">%1$s 解鎖，還有 %2$s。\n去做該做的事吧。</string>
+    <string name="gray_until_sleep">%1$s 恢復彩色。\n沒做完的事，明天早上再看。</string>
+    <string name="gray_until_work">%1$s 恢復彩色。\n去做該做的事吧。</string>
+    <string name="locks_in">%1$s 秒後鎖定</string>
+    <string name="locks_now">馬上鎖定</string>
+    <string name="locks_every">螢幕每亮 %1$s就鎖一次</string>
+    <string name="first_thing">起床後第一件事</string>
+    <string name="most_important_now">現在最該做的</string>
+    <string name="call">打電話</string>
+    <string name="turning_off">正在關閉…</string>
+    <string name="force_off">強制關掉今晚的灰階模式</string>
+    <plurals name="force_off_about">
+        <item quantity="other">先答對 %2$s 題心算。只關今晚，七天內還能用 %1$d 晚。</item>
+    </plurals>
+    <string name="force_off_used">七天內的兩晚用完了，今晚關不掉。</string>
+    <string name="calls_and_alarms">電話和鬧鐘不受影響</string>
+    <string name="sums_title">答對 %1$s 題，關掉今晚的灰階模式</string>
+    <string name="sums_done">答對了 %1$s 題</string>
+    <string name="sums_wrong">剛才那題不對，換了一題</string>
+    <string name="sums_at">第 %1$s 題</string>
+    <string name="backspace">刪除</string>
+    <string name="confirm">確定</string>
+    <string name="force_off_cancel">不關了</string>
+
+    <!-- Shell -->
+    <string name="unsaved_changes">變更沒有儲存</string>
+    <string name="keep_editing">繼續編輯</string>
+    <string name="today">今天</string>
+    <string name="toast_added">已新增「%1$s」</string>
+    <string name="not_must">不算必做了</string>
+    <string name="now_must">已設為必做</string>
+    <string name="move_where">移到哪天？</string>
+    <plurals name="move_many_where">
+        <item quantity="other">%1$d 件移到哪天？</item>
+    </plurals>
+    <string name="add_task">新增任務</string>
+
+    <!-- Task menu, import and reminders -->
+    <string name="close">關閉</string>
+    <string name="move_to">移到%1$s</string>
+    <string name="pick_date">選日期</string>
+    <string name="mark_not_done">改回沒做完</string>
+    <string name="still_running">還在進行</string>
+    <string name="set_must_today">設為今天的必做</string>
+    <string name="set_must_day">設為當天必做</string>
+    <string name="flex_about">換個時間，下次照舊</string>
+    <string name="skip_this_time">跳過這一次</string>
+    <string name="delete_series">刪除，以後也不再重複</string>
+    <string name="focus_on_which">專注哪一件？</string>
+    <string name="focus_on_none">不對應任何任務</string>
+    <string name="import_title">匯入</string>
+    <string name="import_file">從檔案匯入</string>
+    <string name="import_file_about">行事曆 .ics、試算表 .csv、課表、文字</string>
+    <string name="import_clipboard">從剪貼簿匯入</string>
+    <string name="import_clipboard_about">複製聊天裡的行程或 Excel 裡的儲存格，一次匯進來</string>
+    <string name="export">匯出</string>
+    <plurals name="export_about">
+        <item quantity="other">沒做完的 %1$d 件。%2$s。</item>
+    </plurals>
+    <string name="save_file">存成檔案</string>
+    <string name="share">分享</string>
+    <string name="strong_reminder">強力提醒</string>
+    <string name="strong_reminder_about">時間到直接跳出來，螢幕關著也會亮起</string>
+    <string name="fix_overlay">正在用手機時還跳不出來</string>
+    <string name="fix_overlay_about">去開啟「顯示在其他應用程式上層」</string>
+    <string name="fix_wake">螢幕關著時還亮不起來</string>
+    <string name="fix_wake_about">去開啟「全螢幕通知」</string>
+    <string name="morning_brief">晨間摘要</string>
+    <string name="morning_brief_about">%1$s，今天要做什麼</string>
+    <string name="evening_brief">晚間摘要</string>
+    <string name="evening_brief_about">%1$s，還剩什麼沒做</string>
+    <string name="weekly_brief">每週回顧</string>
+    <string name="weekly_brief_about">週一早上發送，上週缺了幾次、哪裡該改</string>
+    <string name="nudge">沒開始就再催</string>
+    <string name="nudge_about">一般的催一次，必做和高優先的催三次</string>
+    <string name="nothing_selected">沒有選取</string>
+    <plurals name="import_count">
+        <item quantity="other">匯入 %1$d 件</item>
+    </plurals>
+    <plurals name="import_found">
+        <item quantity="other">從%2$s讀到 %1$d 件</item>
+    </plurals>
+    <plurals name="import_known">
+        <item quantity="other">%1$d 件已經有了</item>
+    </plurals>
+    <plurals name="import_past">
+        <item quantity="other">%1$d 件已經過期</item>
+    </plurals>
+    <plurals name="import_skipped">
+        <item quantity="other">%1$d 件看不懂，跳過了</item>
+    </plurals>
+    <string name="comma">，</string>
+    <string name="import_one">匯入：%1$s</string>
+    <string name="already_here">已經有了</string>
+    <string name="in_the_past">已經過期</string>
+
+    <!-- Tabs -->
+    <string name="tab_plan">計畫</string>
+    <string name="tab_focus">專注</string>
+    <string name="tab_sleep">睡眠</string>
+
+    <!-- TaskRows -->
+    <string name="any_time">不定時間</string>
+    <string name="any_length">不定長度</string>
+    <plurals name="repeat_streak">
+        <item quantity="other">%2$s，連續 %1$d 次</item>
+    </plurals>
+    <string name="state_running">進行中：%1$s</string>
+    <string name="state_check_in">簽到：%1$s</string>
+    <string name="state_done">完成：%1$s</string>
+    <string name="edit">編輯</string>
+    <string name="keyboard_done">完成</string>
+
+    <!-- Pickers -->
+    <string name="tomorrow">明天</string>
+    <string name="next_monday">下週一</string>
+    <string name="no_date_choice">不定日期</string>
+    <string name="last_month_arrow">上個月</string>
+    <string name="next_month_arrow">下個月</string>
+    <string name="unit_hours">小時</string>
+    <string name="unit_minutes">分鐘</string>
+    <string name="daily">每天</string>
+    <string name="workdays">工作日</string>
+    <string name="days_off">休息日</string>
+    <string name="yearly">每年</string>
+    <string name="no_repeat">不重複</string>
+    <string name="every">每</string>
+    <string name="unit_hour_short">時</string>
+    <string name="unit_day_short">天</string>
+    <string name="unit_week_short">週</string>
+    <string name="unit_month_short">月</string>
+    <string name="unit_year_short">年</string>
+    <string name="on_day_of_month">%1$s號</string>
+    <string name="last_day">最後一天</string>
+    <string name="until">持續</string>
+    <string name="forever">不限</string>
+    <string name="one_month">1個月</string>
+    <string name="three_months">3個月</string>
+    <string name="half_year">半年</string>
+    <string name="one_year">一年</string>
+    <string name="exclude">排除</string>
+    <string name="none">無</string>
+    <string name="holidays">節假日</string>
+    <string name="if_hit">遇到</string>
+    <string name="skip">跳過</string>
+    <string name="postpone">順延</string>
+    <string name="bring_forward">提前</string>
+    <string name="rule_rare_shift">這樣幾乎輪不到。換一種排除方式，或選順延。</string>
+    <string name="rule_rare">這樣幾乎輪不到。換一種排除方式。</string>
+    <string name="rule_holidays">只排除法定假日，一般週末照常。</string>
+    <string name="rule_workdays">依中國國務院的放假安排，補班的週末算工作日。</string>
+    <string name="rule_unpublished">%1$s 年的還沒公布，先以法定節日當天計算。</string>
+    <string name="decrease">減少</string>
+    <string name="increase">增加</string>
+    <string name="automatic">自動</string>
+    <string name="no_lead">不用提前</string>
+    <string name="evening_before">前一天 20:00</string>
+    <string name="lead_auto_none">自動：這類事準時提醒就夠了。</string>
+    <string name="lead_auto">自動：看內容決定，這件事%1$s先說一聲。</string>
+    <string name="lead_none">只在時間到時提醒。</string>
+    <string name="lead_about">提前這麼久先說一聲，可以多選。時間到了還會再提醒。</string>
+    <string name="any_length_choice">不定</string>
+    <string name="low">低</string>
+    <string name="medium">中</string>
+    <string name="high">高</string>
+    <string name="new_tag">新標籤</string>
+    <string name="with_makeup">%1$s（補班）</string>
+    <plurals name="only_left">
+        <item quantity="other">只剩 %1$d 次：%2$s</item>
+    </plurals>
+    <string name="from_to">%1$s 到 %2$s</string>
+    <string name="holiday_skip">%1$s %2$s 放假，跳過。</string>
+    <string name="holiday_later">%1$s %2$s 放假，遇到就順延。</string>
+    <string name="holiday_earlier">%1$s %2$s 放假，遇到就提前。</string>
+
+    <!-- TaskSheet -->
+    <string name="field_date">日期</string>
+    <string name="field_time">時間</string>
+    <string name="field_repeat">重複</string>
+    <string name="field_alerts">提醒</string>
+    <string name="must_do">必做</string>
+    <string name="field_duration">所需時間</string>
+    <string name="field_step">第一步</string>
+    <string name="field_note">備註</string>
+    <string name="field_tags">標籤</string>
+    <string name="field_priority">優先順序</string>
+    <string name="add_another">再加一件</string>
+    <string name="add">新增</string>
+    <string name="save">儲存</string>
+    <string name="edit_task">編輯</string>
+    <string name="delete">刪除</string>
+    <string name="changed_today">今天臨時改過，%1$s。在這裡改時間，以後都照新的。</string>
+    <plurals name="looks_like_many">
+        <item quantity="other">看起來是 %1$d 件事</item>
+    </plurals>
+    <string name="split_up">分開新增</string>
+    <string name="step_hint">最小的第一步，例如：打開文件</string>
+    <string name="title_hint">每週一三五晚上8點 跑步</string>
+    <string name="clear">清除</string>
+    <string name="until_date">到 %1$s</string>
+    <string name="no_lead_set">不用提前提醒</string>
+    <string name="priority_high">高優先</string>
+    <string name="priority_medium">中優先</string>
+    <string name="priority_low">低優先</string>
+    <string name="note_is">備註：%1$s</string>
+    <string name="change">修改</string>
+    <string name="remove_it">移除%1$s</string>
+    <string name="warn_past">這個時間已經過了。</string>
+    <string name="warn_overlap">和 %2$s 的「%1$s」時間重疊。</string>
+    <string name="warn_asleep">這時候已經該睡了，%1$s 起螢幕會變灰。</string>
+    <string name="warn_must_full">%1$s已經有 %2$s 件必做，這件先不算。</string>
+    <string name="coming_next">接下來：%1$s</string>
+    <string name="info_undated">沒定日期，放進「有空再做」。</string>
+    <string name="info_type">直接寫就好，日期、時間、重複和提醒會自動辨識。</string>
+    <string name="info_no_time">沒定幾點，會寫進當天早上的摘要。</string>
+    <string name="alert_at_prep">%1$s 提前提醒</string>
+    <string name="alert_at_due">%1$s 準時提醒</string>
+    <string name="alert_at_nudge">%1$s 沒開始就再催</string>
+    <plurals name="one_per_time">
+        <item quantity="other">分成 %1$d 件</item>
+    </plurals>
+
+    <!-- FocusScreen -->
+    <string name="focus_intro">專注多久，樹就長多大</string>
+    <string name="focus_today">今天 %1$s</string>
+    <plurals name="days_in_a_row">
+        <item quantity="other">連續 %1$d 天</item>
+    </plurals>
+    <plurals name="focus_none_today">
+        <item quantity="other">今天還沒種樹，一共 %1$d 棵</item>
+    </plurals>
+    <string name="strict_on">離開就停</string>
+    <string name="strict_off">離開不停</string>
+    <string name="unlock_in">再專注 %1$s，就能種%2$s</string>
+    <string name="plant_a">種一棵%1$s</string>
+    <string name="switch_task">換一件</string>
+    <string name="no_limit_full">不限時間</string>
+    <string name="no_limit">不限</string>
+    <string name="start_open">開始，想停再停</string>
+    <string name="start_minutes">開始 %1$s 分鐘</string>
+    <string name="still_locked">%1$s，還沒解鎖</string>
+    <string name="look_around">先去別的頁面看看，專注不會停</string>
+    <string name="add_five">加 5 分鐘</string>
+    <string name="minutes_seconds">%1$s 分 %2$s 秒</string>
+    <string name="focused_for">已經專注 %1$s</string>
+    <string name="time_left">還剩 %1$s</string>
+    <string name="tree_is_paused">暫停中，樹沒在長</string>
+    <string name="end_too_early">不到 %1$s 分鐘，現在結束不會留下樹</string>
+    <string name="end_size">現在結束，樹就長到這麼大</string>
+    <string name="stretch">起來走走，喝口水</string>
+    <string name="screen_off_ok">放下手機就好，螢幕關著也會長</string>
+    <string name="two_minutes_short">先做兩分鐘就好</string>
+    <string name="grew_a">長成了一棵%1$s</string>
+    <string name="ask_end">結束這一輪？</string>
+    <string name="just_planted">剛種下一棵%1$s</string>
+    <string name="growing_for">這棵%1$s已經長了 %2$s</string>
+    <string name="keep_going">繼續專注</string>
+    <string name="add_fifteen">加 15 分</string>
+    <string name="finish_up">收工</string>
+    <string name="not_finished">沒做完</string>
+
+    <!-- ManageScreen -->
+    <string name="filter_open">未完成</string>
+    <string name="no_date">沒日期</string>
+    <string name="filter_done">已完成</string>
+    <string name="all_tasks">全部任務</string>
+    <string name="selected_before">"已選 "</string>
+    <string name="selected_after">" 件"</string>
+    <string name="cancel">取消</string>
+    <string name="select">選取</string>
+    <string name="search_hint">搜尋標題、標籤和備註</string>
+    <string name="no_tasks">這裡還沒有任務</string>
+    <string name="not_found">沒有找到</string>
+    <string name="select_none">取消全選</string>
+    <string name="select_all">全選</string>
+    <string name="act_done">標為完成</string>
+    <string name="act_date">改日期</string>
+    <string name="overdue">之前沒做完</string>
+    <string name="this_week">這週</string>
+    <string name="next_week">下週</string>
+
+    <!-- PlanScreen -->
+    <string name="plan_from">"%1$s起  回到今天"</string>
+    <string name="plan_empty">還沒有安排，點這裡加一件</string>
+    <plurals name="open_count">
+        <item quantity="other">%1$d 件沒做</item>
+    </plurals>
+    <string name="holiday_named">%1$s放假</string>
+    <string name="all_day">全天</string>
+    <string name="bed_at">%1$s 就寢</string>
+
+    <!-- HoldSheet -->
+    <string name="try_30s">試 30 秒</string>
+    <string name="len_15m">15 分鐘</string>
+    <string name="len_30m">30 分鐘</string>
+    <string name="len_1h">1 小時</string>
+    <string name="len_2h">2 小時</string>
+    <string name="hold_title">現在鎖住手機</string>
+    <string name="hold_trial_about">先看看鎖住是什麼樣子：螢幕變灰，停在鎖定畫面，30 秒後自己解開。</string>
+    <string name="hold_about">手機會變灰，並一直停在鎖定畫面，到 %1$s 才解開。中途不能取消，重新開機也會繼續。\n電話和鬧鐘照常可用。</string>
+    <string name="hold_failed">沒有鎖上，守護程式沒有回應。到 KernelSU 裡看看 kantodo_guard 是否已啟用。</string>
+    <string name="hold_start">開始鎖定</string>
+    <string name="hold_starting">正在鎖定</string>
+    <string name="hold_press">按住開始鎖定</string>
+
+    <!-- SleepScreen -->
+    <string name="lock_now">現在鎖定</string>
+    <string name="sleep_length">睡</string>
+    <string name="hours_minutes_big">%1$s 時 %2$s 分</string>
+    <string name="bedtime">就寢</string>
+    <string name="wake_up">起床</string>
+    <string name="every_night">每晚執行</string>
+    <string name="night_on">時間到螢幕就變灰。開始前隨時能關。</string>
+    <string name="night_off">沒開。開啟後，時間到螢幕就變灰。</string>
+    <string name="discard">不改了</string>
+    <string name="saving">正在儲存</string>
+    <string name="lights_out_tonight">今晚 %1$s 上床，能睡 %2$s</string>
+    <string name="keep_locking">還在用就鎖定</string>
+    <string name="keep_locking_value">螢幕每亮 1 分鐘</string>
+    <string name="bed_reminder">睡前提醒</string>
+    <string name="bed_reminder_value">提前 30 和 5 分鐘</string>
+    <string name="never_interrupts">不會打斷</string>
+    <string name="never_interrupts_value">通話、鬧鐘、導航</string>
+    <string name="guard_checking">正在連線到守護程式…</string>
+    <string name="guard_no_root">還沒有 root 權限。到 KernelSU 的「超級使用者」裡允許 Kantodo，再回到這裡。</string>
+    <string name="guard_no_module">還沒安裝守護模組。到 KernelSU 的「模組」裡安裝 kantodo_guard，再重新開機一次。</string>
+    <string name="guard_outdated">守護模組的版本太舊，到 KernelSU 裡更新 kantodo_guard，再重新開機一次。</string>
+    <string name="guard_stopped">守護程式沒有在執行。重新開機後會自動啟動。</string>
+    <string name="night_skipped">今晚的灰階模式已經關掉，明晚照常。</string>
+    <string name="guard_old_switch">守護模組還是舊版，更新後開關才會立刻生效。</string>
+    <string name="night_started">今晚已經開始，開關要到明天早上才生效。</string>
+    <string name="night_stops_tomorrow">今晚仍照 %1$s 執行，明天早上起停用。</string>
+    <string name="night_changes_tomorrow">今晚仍照 %1$s，明天早上起生效。</string>
+    <string name="night_saves_now">儲存後立刻生效。</string>
+    <string name="night_loosen_tomorrow">今晚已經開始，放寬要等明天早上，今晚仍照 %1$s。</string>
+    <string name="earlier_15">%1$s 提早 15 分鐘</string>
+    <string name="later_15">%1$s 延後 15 分鐘</string>
+
+    <!-- SleepViews -->
+    <string name="no_sleep">沒睡</string>
+    <string name="night_spoken">%1$s 睡著，%2$s 醒來，睡了 %3$s</string>
+    <string name="asleep">睡著</string>
+    <string name="up_late">該睡還沒睡</string>
+    <string name="be_on_time">今晚準時上床。</string>
+    <string name="short_by">少睡 %1$s</string>
+    <string name="slept_enough">睡夠了</string>
+    <string name="late_by">晚睡 %1$s</string>
+    <string name="on_time_bed">準時睡</string>
+    <string name="played_late">該睡之後還玩了 %1$s 分鐘</string>
+    <plurals name="night_checks">
+        <item quantity="other">半夜看了 %1$d 次手機</item>
+    </plurals>
+    <string name="slept_after_alarm">鬧鐘響後又睡了</string>
+    <string name="as_usual">和平常差不多</string>
+    <string name="track_sleep">記錄睡眠</string>
+    <string name="track_sleep_about">從螢幕亮起和解鎖的時間，判斷幾點睡、幾點醒。資料只留在手機上。</string>
+    <string name="start_tracking">開始記錄</string>
+    <string name="last_night">昨晚</string>
+    <string name="unit_points">分</string>
+    <string name="night_unknown">還沒辨識出來</string>
+    <string name="night_tomorrow">明天早上用過手機後就有了。</string>
+    <string name="night_from_tonight">從今晚開始記錄。</string>
+    <string name="hardly_slept">幾乎沒睡</string>
+    <string name="asleep_at">%1$s 睡著</string>
+    <string name="awake_at">%1$s 醒來</string>
+    <string name="sleep_report">睡眠報告</string>
+
+    <!-- Hills -->
+    <string name="tonight">今晚</string>
+
+    <!-- Statistics sections -->
+    <string name="what_to_change">該改什麼</string>
+    <string name="change_now">現在就改</string>
+    <string name="see_nights">看是哪幾晚</string>
+    <string name="see_which">看是哪些</string>
+    <string name="figures">各項指標</string>
+    <string name="adjust">調整</string>
+    <string name="when_missed">什麼時候容易缺勤</string>
+    <string name="excuse_all">缺的都算請假</string>
+    <string name="nothing_this_day">這天沒有紀錄。</string>
+    <string name="no_value">尚無</string>
+    <string name="no_timed">沒有定時間的事</string>
+    <string name="on_time_of">%1$s 件裡準時 %2$s 件</string>
+    <string name="see_late">看逾時的</string>
+    <string name="no_must">沒設過必做</string>
+    <string name="done_of">%1$s 件裡做完 %2$s 件</string>
+    <string name="show_must_only">整頁只看必做</string>
+    <plurals name="days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="best_days">
+        <item quantity="other">最長 %1$d 天</item>
+    </plurals>
+    <string name="no_delay">沒有</string>
+    <string name="of_the_late">沒準時的那些</string>
+    <string name="no_trees">還沒種過樹</string>
+    <plurals name="rounds_longest">
+        <item quantity="other">%1$d 輪，最長 %2$s 分鐘</item>
+    </plurals>
+    <string name="see_focus">看每天專注多久</string>
+    <plurals name="times">
+        <item quantity="other">%1$d 次</item>
+    </plurals>
+    <string name="set_bedtime_first">設好就寢時間後開始記錄</string>
+    <string name="nights_of">%1$s 晚裡有 %2$s 晚</string>
+    <string name="moved_ahead">事先往後延的</string>
+    <string name="not_missed">不算缺勤</string>
+    <string name="figures_empty">都收起來了。點「調整」挑幾項。</string>
+    <string name="how_counted">怎麼算的</string>
+    <string name="slot_spoken">%1$s，%2$s 次裡缺 %3$s 次</string>
+    <string name="slot_hint">缺勤 / 該做，只算有定時間的事</string>
+    <string name="rate_about">缺勤率怎麼算</string>
+    <string name="rate_about_1">缺勤率 = 沒做的 ÷ 該做的。該做的是有日期的事，過完當天才算，今天沒做的要到明天才記缺勤。\n</string>
+    <string name="rate_about_2">隔天以後才做完算補做。跳過算請假，提前改日期算改期，這兩種不計入缺勤率。過期以後再改日期，原來那天仍然算缺勤。\n</string>
+    <string name="rate_about_3">忘了點完成，%1$s 天內可以補簽；生病、有事，%2$s 天內可以算請假。\n</string>
+    <string name="rate_about_4">一天要做好幾次的事（例如每兩小時喝水）只在「每件事」裡單獨列出，不計入總數。沒日期的事不算。</string>
+    <string name="nothing_due">這段時間沒有該做的事</string>
+    <string name="sort_by">依%1$s排序</string>
+    <string name="collapse">收合</string>
+    <string name="last_ten">看最近十次</string>
+    <string name="item_spoken">%1$s，該做 %2$s 次，缺勤 %3$s 次，缺勤率 %4$s%%，連續 %5$s 次</string>
+    <plurals name="missed_in_a_row">
+        <item quantity="other">連續缺 %1$d 次</item>
+    </plurals>
+    <string name="hourly_note">一天好幾次，不計入總數</string>
+    <string name="recent_spoken">最近幾次：%1$s</string>
+    <string name="letter_missed">缺</string>
+    <string name="letter_late">補</string>
+    <string name="letter_excused">假</string>
+    <string name="item_counts">按時 %1$s，補做 %2$s，請假 %3$s，改期 %4$s</string>
+    <string name="make_smaller">改小一點</string>
+    <string name="see_records">看紀錄</string>
+    <string name="show_only_this">整頁只看這件</string>
+    <plurals name="can_excuse">
+        <item quantity="other">有 %1$d 筆還能算請假</item>
+    </plurals>
+    <string name="excuse_these">都算請假</string>
+    <string name="none_missed">一件都沒缺，很好</string>
+    <string name="no_records_like_it">沒有這樣的紀錄</string>
+    <string name="drop_filter">移除這個條件</string>
+    <string name="only_showing">只看%1$s</string>
+    <string name="handle">處理</string>
+    <string name="late_by_time">晚了 %1$s</string>
+    <string name="actually_done">其實做了，補簽</string>
+    <string name="excuse">算請假</string>
+    <string name="planted_days">種過樹的日子</string>
+    <plurals name="out_of_days">
+        <item quantity="other">一共 %1$d 天</item>
+    </plurals>
+    <string name="average_round">平均每輪</string>
+    <string name="longest_minutes">最長 %1$s 分鐘</string>
+    <string name="average_day">平均每天</string>
+    <string name="empty_days_count">沒專注的日子也算進去</string>
+    <plurals name="previous_days">
+        <item quantity="other">前 %1$d 天</item>
+    </plurals>
+    <string name="more_by">這段多了 %1$s</string>
+    <string name="less_by">這段少了 %1$s</string>
+    <string name="spent_on">花在哪些事上</string>
+    <string name="no_focus_records">沒有專注紀錄</string>
+    <string name="every_round">每一輪</string>
+    <string name="round_line">%1$s %2$s，%3$s</string>
+
+    <!-- SleepSection -->
+    <plurals name="archive_nights">
+        <item quantity="other">已封存 %1$d 晚</item>
+    </plurals>
+    <string name="sleep_off_hint">開啟後，這裡會顯示每晚睡了多久。</string>
+    <string name="sleep_all_archived">這段時間沒有列入計算的晚上。</string>
+    <string name="sleep_no_records">還沒有紀錄。明天早上用過手機後就有了。</string>
+    <string name="edit_night">改這一晚</string>
+    <string name="advice">建議</string>
+    <string name="naps">白天睡的</string>
+    <plurals name="more_naps">
+        <item quantity="other">還有 %1$d 次</item>
+    </plurals>
+    <string name="measures">指標</string>
+    <string name="goal_is">目標 %1$s</string>
+    <string name="before_bed">睡前常用</string>
+    <string name="later_by_min">晚睡 %1$s 分鐘</string>
+    <string name="earlier_by_min">早睡 %1$s 分鐘</string>
+    <plurals name="app_nights">
+        <item quantity="other">%1$d 晚 · %2$s 分鐘</item>
+    </plurals>
+    <string name="each_night">每一晚</string>
+    <string name="nothing_this_night">這晚沒有紀錄</string>
+    <string name="see_night">看這一晚</string>
+    <string name="points">%1$s 分</string>
+    <string name="yesterday">昨天</string>
+    <string name="not_sure">不確定</string>
+    <string name="woken_by_alarm">被鬧鐘叫醒</string>
+    <string name="count_it">算</string>
+    <string name="dont_count">不算</string>
+    <string name="avg_onset">平均入睡</string>
+    <string name="need_four_nights">記滿四晚可看浮動</string>
+    <string name="swing_of">浮動 %1$s</string>
+    <string name="avg_onset_about">每晚入睡時間的平均，以放下手機 12 分鐘後入睡計算。</string>
+    <string name="avg_wake">平均醒來</string>
+    <plurals name="nights_average">
+        <item quantity="other">%1$d 晚平均</item>
+    </plurals>
+    <string name="avg_wake_about">鬧鐘響、解鎖、拔充電線，先發生的算醒來。</string>
+    <plurals name="nights">
+        <item quantity="other">%1$d 晚</item>
+    </plurals>
+    <string name="no_bedtime">先定就寢時間</string>
+    <plurals name="of_nights">
+        <item quantity="other">共 %1$d 晚</item>
+    </plurals>
+    <plurals name="nights_in_a_row">
+        <item quantity="other">連續 %1$d 晚</item>
+    </plurals>
+    <string name="on_time_bed_about">在預定時間後半小時內睡著，算準時。</string>
+    <string name="sleep_debt">睡眠債</string>
+    <string name="no_debt">沒有</string>
+    <string name="last_seven_nights">近七晚</string>
+    <string name="sleep_debt_about">每晚少睡的時間累加，多睡只抵一半。以每晚 %1$s 計算。</string>
+    <string name="regularity">規律指數</string>
+    <string name="very_regular">很規律</string>
+    <string name="fairly_regular">還算規律</string>
+    <string name="irregular">不規律</string>
+    <string name="need_more_nights">要連續記幾晚</string>
+    <string name="regularity_about">相隔 24 小時，同一時刻是睡是醒的一致程度。滿分 100。</string>
+    <string name="jetlag">休息日時差</string>
+    <string name="later_than_workdays">比工作日晚</string>
+    <string name="earlier_than_workdays">比工作日早</string>
+    <string name="need_both_days">要有工作日也有休息日</string>
+    <string name="jetlag_about">休息日的睡眠中點比工作日晚多少。超過 1 小時，週一就像在調時差。</string>
+    <string name="past_bedtime">該睡還在玩</string>
+    <string name="per_night">每晚平均</string>
+    <string name="past_bedtime_about">從就寢時間到放下手機之間，螢幕亮著的時間。</string>
+    <string name="woke_at_night">半夜醒來</string>
+    <plurals name="snoozed">
+        <item quantity="other">賴床 %1$d 次</item>
+    </plurals>
+    <string name="unlocked_phone">解鎖過手機</string>
+    <string name="woke_at_night_about">睡著後又解鎖手機的次數。通知讓螢幕亮起不算。</string>
+    <string name="chronotype">作息類型</string>
+    <string name="natural_mid">自然中點 %1$s</string>
+    <string name="chronotype_about">以休息日不設鬧鐘時的睡眠中點計算，已扣掉補眠。</string>
+    <string name="avg_score">平均分數</string>
+    <string name="out_of_100">滿分 100</string>
+    <string name="score_about">時間長度 40，準時 25，安穩 20，該睡時沒玩手機 15。</string>
+    <string name="up_all_night">整晚都在用手機</string>
+    <string name="enough_goal">睡夠了，目標 %1$s</string>
+    <string name="below_goal">比目標少 %1$s</string>
+    <string name="awake_at_alarm">%1$s 醒來（鬧鐘）</string>
+    <string name="score_length">有沒有睡夠</string>
+    <string name="score_calm">睡得安穩</string>
+    <string name="score_screen">該睡時沒玩手機</string>
+    <string name="against_plan">和計畫比</string>
+    <string name="late_fact">晚 %1$s</string>
+    <string name="early_fact">早 %1$s</string>
+    <string name="right_on_time">剛好</string>
+    <string name="still_using">該睡還在用</string>
+    <string name="used_before_bed">睡前在用</string>
+    <string name="forced_locks">被強制鎖定</string>
+    <string name="phone_moved">睡著後手機被動過</string>
+    <string name="awake_used">用了 %1$s 分鐘手機</string>
+    <string name="awake_focused">起來專注了 %1$s 分鐘</string>
+    <string name="awake_alarm">鬧鐘響了，又睡回去</string>
+    <string name="awake_glance">看了一眼</string>
+    <string name="awake_moved">螢幕沒亮，拿著手機走動了 %1$s 分鐘</string>
+    <string name="awake_desk">在用電腦，%1$s 分鐘</string>
+    <string name="why_edited">手動改過</string>
+    <string name="why_screen">螢幕亮著，但 %1$s 起沒人碰，從那時算睡著</string>
+    <string name="why_sensed">整晚有動作紀錄</string>
+    <string name="why_onset">手機放下得早，入睡時間是估的</string>
+    <string name="why_wake">很晚才碰手機，醒來時間是估的</string>
+    <string name="why_blind">中間關過機</string>
+    <string name="why_unsure">還有別的時段也像在睡</string>
+    <string name="sentence">%1$s。</string>
+    <string name="how_measured">怎麼測的</string>
+    <string name="how_measured_1">從螢幕亮起、解鎖和 App 使用紀錄裡，找出夜裡最長的安靜時段。\n</string>
+    <string name="how_measured_2">開啟感測時，也會看手機有沒有動、螢幕有沒有人碰，開著影片睡著也認得出來。\n</string>
+    <string name="how_measured_3">白天睡的也會記：手機完全沒動、前一晚沒睡夠、時間在午後，加起來夠像才算；不確定的會問一句，你答過的下次就認得。\n</string>
+    <string name="how_measured_4">手機放一邊去看電視，會被當成睡著。認錯了就點那一晚修改。\n</string>
+    <string name="how_measured_5">資料只存在這支手機上。</string>
+    <string name="save_night">記下這一晚</string>
+    <string name="save_changes">儲存變更</string>
+    <string name="put_back_stats">放回統計</string>
+    <string name="skip_night">這晚不算</string>
+    <string name="reset_night">恢復自動辨識</string>
+    <string name="night_fill_in">這晚沒辨識出來，可以自己填。</string>
+    <string name="night_archived">這晚已封存，不計入統計。</string>
+    <string name="woke_up">醒來</string>
+    <string name="archive">封存</string>
+    <string name="archive_empty">沒有封存的晚上。</string>
+    <string name="archive_about">不算的晚上放在這裡，不計入統計。</string>
+    <string name="archive_line">%1$s 到 %2$s，%3$s</string>
+    <string name="put_back">放回</string>
+    <string name="earlier_30">%1$s 提早半小時</string>
+    <string name="earlier_5">%1$s 提早 5 分鐘</string>
+    <string name="later_5">%1$s 延後 5 分鐘</string>
+    <string name="later_30">%1$s 延後半小時</string>
+    <string name="need_title">一晚想睡多久</string>
+    <string name="need_spoken">一晚想睡 %1$s</string>
+    <string name="need_from_schedule">以睡眠時段的長度計算。</string>
+    <string name="schedule_is">睡眠時段是 %1$s。</string>
+    <plurals name="need_estimate">
+        <item quantity="other">依 %1$d 個自然醒的晚上估算，你需要 %2$s。</item>
+    </plurals>
+    <string name="change_to">改成 %1$s</string>
+    <string name="use_schedule">改回依睡眠時段計算</string>
+    <string name="tracking_on_about">每天早上判斷一次，不常駐背景</string>
+    <string name="tracking_off_about">關閉時不讀取任何紀錄</string>
+    <string name="sense_on">動作和觸控感測已開啟。</string>
+    <string name="sense_waiting">感測還沒啟動，稍後再看。</string>
+    <string name="sense_update">更新守護模組後，可用動作和觸控輔助判斷。</string>
+    <string name="lights_out">上床</string>
+    <string name="tomorrow_night">明晚</string>
+    <string name="sleep_need">需要睡</string>
+    <string name="ideal_schedule">理想作息</string>
+    <string name="latest_rise">休息日最晚起床</string>
+    <string name="set_bedtime">調整就寢時間</string>
+    <string name="set_goal">調整睡眠目標</string>
+
+    <!-- StatsScreen -->
+    <string name="stats_pick_view">自律統計，選擇看什麼</string>
+    <string name="stats_more">目標、指標和匯出</string>
+    <plurals name="tasks">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
+    <string name="day_counts">按時 %1$s，補做 %2$s，缺勤 %3$s</string>
+    <string name="no_record">沒有紀錄</string>
+    <string name="slept_for">睡了 %1$s</string>
+    <string name="used_for">用了 %1$s，娛樂 %2$s</string>
+    <string name="date_range_short">%1$s到%2$s日</string>
+    <string name="date_range">%1$s到%2$s</string>
+    <string name="miss_rate">缺勤率</string>
+    <string name="slept_that_night">這晚睡了</string>
+    <string name="average_night">平均每晚睡</string>
+    <string name="fun_share">娛樂占比</string>
+    <string name="nothing_planned">沒有安排</string>
+    <string name="no_records_yet">還沒有紀錄</string>
+    <string name="see_whole_period">看整段</string>
+    <string name="nothing_this_day_short">這天沒有紀錄</string>
+    <string name="usage_chart_hint">每天各個 App 用了多久，會畫在這裡</string>
+    <string name="average_use">平均每天用 %1$s</string>
+    <plurals name="over_days">
+        <item quantity="other">%1$d 天娛樂過多</item>
+    </plurals>
+    <string name="attend_hint">幫任務定個日期，過了那天就會記進來</string>
+    <string name="nothing_due_day">這天沒有該做的事</string>
+    <string name="due_and_missed">該做 %1$s 件，缺了 %2$s 件</string>
+    <string name="due_count">該做 %1$s 件</string>
+    <plurals name="same_as_before">
+        <item quantity="other">和前 %1$d 天一樣</item>
+    </plurals>
+    <plurals name="points_up">
+        <item quantity="other">比前 %1$d 天高 %2$s 個百分點</item>
+    </plurals>
+    <plurals name="points_down">
+        <item quantity="other">比前 %1$d 天低 %2$s 個百分點</item>
+    </plurals>
+    <string name="no_focus_day">這天沒有專注</string>
+    <string name="planted_day">種下了樹</string>
+    <string name="no_trees_period">這段時間還沒種過樹</string>
+    <plurals name="rounds_average">
+        <item quantity="other">%1$d 輪，平均每輪 %2$s 分鐘</item>
+    </plurals>
+    <string name="sleep_chart_hint">開始記錄後，每晚睡了多久會畫在這裡</string>
+    <string name="asleep_awake">%1$s 睡著，%2$s 醒來</string>
+    <plurals name="average_of_nights">
+        <item quantity="other">%1$d 晚的平均</item>
+    </plurals>
+    <string name="average_asleep_awake">平均 %1$s 睡著，%2$s 醒來</string>
+    <plurals name="slept_more">
+        <item quantity="other">比前 %1$d 天多睡 %2$s</item>
+    </plurals>
+    <plurals name="slept_less">
+        <item quantity="other">比前 %1$d 天少睡 %2$s</item>
+    </plurals>
+    <string name="period_back">前一段</string>
+    <string name="pick_period">選時間範圍</string>
+    <string name="period_forward">後一段</string>
+    <string name="custom">自訂</string>
+
+    <!-- StatsSheets -->
+    <string name="tap_first_day">點第一天</string>
+    <string name="view_period">看%1$s</string>
+    <plurals name="view_period_days">
+        <item quantity="other">看%2$s，%1$d 天</item>
+    </plurals>
+    <string name="which_period">看哪一段時間</string>
+    <string name="this_month">本月</string>
+    <string name="last_month">上個月</string>
+    <string name="last_7_days">近 7 天</string>
+    <string name="last_30_days">近 30 天</string>
+    <string name="last_90_days">近 90 天</string>
+    <string name="this_week_period">本週</string>
+    <string name="last_week_period">上週</string>
+    <string name="this_year">今年</string>
+    <string name="tap_last_day">再點最後一天，或只看這一天</string>
+    <string name="tap_again">點第一天重新選，左右滑動換月份</string>
+    <string name="which_tasks">看哪些事</string>
+    <string name="single_task">單看一件</string>
+    <plurals name="recorded_times">
+        <item quantity="other">記了 %1$d 次</item>
+    </plurals>
+    <string name="miss_goal">缺勤率目標</string>
+    <string name="percent_or_less">% 以內</string>
+    <string name="miss_goal_spoken">缺勤率目標，百分之 %1$s</string>
+    <string name="goal_no_data">最近 30 天還沒有該做的事，先定一個，以後照這個提醒。</string>
+    <string name="goal_met">以最近 30 天該做 %1$s 件計算，最多能缺 %2$s 件。現在缺了 %3$s 件，達標。</string>
+    <string name="goal_not_met">以最近 30 天該做 %1$s 件計算，最多能缺 %2$s 件。現在缺了 %3$s 件，多了 %4$s 件。</string>
+    <string name="which_figures">要看哪些指標</string>
+    <string name="move_up">往前移</string>
+    <string name="move_down">往後移</string>
+    <string name="stats_title">自律統計</string>
+    <string name="goal_value">%1$s%% 以內</string>
+    <string name="all_hidden">都收起來了</string>
+    <string name="figures_and_more">%1$s等 %2$s 項</string>
+    <string name="fun_limit">娛樂上限</string>
+    <string name="fun_limit_warn">%1$s%%，超過就提醒</string>
+    <string name="fun_limit_quiet">%1$s%%，不提醒</string>
+    <string name="export_details">匯出明細</string>
+    <string name="export_details_about">全部紀錄，用 Excel 或 Google 試算表開啟</string>
+    <string name="weekly_brief_short">週一早上發送上週的情況</string>
+
+    <!-- StatsState -->
+    <string name="metric_attend">出勤</string>
+    <string name="apps">App</string>
+    <string name="overview">總覽</string>
+    <string name="section_items">每件事</string>
+    <string name="section_records">紀錄</string>
+    <string name="scope_all">全部事項</string>
+    <string name="scope_must">只看必做</string>
+    <string name="kind_all">全部</string>
+    <string name="missed">缺勤</string>
+    <string name="made_up">補做</string>
+    <string name="kind_tardy">逾時</string>
+    <string name="excused">請假</string>
+    <string name="moved">改期</string>
+    <string name="on_time">按時</string>
+    <string name="sort_name">事項</string>
+    <string name="sort_due">該做</string>
+    <string name="sort_streak">連續</string>
+
+    <!-- App usage section -->
+    <string name="usage_title">看每天用了哪些 App</string>
+    <string name="usage_about">需要讀取系統的使用紀錄。資料只留在手機上。</string>
+    <string name="turn_on">開啟</string>
+    <string name="usage_none">還沒有紀錄。用一會兒手機再回來看。</string>
+    <string name="usage_off">開啟後，這裡會列出每天各個 App 用了多久。</string>
+    <string name="share_of_time">占比</string>
+    <string name="never_over">每天都沒超過</string>
+    <string name="not_over">沒超過</string>
+    <string name="limit_is">上限 %1$s%%</string>
+    <string name="only_this_day">只看這天</string>
+    <string name="use_day_spoken">%1$s，用了 %2$s，娛樂占 %3$s%%</string>
+    <string name="over_limit">過多</string>
+    <plurals name="rest_apps">
+        <item quantity="other">其餘 %1$d 個</item>
+    </plurals>
+    <string name="change_class">改分類</string>
+    <string name="usage_how_1">只算 App 顯示在螢幕上的時間。主畫面、鎖定畫面和 Kantodo 自己不算。\n</string>
+    <string name="usage_how_2">娛樂占比 = 娛樂 ÷ 全部。達到 %1$s%% 而且滿 %2$s 分鐘，算過多。\n</string>
+    <string name="usage_how_3">學習和其他不限制。分類不對，就點那個 App 修改。</string>
+    <string name="fun_limit_spoken">娛樂上限，百分之 %1$s</string>
+    <string name="fun_floor">玩滿多久才算</string>
+    <string name="fun_floor_spoken">娛樂滿 %1$s 分鐘才算超過</string>
+    <string name="warn_over">超過時提醒我</string>
+    <string name="warn_over_about">之後每多半小時再提醒一次</string>
+    <string name="class_about">娛樂太多會提醒，學習和其他不限制。</string>
+
+    <!-- FlexSheet -->
+    <string name="flex_apply">改好了</string>
+    <string name="flex_reset">改回原定</string>
+    <string name="next_as_usual">下次照舊</string>
+    <string name="push_back">往後延</string>
+    <string name="this_time_length">這次做多久</string>
+    <string name="all_later">都延後 %1$s</string>
+    <string name="all_earlier">都提前 %1$s</string>
+    <string name="during_sleep">這個時間落在睡眠時段裡。</string>
+    <plurals name="some_during_sleep">
+        <item quantity="other">有 %1$d 件排進了睡眠時段。</item>
+    </plurals>
+    <plurals name="rest_earlier">
+        <item quantity="other">後面 %1$d 件跟著提前</item>
+    </plurals>
+    <plurals name="rest_later">
+        <item quantity="other">後面 %1$d 件順延</item>
+    </plurals>
+    <plurals name="rest_earlier_done">
+        <item quantity="other">後面 %1$d 件跟著提前了</item>
+    </plurals>
+    <plurals name="rest_later_done">
+        <item quantity="other">後面 %1$d 件順延了</item>
+    </plurals>
+    <string name="reset_done">改回原定了</string>
+    <string name="today_at">今天改到 %1$s</string>
+    <string name="today_for">今天做 %1$s</string>
+    <string name="today_changed">今天改好了</string>
+    <string name="shorter">短一點</string>
+    <string name="longer">長一點</string>
+
+    <!-- TodayScreen -->
+    <string name="more_settings">匯入匯出和提醒設定</string>
+    <string name="muted">系統不讓 Kantodo 發通知，提醒都不會響。</string>
+    <string name="open_settings">去開啟</string>
+    <string name="see_which_apps">看是哪些 App</string>
+    <string name="today_fun">今天娛樂占了 %1$s%%，已經 %2$s。</string>
+    <string name="look">看看</string>
+    <string name="today_must">今日必做</string>
+    <string name="empty_today">點右下角的加號，寫下今天最重要的一件事。</string>
+    <string name="no_must_today">還沒定。長按最重要的一件，設為必做。</string>
+    <string name="move_to_today">移到今天</string>
+    <string name="other_plans">其他安排</string>
+    <string name="anytime">有空再做</string>
+    <string name="open_sleep">開啟睡眠設定</string>
+    <string name="bed_when">幾點睡覺？</string>
+    <string name="bed_when_about">設好以後，時間到螢幕自動變灰</string>
+    <string name="until_bed">離睡覺還有 %1$s</string>
+    <string name="gray_from_to">%1$s 螢幕變灰，%2$s 恢復</string>
+    <string name="open_stats">開啟自律統計</string>
+    <string name="week_perfect">近 7 天全勤</string>
+    <string name="week_missed">近 7 天缺勤 %1$s%%</string>
+    <string name="week_from_today">從今天開始記錄</string>
+    <plurals name="week_all_done">
+        <item quantity="other">%1$d 件都做了</item>
+    </plurals>
+    <string name="week_counts">該做 %1$s 件，缺 %2$s 件</string>
+
+    <!-- Summaries -->
+    <string name="lead_on_time">準時</string>
+    <string name="lead_ahead">提前 %1$s</string>
+    <string name="brief_missed_more">昨天缺了 %1$s 件：%2$s等</string>
+    <string name="brief_missed">昨天缺了 %1$s 件：%2$s</string>
+    <plurals name="brief_overdue">
+        <item quantity="other">還有 %1$d 件之前沒做完</item>
+    </plurals>
+    <string name="brief_empty">今天還沒有安排</string>
+    <string name="brief_empty_about">花一分鐘，定一件最重要的事。</string>
+    <plurals name="brief_must">
+        <item quantity="other">今天 %2$s 件必做，共 %1$d 件</item>
+    </plurals>
+    <plurals name="brief_today">
+        <item quantity="other">今天 %1$d 件事</item>
+    </plurals>
+    <plurals name="brief_also_overdue">
+        <item quantity="other">另有 %1$d 件之前沒做完</item>
+    </plurals>
+    <string name="brief_focused">專注了 %1$s 分鐘。</string>
+    <plurals name="brief_all_done">
+        <item quantity="other">今天 %1$d 件全做完了</item>
+    </plurals>
+    <string name="rest_early">早點休息。</string>
+    <plurals name="brief_must_left">
+        <item quantity="other">還有 %1$d 件必做沒做</item>
+    </plurals>
+    <plurals name="brief_left">
+        <item quantity="other">今天還剩 %1$d 件</item>
+    </plurals>
+
+    <!-- ExchangeC -->
+    <string name="yes">是</string>
+
+    <!-- Repeat hints -->
+    <string name="hint_days_off">休息日也要嗎？</string>
+    <string name="hint_days_off_do">只在工作日</string>
+    <string name="hint_holiday">遇到放假呢？</string>
+    <string name="hint_holiday_do">跳過節假日</string>
+    <string name="hint_pay">遇到休息日呢？</string>
+    <string name="hint_pay_do">提前到工作日</string>
+
+    <!-- Sleep advice -->
+    <plurals name="tip_sleepless">
+        <item quantity="other">有 %1$d 晚幾乎沒睡。白天別補眠，晚上準時睡。</item>
+    </plurals>
+    <string name="tip_debt">七晚少睡了 %1$s。早點上床，分幾天補。</string>
+    <string name="tip_past_bed">該睡之後還玩 %1$s 分鐘。</string>
+    <string name="tip_past_bed_app">該睡之後還玩 %1$s 分鐘，多半是%2$s。</string>
+    <string name="tip_late">%1$s 晚裡有 %2$s 晚準時睡，平均 %3$s 睡著。</string>
+    <plurals name="tip_app">
+        <item quantity="other">睡前用%2$s的 %1$d 晚，平均晚睡 %3$s 分鐘。</item>
+    </plurals>
+    <string name="tip_next_day">沒睡夠的隔天缺勤率 %1$s%%，睡夠時 %2$s%%。</string>
+    <string name="tip_jetlag">休息日晚睡晚起 %1$s，像每週調一次時差。</string>
+    <string name="tip_swing">入睡時間前後差 %1$s。先把起床時間固定下來。</string>
+    <string name="tip_drift">入睡每週晚 %1$s 分鐘，該往回調了。</string>
+    <plurals name="tip_checks">
+        <item quantity="other">半夜看了 %1$d 次手機。把它放到拿不到的地方。</item>
+    </plurals>
+    <plurals name="tip_snooze">
+        <item quantity="other">有 %1$d 天鬧鐘響了又睡回去。把手機放遠一點。</item>
+    </plurals>
+    <plurals name="tip_long_naps">
+        <item quantity="other">白天有 %1$d 次睡了一個半小時以上，晚上會更難入睡。午睡半小時就夠。</item>
+    </plurals>
+    <string name="tip_short">平均睡 %1$s，少了 %2$s。</string>
+    <plurals name="tip_streak">
+        <item quantity="other">已經連續 %1$d 晚準時睡了，今晚別中斷。</item>
+    </plurals>
+    <string name="tip_better">比之前多睡了 %1$s。</string>
+    <string name="can_sleep_full">能睡 %1$s。</string>
+    <plurals name="rhythm_step">
+        <item quantity="other">每晚早 %2$s 分鐘，%1$d 晚後到 %3$s。</item>
+    </plurals>
+    <string name="rhythm_debt">少睡了 %1$s，今晚早 %2$s 分鐘。</string>
+    <string name="rhythm_unknown">記滿三晚後，依你的作息調整。</string>
+    <string name="rhythm_good">照這樣就好。</string>
+    <string name="go_to_bed_now">現在就上床</string>
+    <string name="bed_before">今晚 %1$s 前上床</string>
+    <string name="can_sleep">能睡 %1$s</string>
+    <string name="alarm_tomorrow">明天早上 %1$s 有鬧鐘</string>
+    <string name="morning_none">昨晚幾乎沒睡。今天別硬撐，晚上準時上床。</string>
+    <string name="morning_night">昨晚 %1$s 睡著，%2$s 醒來，睡了 %3$s</string>
+    <string name="morning_short">比該睡的少 %1$s</string>
+    <string name="morning_late">比計畫晚 %1$s</string>
+    <string name="morning_used">該睡之後還用了 %1$s 分鐘手機</string>
+    <string name="mostly">主要是%1$s</string>
+    <string name="weekly_sleep">平均一晚睡 %1$s</string>
+    <string name="weekly_on_time">%1$s 晚裡有 %2$s 晚準時睡</string>
+    <string name="type_early">早睡早起型</string>
+    <string name="type_late">晚睡晚起型</string>
+    <string name="type_middle">中間型</string>
+    <string name="level_sure">這個結果準確。</string>
+    <string name="level_fair">這個結果大致準確。</string>
+    <string name="level_guess">這個結果是估的。</string>
+
+    <!-- Discipline statistics -->
+    <plurals name="tip_missed">
+        <item quantity="other">「%2$s」連續 %1$d 次沒做。先把它改小，例如只做 10 分鐘，或換個時間。</item>
+    </plurals>
+    <string name="tip_slot">%1$s最容易缺勤，%2$s 次裡缺了 %3$s 次。別把要緊的事排在這時候。</string>
+    <string name="tip_delay">做完的事有一半以上逾時，平均晚 %1$s。把開始時間往後延一點，或把提前提醒設早一點。</string>
+    <plurals name="tip_moved">
+        <item quantity="other">改期了 %1$d 次。一改再改的事，拆小一點，或乾脆刪掉。</item>
+    </plurals>
+    <plurals name="tip_nights">
+        <item quantity="other">有 %1$d 個晚上鎖定後還一再拿起手機，試試把充電線放到拿不到的地方。</item>
+    </plurals>
+    <string name="tip_improved">缺勤率比上一段低了 %1$s 個百分點，照這樣繼續。</string>
+    <string name="weekly_made_up">補做 %1$s 件</string>
+    <string name="weekly_up">比前一週高了 %1$s 個百分點</string>
+    <string name="weekly_down">比前一週低了 %1$s 個百分點</string>
+    <string name="weekly_most_missed">缺最多：%1$s，%2$s 次缺 %3$s 次</string>
+    <string name="weekly_best">最穩：%1$s，連續 %2$s 次</string>
+    <string name="weekly_focus">專注 %1$s</string>
+    <string name="weekly_title_good">上週缺勤率 %1$s%%，達標了</string>
+    <string name="weekly_title">上週缺勤率 %1$s%%，目標是 %2$s%%</string>
+    <plurals name="press_missed">
+        <item quantity="other">已經連續 %1$d 次沒做了。</item>
+    </plurals>
+    <string name="press_again">上次沒做，這次別再缺。</string>
+    <plurals name="press_streak">
+        <item quantity="other">已經連續 %1$d 次，別斷在今天。</item>
+    </plurals>
+
+    <!-- App usage -->
+    <string name="zero_minutes">0 分鐘</string>
+    <string name="under_a_minute">不到 1 分鐘</string>
+    <string name="fun_warning">今天娛樂占了 %1$s%%</string>
+    <string name="so_far">已經 %1$s</string>
+    <string name="fun_evening">今天娛樂 %1$s，占 %2$s%%</string>
+
+    <!-- System -->
+    <string name="lang">zh-TW</string>
+    <string name="day_after">後天</string>
+    <string name="import_to">匯入到 Kantodo</string>
+    <string name="focus_service">專注計時，並在使用者離開 App 時暫停</string>
+    <string name="holiday_calendar">中國大陸節假日</string>
+    <string name="holiday_calendar_about">休息日和補班依中國國務院安排</string>
+    <string name="language">語言</string>
+    <string name="language_system">系統預設</string>
+    <string name="general">一般</string>
+
+    <!-- Rules and labels -->
+    <string name="list_comma">、</string>
+    <string name="sentence_gap"></string>
+    <string name="every_hour">每小時</string>
+    <string name="every_day">每天</string>
+    <string name="every_week">每週</string>
+    <string name="every_month">每月</string>
+    <string name="every_year">每年</string>
+    <plurals name="every_n_minutes">
+        <item quantity="other">每 %1$d 分鐘</item>
+    </plurals>
+    <plurals name="every_n_hours">
+        <item quantity="other">每 %1$d 小時</item>
+    </plurals>
+    <plurals name="every_n_days">
+        <item quantity="other">每 %1$d 天</item>
+    </plurals>
+    <plurals name="every_n_weeks">
+        <item quantity="other">每 %1$d 週</item>
+    </plurals>
+    <plurals name="every_n_months">
+        <item quantity="other">每 %1$d 個月</item>
+    </plurals>
+    <plurals name="every_n_years">
+        <item quantity="other">每 %1$d 年</item>
+    </plurals>
+    <string name="every_workday">每個工作日</string>
+    <string name="every_day_off">每個休息日</string>
+    <string name="every_weekend">每個週末</string>
+    <string name="every_week_on">每週%1$s</string>
+    <string name="n_weeks_on">%1$s的週%2$s</string>
+    <string name="month_on">%1$s%2$s</string>
+    <string name="month_day">%1$s號</string>
+    <string name="month_last_day">最後一天</string>
+    <string name="nth_first">第一個週%1$s</string>
+    <string name="nth_second">第二個週%1$s</string>
+    <string name="nth_third">第三個週%1$s</string>
+    <string name="nth_fourth">第四個週%1$s</string>
+    <string name="nth_fifth">第五個週%1$s</string>
+    <string name="nth_last">最後一個週%1$s</string>
+    <string name="only_on">只在週%1$s</string>
+    <string name="day_range">%1$s到週%2$s</string>
+    <string name="except_skip">跳過%1$s</string>
+    <string name="except_later">遇%1$s順延</string>
+    <string name="except_earlier">遇%1$s提前</string>
+    <string name="except_workdays">工作日</string>
+    <string name="except_days_off">休息日</string>
+    <string name="except_holidays">節假日</string>
+    <string name="part_morning">早上</string>
+    <string name="part_forenoon">上午</string>
+    <string name="part_afternoon">下午</string>
+    <string name="part_evening">晚上</string>
+    <string name="day_and_part">%1$s%2$s</string>
+    <string name="fig_punctual">準時率</string>
+    <string name="fig_punctual_about">有定時間的事裡，當天做完、而且比計畫結束晚不超過 30 分鐘的占多少。沒填所需時間的以 30 分鐘計算。</string>
+    <string name="fig_must">必做完成率</string>
+    <string name="fig_must_about">設為必做的事，最後做完了多少，隔天補做的也算。</string>
+    <string name="fig_full">連續全勤</string>
+    <string name="fig_full_about">連續幾天一件都沒缺。沒安排的日子不算，也不會中斷。</string>
+    <string name="fig_delay">平均拖延</string>
+    <string name="fig_delay_about">沒準時做完的那些，平均晚了多久。</string>
+    <string name="fig_focus">專注</string>
+    <string name="fig_focus_about">每一輪專注的時間加起來，不到 3 分鐘的不算。</string>
+    <string name="fig_nights">半夜又拿起手機</string>
+    <string name="fig_nights_about">睡眠時段裡螢幕每亮一分鐘就鎖定一次，這裡是一共鎖了幾次。</string>
+    <string name="fig_moved">改期</string>
+    <string name="fig_moved_about">還沒到那天就往後延的次數，不算缺勤。過期以後再改，原來那天仍然算缺勤。</string>
+    <string name="fig_leave">請假</string>
+    <string name="fig_leave_about">跳過的和事後算請假的，不計入缺勤率。</string>
+    <string name="apps_fun">娛樂</string>
+    <string name="apps_study">學習</string>
+    <string name="apps_other">其他</string>
+    <string name="tree_camphor">樟樹</string>
+    <string name="tree_cherry">櫻花</string>
+    <string name="tree_maple">紅楓</string>
+    <string name="tree_ginkgo">銀杏</string>
+    <string name="csv_date">日期</string>
+    <string name="csv_weekday">星期</string>
+    <string name="csv_time">時間</string>
+    <string name="csv_task">事項</string>
+    <string name="csv_result">結果</string>
+    <string name="csv_must">必做</string>
+    <string name="csv_done_at">完成時間</string>
+    <string name="csv_late">晚了（分鐘）</string>
+    <string name="tip_flight">帶好證件，提早報到。</string>
+    <string name="tip_train">帶好證件，留出路上的時間。</string>
+    <string name="tip_exam">先把要帶的東西放進包包。</string>
+    <string name="tip_deadline">現在動手還來得及。</string>
+    <string name="tip_appointment">看看路上要多久。</string>
+    <string name="tip_meeting">先把要用的東西打開。</string>
+    <string name="tip_other">收個尾，準備換過去。</string>
+    <string name="holiday_new_year">元旦</string>
+    <string name="holiday_spring">春節</string>
+    <string name="holiday_qingming">清明</string>
+    <string name="holiday_labour">勞動節</string>
+    <string name="holiday_dragon_boat">端午</string>
+    <string name="holiday_mid_autumn">中秋</string>
+    <string name="holiday_national">國慶</string>
+
+    <!-- Extra -->
+    <string name="reminders_title">提醒</string>
+    <string name="filter_repeating">重複</string>
+    <string name="today_short">今天</string>
+    <string name="tonight_short">今晚</string>
+    <string name="sort_rate">缺勤率</string>
+</resources>

@@ -49,13 +49,17 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import java.time.LocalDateTime
 import java.time.ZoneId
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.GuardStatus
 import moe.ouom.kantodo.core.LockKind
 import moe.ouom.kantodo.core.Planner
 import moe.ouom.kantodo.core.Sum
 import moe.ouom.kantodo.core.Sums
 import moe.ouom.kantodo.core.Task
+import moe.ouom.kantodo.core.clauses
 import moe.ouom.kantodo.core.minuteOfDay
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.glass.GlassStyle
 import moe.ouom.kantodo.ui.glass.LocalGlassEnabled
 import moe.ouom.kantodo.ui.glass.backdropSource
@@ -93,12 +97,12 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
                 onWrong = { sum = Sums.next(not = sum) },
                 onQuit = { solved = -1 },
             ) else Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 164.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(if (sleeping) "该睡觉了" else "放下手机", 52.sp, Modifier.semantics { heading() }, color = White, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-1).sp)
+                Text(if (sleeping) str(R.string.time_to_sleep) else str(R.string.put_phone_down), 52.sp, Modifier.semantics { heading() }, color = White, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-1).sp)
                 Text(
                     when {
-                        guard.holding -> "$end 解锁，还有 ${leftText(seconds)}。\n${if (sleeping) "没做完的事，明天早上再看。" else "去做该做的事吧。"}"
-                        sleeping -> "$end 恢复彩色。\n没做完的事，明天早上再看。"
-                        else -> "$end 恢复彩色。\n去做该做的事吧。"
+                        guard.holding -> if (sleeping) str(R.string.lock_until_sleep, end, leftText(seconds)) else str(R.string.lock_until_work, end, leftText(seconds))
+                        sleeping -> str(R.string.gray_until_sleep, end)
+                        else -> str(R.string.gray_until_work, end)
                     },
                     19.sp, color = Color(0xFFDADADA), line = 1.58.em,
                 )
@@ -114,8 +118,8 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
                 ) {
                     Ring(until, guard.everySec)
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(if (until > 0) "$until 秒后锁屏" else "马上锁屏", 19.sp, color = White, weight = FontWeight.SemiBold)
-                        Text("每亮屏 ${spanText((guard.everySec / 60).coerceAtLeast(1))}锁一次", 14.sp, color = Soft)
+                        Text(if (until > 0) str(R.string.locks_in, until) else str(R.string.locks_now), 19.sp, color = White, weight = FontWeight.SemiBold)
+                        Text(str(R.string.locks_every, spanText((guard.everySec / 60).coerceAtLeast(1))), 14.sp, color = Soft)
                     }
                 }
                 val next = nextTask(tasks, now, sleeping)
@@ -123,9 +127,9 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
                     Modifier.fillMaxWidth().glass(scene, 32.dp, GlassStyle.Gray, LocalGlassEnabled.current).padding(horizontal = 22.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(if (sleeping) "起床后第一件事" else "现在最该做的", 14.sp, color = Soft)
-                    Text(next.title + (next.time?.let { "，${clockText(it.minuteOfDay)}" } ?: ""), 19.sp, color = White, weight = FontWeight.SemiBold, maxLines = 2)
-                    if (!sleeping && next.firstStep.isNotEmpty()) Text("第一步：${next.firstStep}", 15.sp, color = Soft, maxLines = 2)
+                    Text(if (sleeping) str(R.string.first_thing) else str(R.string.most_important_now), 14.sp, color = Soft)
+                    Text(clauses(next.title, next.time?.let(::clockText)), 19.sp, color = White, weight = FontWeight.SemiBold, maxLines = 2)
+                    if (!sleeping && next.firstStep.isNotEmpty()) Text(str(R.string.first_step_is, next.firstStep), 15.sp, color = Soft, maxLines = 2)
                 }
                 if (onCall != null) Row(
                     Modifier.press(onClick = onCall).fillMaxWidth().height(58.dp).glass(scene, 29.dp, GlassStyle.Gray, LocalGlassEnabled.current),
@@ -133,7 +137,7 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
                     Alignment.CenterVertically,
                 ) {
                     IconView(Icon.Phone, White, size = 21.dp)
-                    Text("打电话", 17.sp, color = White, weight = FontWeight.SemiBold)
+                    Text(str(R.string.call), 17.sp, color = White, weight = FontWeight.SemiBold)
                 }
                 val left = guard.passLeft
                 if (onSkip != null && guard.nightOn && !guard.holding && left != null) {
@@ -141,13 +145,13 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
                         Modifier.press(enabled = !busy) { sum = Sums.next(); solved = 0 }.fillMaxWidth().height(58.dp)
                             .glass(scene, 29.dp, GlassStyle.Gray, LocalGlassEnabled.current),
                         Alignment.Center,
-                    ) { SwapText(if (busy) "正在关…" else "强制关掉今晚的灰屏", 17.sp, color = White, weight = FontWeight.SemiBold, maxLines = 1) }
+                    ) { SwapText(if (busy) str(R.string.turning_off) else str(R.string.force_off), 17.sp, color = White, weight = FontWeight.SemiBold, maxLines = 1) }
                     Text(
-                        if (left > 0) "先做对 ${Sums.NEEDED} 道口算。只关今晚，七天里还能用 $left 晚。" else "七天里的两晚用完了，今晚关不掉。",
+                        if (left > 0) qty(R.plurals.force_off_about, left, Sums.NEEDED) else str(R.string.force_off_used),
                         14.sp, Modifier.fillMaxWidth().padding(top = 2.dp), color = Soft, align = TextAlign.Center,
                     )
                 }
-                Text("电话和闹钟不受影响", 14.sp, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFBDBDBD), align = TextAlign.Center)
+                Text(str(R.string.calls_and_alarms), 14.sp, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFBDBDBD), align = TextAlign.Center)
             }
         }
     }
@@ -165,26 +169,26 @@ private fun ColumnScope.SumPad(solved: Int, sum: Sum, onRight: () -> Unit, onWro
         if (Sums.right(sum, typed)) { missed = false; onRight() } else { missed = true; onWrong() }
     }
     Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 40.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("做对 ${Sums.NEEDED} 道，关掉今晚的灰屏", 19.sp, Modifier.semantics { heading() }, color = White, weight = FontWeight.SemiBold)
-        Row(Modifier.fillMaxWidth().semantics { contentDescription = "做对了 $solved 道" }, Arrangement.spacedBy(5.dp)) {
+        Text(str(R.string.sums_title, Sums.NEEDED), 19.sp, Modifier.semantics { heading() }, color = White, weight = FontWeight.SemiBold)
+        Row(Modifier.fillMaxWidth().semantics { contentDescription = str(R.string.sums_done, solved) }, Arrangement.spacedBy(5.dp)) {
             repeat(Sums.NEEDED) { i -> Box(Modifier.weight(1f).height(4.dp).background(White.copy(alpha = if (i < solved) 1f else .2f), CircleShape)) }
         }
     }
     Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Center, Alignment.CenterHorizontally) {
         Text("${sum.text} =", 26.sp, color = Soft)
         Text(typed.ifEmpty { "?" }, 64.sp, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = if (typed.isEmpty()) White.copy(alpha = .35f) else White, weight = FontWeight.Light, line = 1.2.em)
-        Text(if (missed) "刚才那道不对，换了一道" else "第 ${solved + 1} 道", 14.sp, Modifier.padding(top = 4.dp), color = Soft)
+        Text(if (missed) str(R.string.sums_wrong) else str(R.string.sums_at, solved + 1), 14.sp, Modifier.padding(top = 4.dp), color = Soft)
     }
     Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         for (row in listOf("123", "456", "789")) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for (c in row) Key(c.toString()) { if (typed.length < 3) typed += c }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Key("退格", small = true) { typed = typed.dropLast(1) }
+            Key(str(R.string.backspace), small = true) { typed = typed.dropLast(1) }
             Key("0") { if (typed.isNotEmpty() && typed.length < 3) typed += "0" }
-            Key("确定", small = true, strong = true, onClick = ::enter)
+            Key(str(R.string.confirm), small = true, strong = true, onClick = ::enter)
         }
-        Box(Modifier.fillMaxWidth().press(role = Role.Button, onClick = onQuit).height(48.dp), Alignment.Center) { Text("不关了", 16.sp, color = Soft, weight = FontWeight.Medium) }
+        Box(Modifier.fillMaxWidth().press(role = Role.Button, onClick = onQuit).height(48.dp), Alignment.Center) { Text(str(R.string.force_off_cancel), 16.sp, color = Soft, weight = FontWeight.Medium) }
     }
 }
 
@@ -194,7 +198,7 @@ private fun RowScope.Key(label: String, small: Boolean = false, strong: Boolean 
     Alignment.Center,
 ) { Text(label, if (small) 17.sp else 26.sp, color = White, weight = if (small) FontWeight.SemiBold else FontWeight.Normal) }
 
-private fun leftText(seconds: Int) = if (seconds < 60) "$seconds 秒" else spanText((seconds + 59) / 60)
+private fun leftText(seconds: Int) = if (seconds < 60) str(R.string.seconds, seconds) else spanText((seconds + 59) / 60)
 
 private fun nextTask(tasks: List<Task>, now: LocalDateTime, sleeping: Boolean): Task? {
     val today = now.toLocalDate()

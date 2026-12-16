@@ -120,6 +120,16 @@ data class Draft(
         }
     }
 
+    /** 一句话写了几个时间时，每个时间一个任务。编辑已有的或者另选了时间时只有一个。 */
+    fun resolveAll(now: LocalDateTime, sleep: SleepWindow?, createdAt: Long = 0, id: (Int) -> String = { "new$it" }): List<Task> {
+        val first = resolve(now, sleep, id(0), createdAt)
+        if (base != null || time != null || first.time == null) return listOf(first)
+        return listOf(first) + parse(now, sleep).also.mapIndexed { i, at ->
+            // 手动选过日期或重复时，以选的为准
+            first.copy(id = id(i + 1), time = at.toLocalTime(), date = if (date != null || repeat != null) first.date else at.toLocalDate())
+        }
+    }
+
     /** 每周五改到周六，就变成每周六；每周好几天的不动。 */
     private fun Repeat.moveTo(d: LocalDate): Repeat = when {
         unit == RepeatUnit.WEEK && weekdays.size == 1 -> copy(weekdays = setOf(d.dayOfWeek))

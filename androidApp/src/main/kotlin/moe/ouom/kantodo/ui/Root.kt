@@ -74,6 +74,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.withContext
 import moe.ouom.kantodo.AppModel
 import moe.ouom.kantodo.ExportFormat
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.Toast
 import moe.ouom.kantodo.core.Attendance
 import moe.ouom.kantodo.core.Draft
@@ -88,6 +89,9 @@ import moe.ouom.kantodo.core.Stats
 import moe.ouom.kantodo.core.Task
 import moe.ouom.kantodo.core.Usage
 import moe.ouom.kantodo.core.UseShare
+import moe.ouom.kantodo.text.dayInside
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.add.TaskSheet
 import moe.ouom.kantodo.ui.focus.FocusScreen
 import moe.ouom.kantodo.ui.glass.Backdrop
@@ -248,7 +252,7 @@ private fun Main(model: AppModel, tabs: TabState, notifications: Boolean, platfo
         if (base != null) {
             val d = model.unsaved
             // 比较前先归一化，导入的标题整理后会变化，不算改动
-            if (d?.base?.id == base.id && d.resolve(now, settings.sleep) != Draft.of(base, now).resolve(now, settings.sleep)) model.show(Toast("改动没有保存", "接着改") { sheet = Sheet.Edit(d) })
+            if (d?.base?.id == base.id && d.resolve(now, settings.sleep) != Draft.of(base, now).resolve(now, settings.sleep)) model.show(Toast(str(R.string.unsaved_changes), str(R.string.keep_editing)) { sheet = Sheet.Edit(d) })
             model.unsaved = null
         }
         if (s is Sheet.Import) model.importing = null
@@ -321,7 +325,7 @@ private fun Main(model: AppModel, tabs: TabState, notifications: Boolean, platfo
                                 },
                                 onStats = { model.reviewing = true },
                                 onMore = { sheet = Sheet.More },
-                                onMoveOverdue = { model.move(it, today, "今天") },
+                                onMoveOverdue = { model.move(it, today, dayInside(today, today)) },
                             )
                             Tab.PLAN -> PlanScreen(all, guard.rule, now, world, scene, actions, ::add)
                             Tab.FOCUS -> FocusScreen(
@@ -390,7 +394,7 @@ private fun Main(model: AppModel, tabs: TabState, notifications: Boolean, platfo
                     onSave = { draft, another ->
                         val task = draft.resolve(now, settings.sleep)
                         model.save(draft, now)
-                        if (another) model.show(Toast("已添加「${task.title}」")) else sheet = null
+                        if (another) model.show(Toast(str(R.string.toast_added, task.title))) else sheet = null
                         if (task.date != null && !notifications) platform.askNotifications()
                     },
                     onSplit = {
@@ -415,8 +419,8 @@ private fun Main(model: AppModel, tabs: TabState, notifications: Boolean, platfo
                         t, today, Planner.canAddMust(all, day, t.id),
                         onFocus = { focusOn(t) },
                         onToggle = then { model.toggle(t) },
-                        onMust = then { model.put(t.copy(must = !t.must, date = t.date?.takeIf { it >= today } ?: today), if (t.must) "不算必做了" else "设成必做了", t) },
-                        onMove = { d -> then { model.move(listOf(t), d, dayName(d, today)) }() },
+                        onMust = then { model.put(t.copy(must = !t.must, date = t.date?.takeIf { it >= today } ?: today), if (t.must) str(R.string.not_must) else str(R.string.now_must), t) },
+                        onMove = { d -> then { model.move(listOf(t), d, dayInside(d, today)) }() },
                         onDate = { sheet = Sheet.Move(listOf(t)) },
                         onFlex = if (Flex.allowed(t, today)) ({ sheet = Sheet.Adjust(t) }) else null,
                         onSkip = then { model.skip(t) },
@@ -429,11 +433,11 @@ private fun Main(model: AppModel, tabs: TabState, notifications: Boolean, platfo
                     model.flex(changed, changed.mapNotNull { c -> all.find { it.id == c.id } }, message)
                 }
                 is Sheet.Move -> DateSheet(
-                    if (s.tasks.size == 1) "移到哪天？" else "${s.tasks.size} 件移到哪天？", s.tasks.singleOrNull()?.date, today,
+                    if (s.tasks.size == 1) str(R.string.move_where) else qty(R.plurals.move_many_where, s.tasks.size), s.tasks.singleOrNull()?.date, today,
                     busy = { d -> all.count { !it.done && it.date == d } },
                 ) { d ->
                     sheet = null
-                    if (d != null) model.move(s.tasks, d, dayName(d, today)) else model.undate(s.tasks)
+                    if (d != null) model.move(s.tasks, d, dayInside(d, today)) else model.undate(s.tasks)
                 }
                 is Sheet.Import -> ImportSheet(s.preview, today) {
                     sheet = null
@@ -600,7 +604,7 @@ private fun NavBar(tabs: TabState, backdrop: Backdrop, focusing: Boolean, onAdd:
             Box(
                 Modifier
                     .press(depth = .9f, onClick = onAdd)
-                    .semantics { contentDescription = "添加任务" }
+                    .semantics { contentDescription = str(R.string.add_task) }
                     .size(NAV_HEIGHT)
                     .glass(backdrop, 32.dp, style, glass),
                 contentAlignment = Alignment.Center,

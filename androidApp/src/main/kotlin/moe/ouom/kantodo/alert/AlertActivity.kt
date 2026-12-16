@@ -60,11 +60,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moe.ouom.kantodo.KantodoApp
 import moe.ouom.kantodo.MainActivity
+import moe.ouom.kantodo.R
 import moe.ouom.kantodo.core.AlertKind
 import moe.ouom.kantodo.core.Flex
 import moe.ouom.kantodo.core.Task
 import moe.ouom.kantodo.notify.AlarmReceiver
 import moe.ouom.kantodo.notify.Reminders
+import moe.ouom.kantodo.text.qty
+import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Palette
 import moe.ouom.kantodo.ui.PrimaryButton
 import moe.ouom.kantodo.ui.SoftButton
@@ -126,7 +129,7 @@ class AlertActivity : ComponentActivity() {
                             onPick = { open(task.id, MainActivity.FLEX) },
                             onClose = { drop(task.id) },
                         )
-                        if (waiting > 0) Text("还有 $waiting 件", 14.sp, color = Color.White.copy(alpha = .86f))
+                        if (waiting > 0) Text(qty(R.plurals.alert_waiting, waiting), 14.sp, color = Color.White.copy(alpha = .86f))
                     }
                 }
             }
@@ -267,9 +270,9 @@ private fun Card(
     LaunchedEffect(task.id) { pop.animateTo(1f, spring(dampingRatio = .78f, stiffness = 420f)) }
     val late = remember(task.id, kind) { start?.let { Duration.between(it, LocalDateTime.now()).toMinutes() }?.takeIf { it > 0 } }
     val head = when {
-        kind == AlertKind.NUDGE && late != null -> "已经过了 $late 分钟"
-        kind == AlertKind.NUDGE -> "还没开始"
-        else -> "到时间了"
+        kind == AlertKind.NUDGE && late != null -> str(R.string.minutes_late, late)
+        kind == AlertKind.NUDGE -> str(R.string.not_started)
+        else -> str(R.string.its_time)
     }
     var flexing by remember(task.id) { mutableStateOf(false) }
     AnimatedContent(
@@ -290,13 +293,13 @@ private fun Card(
     ) { flex ->
         if (flex) Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("只改今天", 15.sp, Modifier.weight(1f), Palette.Accent, FontWeight.SemiBold, maxLines = 1)
-                task.time?.let { Text("原定 " + clockText(task.usual?.time ?: it), 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium) }
+                Text(str(R.string.flex_title), 15.sp, Modifier.weight(1f), Palette.Accent, FontWeight.SemiBold, maxLines = 1)
+                task.time?.let { Text(str(R.string.was_planned, clockText(task.usual?.time ?: it)), 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium) }
             }
             Spacer(Modifier.height(10.dp))
             Text(task.title, 22.sp, color = Palette.Ink, weight = FontWeight.SemiBold, line = 1.24.em, maxLines = 2)
             Spacer(Modifier.height(8.dp))
-            Text(if (task.repeat != null) "改到几点？下次照旧。" else "改到几点？", 16.sp, color = Palette.InkSoft)
+            Text(if (task.repeat != null) str(R.string.flex_ask_repeat) else str(R.string.flex_ask), 16.sp, color = Palette.InkSoft)
             Spacer(Modifier.height(22.dp))
             var withLater by remember(task.id) { mutableStateOf(false) }
             Flex.LATER.chunked(2).forEach { pair ->
@@ -308,13 +311,13 @@ private fun Card(
                 }
                 Spacer(Modifier.height(10.dp))
             }
-            if ((behind ?: 0) > 0) SwitchRow("后面 $behind 件也顺延", "", withLater) { withLater = it }
+            behind?.takeIf { it > 0 }?.let { n -> SwitchRow(qty(R.plurals.flex_shift_later, n), "", withLater) { withLater = it } }
             Row(Modifier.fillMaxWidth()) {
                 Box(Modifier.weight(1f).press(onClick = onPick).heightIn(min = 48.dp), Alignment.Center) {
-                    Text("自己选", 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium, align = TextAlign.Center)
+                    Text(str(R.string.flex_pick), 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium, align = TextAlign.Center)
                 }
                 Box(Modifier.weight(1f).press { flexing = false }.heightIn(min = 48.dp), Alignment.Center) {
-                    Text("返回", 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium, align = TextAlign.Center)
+                    Text(str(R.string.back), 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium, align = TextAlign.Center)
                 }
             }
         } else Column {
@@ -325,21 +328,21 @@ private fun Card(
             Spacer(Modifier.height(10.dp))
             Text(task.title, 26.sp, color = Palette.Ink, weight = FontWeight.SemiBold, line = 1.24.em, maxLines = 3)
             Spacer(Modifier.height(8.dp))
-            Text(if (task.firstStep.isEmpty()) "先做两分钟就好。" else "第一步：${task.firstStep}", 16.sp, color = Palette.InkSoft, maxLines = 3)
+            Text(if (task.firstStep.isEmpty()) str(R.string.two_minutes) else str(R.string.first_step_is, task.firstStep), 16.sp, color = Palette.InkSoft, maxLines = 3)
             Spacer(Modifier.height(26.dp))
-            PrimaryButton("开始专注", Modifier.fillMaxWidth(), onClick = onFocus)
+            PrimaryButton(str(R.string.start_focus), Modifier.fillMaxWidth(), onClick = onFocus)
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-                SoftButton(if (task.lasting) "签到" else "做完了", Modifier.weight(1f), onClick = onDone)
-                SoftButton("${AlarmReceiver.SNOOZE_MIN} 分钟后", Modifier.weight(1f), onClick = onLater)
+                SoftButton(if (task.lasting) str(R.string.check_in) else str(R.string.mark_done), Modifier.weight(1f), onClick = onDone)
+                SoftButton(str(R.string.in_minutes, AlarmReceiver.SNOOZE_MIN), Modifier.weight(1f), onClick = onLater)
             }
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth()) {
                 if (behind != null) Box(Modifier.weight(1f).press { flexing = true }.heightIn(min = 48.dp), Alignment.Center) {
-                    Text("只改今天", 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium, align = TextAlign.Center)
+                    Text(str(R.string.flex_title), 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium, align = TextAlign.Center)
                 }
                 Box(Modifier.weight(1f).press(onClick = onClose).heightIn(min = 48.dp), Alignment.Center) {
-                    Text("知道了", 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium, align = TextAlign.Center)
+                    Text(str(R.string.got_it), 15.sp, color = Palette.InkMuted, weight = FontWeight.Medium, align = TextAlign.Center)
                 }
             }
         }
