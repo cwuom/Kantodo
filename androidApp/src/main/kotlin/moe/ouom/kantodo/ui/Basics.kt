@@ -23,6 +23,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,10 +86,11 @@ fun Text(
     decoration: TextDecoration? = null,
     maxLines: Int = Int.MAX_VALUE,
     fit: Boolean = false,
+    balanced: Boolean = false,
 ) = BasicText(
     text = text,
     modifier = modifier,
-    style = textStyle(size, color, weight, line, align, spacing, decoration),
+    style = textStyle(size, color, weight, line, align, spacing, decoration).let { if (balanced) it.copy(lineBreak = LineBreak.Heading) else it },
     maxLines = maxLines,
     softWrap = maxLines > 1,
     overflow = TextOverflow.Ellipsis,

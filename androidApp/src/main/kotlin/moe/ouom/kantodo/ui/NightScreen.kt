@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -58,6 +59,7 @@ import moe.ouom.kantodo.core.Sums
 import moe.ouom.kantodo.core.Task
 import moe.ouom.kantodo.core.clauses
 import moe.ouom.kantodo.core.minuteOfDay
+import moe.ouom.kantodo.text.chinese
 import moe.ouom.kantodo.text.qty
 import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.glass.GlassStyle
@@ -87,6 +89,7 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
         GrayScene(Modifier.fillMaxSize().backdropSource(scene)) { moon }
         Column(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = 20.dp),
+            verticalArrangement = Ends,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (solving) SumPad(
@@ -96,8 +99,8 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
                 },
                 onWrong = { sum = Sums.next(not = sum) },
                 onQuit = { solved = -1 },
-            ) else Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 164.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(if (sleeping) str(R.string.time_to_sleep) else str(R.string.put_phone_down), 52.sp, Modifier.semantics { heading() }, color = White, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-1).sp)
+            ) else Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(if (sleeping) str(R.string.time_to_sleep) else str(R.string.put_phone_down), if (chinese) 52.sp else 42.sp, Modifier.semantics { heading() }, color = White, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-1).sp, balanced = true)
                 Text(
                     when {
                         guard.holding -> if (sleeping) str(R.string.lock_until_sleep, end, leftText(seconds)) else str(R.string.lock_until_work, end, leftText(seconds))
@@ -107,7 +110,6 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
                     19.sp, color = Color(0xFFDADADA), line = 1.58.em,
                 )
             }
-            if (!solving) Box(Modifier.weight(1f))
             if (!solving) Column(Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val until = guard.untilLockSec
                 // 剩余时间短于锁屏间隔时不显示倒计时
@@ -154,6 +156,15 @@ fun NightScreen(guard: GuardStatus, tasks: List<Task>, now: LocalDateTime, onCal
                 Text(str(R.string.calls_and_alarms), 14.sp, Modifier.fillMaxWidth().padding(top = 6.dp), color = Color(0xFFBDBDBD), align = TextAlign.Center)
             }
         }
+    }
+}
+
+/** 标题在月亮下方，其余贴底。内容多时标题上移，不挤掉底部。 */
+private object Ends : Arrangement.Vertical {
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
+        if (sizes.size != 2) return with(Arrangement.Top) { arrange(totalSize, sizes, outPositions) }
+        outPositions[0] = (totalSize - sizes.sum() - 20.dp.roundToPx()).coerceIn(0, 164.dp.roundToPx())
+        outPositions[1] = totalSize - sizes[1]
     }
 }
 

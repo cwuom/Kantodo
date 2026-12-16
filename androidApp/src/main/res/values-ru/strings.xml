@@ -179,7 +179,7 @@
     <string name="lock_until_work">Разблокировка в %1$s, осталось %2$s.\nПора заняться тем, что нужно.</string>
     <string name="gray_until_sleep">Цвета вернутся в %1$s.\nВсё остальное подождёт до утра.</string>
     <string name="gray_until_work">Цвета вернутся в %1$s.\nПора заняться тем, что нужно.</string>
-    <string name="locks_in">Блокировка через %1$s с</string>
+    <string name="locks_in">Блокировка через %1$s с</string>
     <string name="locks_now">Сейчас заблокируется</string>
     <string name="locks_every">Блокируется после %1$s с включённым экраном</string>
     <string name="first_thing">Первое дело утром</string>

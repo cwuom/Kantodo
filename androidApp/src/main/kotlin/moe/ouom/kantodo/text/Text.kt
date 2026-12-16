@@ -57,8 +57,8 @@ fun fullDate(d: LocalDate): String = format("yMMMd").format(d)
 /** 12/16 */
 fun shortDate(d: LocalDate): String = format("Md").format(d)
 
-/** 12月16日星期三、Wednesday, December 16 */
-fun longDate(d: LocalDate): String = format(if (chinese) "MMMdEEEE" else "MMMMdEEEE").format(d)
+/** 12月16日星期三、Wed, December 16。拼音文字的星期写全称太长，会压到今天页的太阳。 */
+fun longDate(d: LocalDate): String = format(if (AppWords.locale.language in setOf("zh", "ja", "ko")) "MMMdEEEE" else "MMMMdEEE").format(d)
 
 fun monthYear(m: YearMonth): String = format("yMMMM").format(m.atDay(1)).cap()
 

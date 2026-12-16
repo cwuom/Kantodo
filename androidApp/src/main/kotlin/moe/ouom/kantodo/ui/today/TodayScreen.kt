@@ -290,8 +290,8 @@ private fun Progress(done: Int, all: Int) = Row(Modifier.semantics(mergeDescenda
 @Composable
 private fun SectionHead(title: String, modifier: Modifier, big: Boolean = false, action: @Composable () -> Unit = {}) = Row(
     modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = if (big) 18.dp else 16.dp, bottom = if (big) 4.dp else 0.dp).heightIn(min = 44.dp),
-    Arrangement.SpaceBetween, Alignment.CenterVertically,
+    Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
-    Text(title, if (big) 22.sp else 17.sp, Modifier.semantics { heading() }, weight = FontWeight.SemiBold)
+    Text(title, if (big) 22.sp else 17.sp, Modifier.weight(1f).semantics { heading() }, weight = FontWeight.SemiBold, maxLines = 1, fit = true)
     action()
 }
