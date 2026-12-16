@@ -38,6 +38,34 @@ Android 待办应用。除了任务、重复和提醒，还带一个睡眠守护
 | `早上七点和晚上七点提醒我吃药` | 吃药 | 7:00、19:00，分成两件 |
 | `remind me to call mom every Friday at 6pm` | call mom | 每周五 18:00 |
 
+## 睡眠检测
+
+<p align="center">
+  <img src="./docs/screenshots/zh/night.webp" width="24%" alt="单晚详情">
+  <img src="./docs/screenshots/zh/trend.webp" width="24%" alt="睡眠趋势">
+  <img src="./docs/screenshots/zh/advice.webp" width="24%" alt="今晚的作息和建议">
+  <img src="./docs/screenshots/zh/measures.webp" width="24%" alt="睡眠指标">
+</p>
+<p align="center">
+  <img src="./docs/screenshots/zh/nights.webp" width="24%" alt="每晚的记录">
+  <img src="./docs/screenshots/zh/naps.webp" width="24%" alt="白天小睡">
+  <img src="./docs/screenshots/zh/use.webp" width="24%" alt="应用使用占比">
+  <img src="./docs/screenshots/zh/apps.webp" width="24%" alt="各应用用时">
+</p>
+
+不用戴手环，也不用手动开始。应用从亮屏、解锁和应用使用记录里推算几点睡着、几点醒。
+
+- 每晚按时长、准时、中途醒来和睡前用手机打分，列出每次醒来的时间和原因
+- 统计平均作息、睡眠欠账、规律程度、休息日时差和作息类型
+- 找出哪些应用让你晚睡，以及没睡够对第二天的影响
+- 按最近的作息给出今晚几点躺下，差得多时每晚提前一点
+- 白天小睡也会记录，拿不准的会询问
+- 认错的晚上可以改时间，也可以不计入统计
+
+装了守护模块时，还会参考手机有没有移动、屏幕有没有人碰，看着视频睡着也能认出来。手机放在一边去看电视，仍可能被当成睡着。
+
+截图里的数据都是演示用的。
+
 ## 安装
 
 在 [Releases](https://github.com/cwuom/Kantodo/releases) 下载 APK，需要 Android 12 以上的 arm64 手机。有 KernelSU 时可以再刷入守护模块，重启后生效。

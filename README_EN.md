@@ -38,6 +38,34 @@ Examples of what gets recognised:
 | `take vitamins at 8am and 8pm` | take vitamins | 8:00 and 20:00, added as two tasks |
 | `毎週月曜 19時 ジム 1時間` | ジム | Mondays at 19:00, 1 h |
 
+## Sleep tracking
+
+<p align="center">
+  <img src="./docs/screenshots/en/night.webp" width="24%" alt="One night in detail">
+  <img src="./docs/screenshots/en/trend.webp" width="24%" alt="Sleep trend">
+  <img src="./docs/screenshots/en/advice.webp" width="24%" alt="Tonight's schedule and advice">
+  <img src="./docs/screenshots/en/measures.webp" width="24%" alt="Sleep measures">
+</p>
+<p align="center">
+  <img src="./docs/screenshots/en/nights.webp" width="24%" alt="Every night">
+  <img src="./docs/screenshots/en/naps.webp" width="24%" alt="Naps">
+  <img src="./docs/screenshots/en/use.webp" width="24%" alt="App usage breakdown">
+  <img src="./docs/screenshots/en/apps.webp" width="24%" alt="Time per app">
+</p>
+
+There is no band to wear and nothing to start by hand. The app works out when you fell asleep and woke up from screen, unlock and app records.
+
+- Each night is scored on length, bedtime, interruptions and phone use before bed, with the time and cause of every wake-up
+- Averages, sleep debt, regularity, weekend jet lag and sleep type
+- Shows which apps keep you up, and how a short night affects the next day
+- Suggests when to lie down tonight, moving a little earlier each night if you are far off
+- Naps are recorded too, and the app asks when it is not sure
+- A wrong night can be corrected or left out of the statistics
+
+With the guard module installed, it also checks whether the phone moved or the screen was touched, so falling asleep to a video is recognised. Leaving the phone aside to watch TV can still look like sleep.
+
+The data in the screenshots is made up.
+
 ## Install
 
 Get the APK from [Releases](https://github.com/cwuom/Kantodo/releases). It needs an arm64 phone with Android 12 or later. With KernelSU, you can also flash the guard module and reboot.
