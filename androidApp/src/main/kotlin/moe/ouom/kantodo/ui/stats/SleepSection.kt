@@ -248,18 +248,29 @@ internal fun LazyListScope.sleepSection(b: Board, state: StatsState, settings: S
 
 private const val NAPS = 5
 
+/** 换行时不从中间断开。 */
+private fun whole(text: String) = text.replace(' ', '\u00A0')
+
 /** 小睡，置信度不足时询问。 */
 @Composable
 private fun NapLine(n: Nap, today: LocalDate, zone: ZoneId, onNap: (Nap, Boolean?) -> Unit) {
     val d = remember(n.asleep) { Sleep.time(n.asleep, zone).toLocalDate() }
     val name = if (d == today) str(R.string.today) else if (d == today.minusDays(1)) str(R.string.yesterday) else spell(Period(d, d), today)
-    val note = listOfNotNull(Stats.span(n.minutes), if (n.asking) str(R.string.not_sure) else if (n.has(Nap.ALARM)) str(R.string.woken_by_alarm) else null).joinToString(" · ")
-    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(3.dp)) {
-            Text("$name ${Naps.say(n, zone)}", 16.sp, maxLines = 1)
-            Text(note, 13.sp, color = if (n.asking) Palette.Accent else Palette.InkMuted)
+    val note = listOfNotNull(Stats.span(n.minutes), if (n.asking) whole(str(R.string.not_sure)) else if (n.has(Nap.ALARM)) str(R.string.woken_by_alarm) else null).joinToString(" · ")
+    val title = "$name ${whole(Naps.say(n, zone))}"
+    // 两个按钮会挤掉结束时间，待确认时标题单独一行
+    if (n.asking) Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp)) {
+        Text(title, 16.sp)
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+            Text(note, 13.sp, Modifier.weight(1f), color = Palette.Accent)
+            NapButton(str(R.string.count_it), true) { onNap(n, true) }
+            NapButton(str(R.string.dont_count), false) { onNap(n, false) }
         }
-        if (n.asking) NapButton(str(R.string.count_it), true) { onNap(n, true) }
+    } else Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 8.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(3.dp)) {
+            Text(title, 16.sp, maxLines = 2)
+            Text(note, 13.sp, color = Palette.InkMuted)
+        }
         NapButton(str(R.string.dont_count), false) { onNap(n, false) }
     }
 }
