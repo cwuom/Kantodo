@@ -15,8 +15,8 @@ android {
         applicationId = "moe.ouom.kantodo"
         minSdk = 31
         targetSdk = 37
-        versionCode = 13
-        versionName = "0.6.0"
+        versionCode = 14
+        versionName = "0.7.0"
         ndk { abiFilters += "arm64-v8a" }
     }
 
@@ -35,6 +35,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { compose = true }
+    // 法语和葡语的 one 包含 0，这些文字只在数量大于 0 时使用
+    lint { disable += "ImpliedQuantity" }
     androidResources {
         generateLocaleConfig = true
         localeFilters += listOf("en", "zh-rCN", "zh-rTW", "ja", "ko", "es", "fr", "de", "pt-rBR", "ru")

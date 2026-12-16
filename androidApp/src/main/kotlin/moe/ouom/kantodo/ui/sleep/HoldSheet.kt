@@ -60,7 +60,7 @@ private const val PRESS_MS = 1500
 
 /** 强制锁定，长按开始，开始后无法取消。 */
 @Composable
-fun HoldSheet(now: LocalDateTime, busy: Boolean, onStart: (seconds: Int) -> Unit) = SheetBody {
+fun HoldSheet(now: LocalDateTime, busy: Boolean, rootless: Boolean, onStart: (seconds: Int) -> Unit) = SheetBody {
     var seconds by rememberSaveable { mutableIntStateOf(TRIAL) }
     var asked by remember { mutableStateOf(false) }
     Text(str(R.string.hold_title), 24.sp, Modifier.semantics { heading() }, weight = FontWeight.SemiBold)
@@ -73,7 +73,7 @@ fun HoldSheet(now: LocalDateTime, busy: Boolean, onStart: (seconds: Int) -> Unit
         else str(R.string.hold_about, end),
         16.sp, color = Palette.InkSoft, line = 1.55.em,
     )
-    RevealValue(str(R.string.hold_failed).takeIf { asked && !busy }) { Text(it, 15.sp, color = Palette.Accent, line = 1.5.em) }
+    RevealValue(str(if (rootless) R.string.hold_failed_app else R.string.hold_failed).takeIf { asked && !busy }) { Text(it, 15.sp, color = Palette.Accent, line = 1.5.em) }
     PressToStart(busy, if (seconds == TRIAL) 400 else PRESS_MS) {
         asked = true
         onStart(seconds)

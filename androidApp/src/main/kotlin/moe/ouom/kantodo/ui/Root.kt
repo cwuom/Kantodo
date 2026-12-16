@@ -107,7 +107,9 @@ import moe.ouom.kantodo.ui.manage.MenuSheet
 import moe.ouom.kantodo.ui.manage.MoreSheet
 import moe.ouom.kantodo.ui.manage.PickSheet
 import moe.ouom.kantodo.ui.plan.PlanScreen
+import moe.ouom.kantodo.ui.sleep.GuardSetup
 import moe.ouom.kantodo.ui.sleep.HoldSheet
+import moe.ouom.kantodo.ui.sleep.SetupSheet
 import moe.ouom.kantodo.ui.sleep.SleepScreen
 import moe.ouom.kantodo.ui.sleep.nightProgress
 import moe.ouom.kantodo.ui.stats.Metric
@@ -129,6 +131,7 @@ private sealed interface Sheet {
     data object Pick : Sheet
     data object More : Sheet
     data object Hold : Sheet
+    data object Setup : Sheet
     data class Review(val kind: StatsSheet) : Sheet
 }
 
@@ -149,6 +152,14 @@ interface Platform {
 
     fun allowPop()
     fun allowWake()
+
+    /** 免 root 守护的授权状态和入口。 */
+    val setup: GuardSetup
+    fun allowService()
+    fun allowMode()
+    fun allowIdle()
+    fun appInfo()
+    fun copyGrant()
 
     /** 状态栏使用浅色文字。 */
     fun darkBars(on: Boolean)
@@ -207,14 +218,14 @@ private fun Main(model: AppModel, tabs: TabState, notifications: Boolean, platfo
     var managing by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf<Pick<String?>?>(null) }
     val all = tasks.orEmpty()
-    val sleep = remember(sleepAllowed, settings.track, guard.sense) {
+    val sleep = remember(sleepAllowed, settings.track, guard.sense, guard.rootless) {
         SleepActions(
             sleepAllowed && settings.track, model::appLabel,
             onTrack = { model.trackSleep(platform::usageAccess) },
             onStop = model::untrackSleep,
             onEdit = model::editSleep, onSkip = model::skipSleep, onReset = model::resetSleep, onNap = model::markNap,
             onBed = { stats.sheet = null; model.reviewing = false; tabs.go(Tab.SLEEP) },
-            sense = guard.sense,
+            sense = guard.sense.takeIf { guard.rootless == null },
         )
     }
 
@@ -344,6 +355,8 @@ private fun Main(model: AppModel, tabs: TabState, notifications: Boolean, platfo
                                 wish = sleepWish,
                                 onSwitch = model::switchSleep,
                                 onHold = { sheet = Sheet.Hold },
+                                onSetup = { sheet = Sheet.Setup },
+                                onRootless = model::goRootless,
                                 slept = slept,
                                 naps = naps,
                                 settings = settings,
@@ -468,8 +481,17 @@ private fun Main(model: AppModel, tabs: TabState, notifications: Boolean, platfo
                 Sheet.Hold -> {
                     // 等锁定界面出现后再收起
                     LaunchedEffect(guard.holding) { if (guard.holding) sheet = null }
-                    HoldSheet(now, busy, onStart = model::hold)
+                    HoldSheet(now, busy, guard.rootless != null, onStart = model::hold)
                 }
+                Sheet.Setup -> SetupSheet(
+                    platform.setup, !guard.locked,
+                    onService = platform::allowService,
+                    onAppInfo = platform::appInfo,
+                    onMode = platform::allowMode,
+                    onIdle = platform::allowIdle,
+                    onCopy = platform::copyGrant,
+                    onTry = model::previewGray,
+                )
                 is Sheet.Review -> StatsSheetView(s.kind, stats, all, marks, nights, slept, naps, settings, today, sleep, use, model::change, platform::shareStats)
             }
         }

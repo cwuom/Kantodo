@@ -24,6 +24,7 @@ import moe.ouom.kantodo.R
 import moe.ouom.kantodo.alert.AlertActivity
 import moe.ouom.kantodo.core.AlertKind
 import moe.ouom.kantodo.core.Brief
+import moe.ouom.kantodo.core.GuardNote
 import moe.ouom.kantodo.core.Occasion
 import moe.ouom.kantodo.core.Task
 import moe.ouom.kantodo.core.Tree
@@ -32,6 +33,7 @@ import moe.ouom.kantodo.data.FocusSession
 import moe.ouom.kantodo.text.dayName
 import moe.ouom.kantodo.text.qty
 import moe.ouom.kantodo.text.str
+import moe.ouom.kantodo.ui.clockText
 import moe.ouom.kantodo.ui.spanText
 
 class Notifier(private val context: Context) {
@@ -48,6 +50,7 @@ class Notifier(private val context: Context) {
         channel(BRIEF, str(R.string.channel_brief), NotificationManager.IMPORTANCE_DEFAULT, str(R.string.channel_brief_about))
         channel(FOCUS, str(R.string.channel_focus), NotificationManager.IMPORTANCE_HIGH, str(R.string.channel_focus_about))
         channel(RUNNING, str(R.string.channel_running), NotificationManager.IMPORTANCE_LOW, str(R.string.channel_running_about))
+        channel(GUARD, str(R.string.channel_guard), NotificationManager.IMPORTANCE_HIGH, str(R.string.channel_guard_about))
         channel(USAGE, str(R.string.too_much_fun), NotificationManager.IMPORTANCE_HIGH, str(R.string.channel_usage_about))
     }
 
@@ -184,6 +187,32 @@ class Notifier(private val context: Context) {
         post(WEEK, builder(BRIEF).setContentTitle(brief.title).setContentText(brief.lines.joinToString(str(R.string.semicolon))).setStyle(style).setContentIntent(open(MainActivity.STATS, null)).build())
     }
 
+    /** 免 root 守护的通知，文字与守护模块的 texts.sh 一致。 */
+    fun guard(note: GuardNote) {
+        val (title, text) = when (note) {
+            is GuardNote.Soon -> str(R.string.guard_soon, note.minutes) to str(R.string.guard_soon_text, clockText(note.bed), clockText(note.wake))
+            is GuardNote.Bed -> str(R.string.guard_bed) to str(R.string.guard_bed_text, clockText(note.wake))
+            is GuardNote.Gray -> str(R.string.guard_gray) to str(R.string.guard_gray_text, note.minutes)
+            is GuardNote.Locking -> str(R.string.guard_locking, note.seconds) to str(if (note.sleeping) R.string.guard_late_text else R.string.guard_rest_text)
+            is GuardNote.Skipped -> str(R.string.guard_skipped) to str(R.string.guard_skipped_text, clockText(note.bed), note.left)
+            is GuardNote.UsedUp -> str(R.string.guard_used_up) to str(R.string.guard_used_up_text, note.max)
+            is GuardNote.Eased -> str(R.string.guard_eased) to str(R.string.guard_eased_text, clockText(note.bed), clockText(note.wake))
+            GuardNote.Morning -> str(R.string.guard_morning) to str(R.string.guard_morning_text)
+            GuardNote.Back -> str(R.string.guard_back) to str(R.string.guard_back_text)
+        }
+        post(GUARD, builder(GUARD).setContentTitle(title).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text)).setContentIntent(open(MainActivity.SLEEP, null)).build())
+    }
+
+    /** 无障碍服务被关掉，点击去打开。 */
+    fun guardOff() = post(
+        GUARD_OFF,
+        builder(GUARD).setContentTitle(str(R.string.guard_off)).setContentText(str(R.string.guard_service_off))
+            .setContentIntent(PendingIntent.getActivity(context, 0, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), Reminders.FLAGS)).build(),
+    )
+
+    fun dismissGuard() = manager.cancel(GUARD, ID)
+    fun dismissGuardOff() = manager.cancel(GUARD_OFF, ID)
+
     /** 娱乐超限提醒，点击进入应用统计。 */
     fun usage(brief: Brief) = post(
         USAGE,
@@ -281,6 +310,8 @@ class Notifier(private val context: Context) {
         const val WAKE_ID = 3
         private const val TASKS = "tasks"
         private const val BRIEF = "brief"
+        private const val GUARD = "guard"
+        private const val GUARD_OFF = "guard_off"
         private const val WEEK = "week"
         private const val FOCUS = "focus"
         private const val RUNNING = "running"

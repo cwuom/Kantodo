@@ -1,12 +1,17 @@
 package moe.ouom.kantodo
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -34,6 +39,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import moe.ouom.kantodo.core.GuardLink
+import moe.ouom.kantodo.guard.GrayWay
+import moe.ouom.kantodo.guard.NightService
 import moe.ouom.kantodo.lock.LockActivity
 import moe.ouom.kantodo.text.str
 import moe.ouom.kantodo.ui.Platform
@@ -42,6 +49,7 @@ import moe.ouom.kantodo.ui.Tab
 import moe.ouom.kantodo.ui.glass.LocalGlassEnabled
 import moe.ouom.kantodo.ui.glass.glassSupported
 import moe.ouom.kantodo.ui.rememberTabs
+import moe.ouom.kantodo.ui.sleep.GuardSetup
 
 class MainActivity : ComponentActivity(), Platform {
     private val model: AppModel by viewModels { AppModel.Factory }
@@ -50,6 +58,8 @@ class MainActivity : ComponentActivity(), Platform {
     override var canPop by mutableStateOf(true)
         private set
     override var canWake by mutableStateOf(true)
+        private set
+    override var setup by mutableStateOf(GuardSetup())
         private set
     private var saving = ExportFormat.ICS
 
@@ -79,6 +89,7 @@ class MainActivity : ComponentActivity(), Platform {
                 while (true) {
                     val s = model.refreshGuard()
                     canPop = (application as KantodoApp).notifier.canPop
+                    if (s.rootless != null) setup = readSetup()
                     if (s.holding) startActivity(Intent(this@MainActivity, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     val ms = when {
                         s.locked -> 1000L
@@ -108,6 +119,8 @@ class MainActivity : ComponentActivity(), Platform {
         val app = application as KantodoApp
         canPop = app.notifier.canPop
         canWake = app.notifier.canWake
+        app.guard.recheck()
+        setup = readSetup()
         model.returned()
     }
 
@@ -118,13 +131,17 @@ class MainActivity : ComponentActivity(), Platform {
 
     private fun handle(intent: Intent) {
         // 切换页面前先收起弹层
-        if (intent.action == TODAY || intent.action == STATS || intent.action == FOCUS || intent.action == USAGE) model.resets++
+        if (intent.action == TODAY || intent.action == STATS || intent.action == FOCUS || intent.action == USAGE || intent.action == SLEEP) model.resets++
         when (intent.action) {
             TODAY -> {
                 model.reviewing = false
                 requestedTab = Tab.TODAY
             }
             STATS -> model.reviewing = true
+            SLEEP -> {
+                model.reviewing = false
+                requestedTab = Tab.SLEEP
+            }
             USAGE -> {
                 model.reviewing = true
                 model.useJumps++
@@ -200,6 +217,44 @@ class MainActivity : ComponentActivity(), Platform {
         model.show(Toast(str(R.string.usage_access_steps), label = ""))
     }
 
+    private fun readSetup(): GuardSetup {
+        val local = (application as KantodoApp).guard.local
+        return GuardSetup(
+            service = local.running,
+            mode = if (Build.VERSION.SDK_INT >= 35) getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted else null,
+            color = local.way == GrayWay.COLOR,
+            idle = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
+            restricted = Build.VERSION.SDK_INT >= 33,
+        )
+    }
+
+    override fun allowService() {
+        // 多数系统会定位到这一项，不支持的忽略附加参数
+        val name = ComponentName(this, NightService::class.java).flattenToString()
+        open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).putExtra(HIGHLIGHT, name).putExtra(":settings:show_fragment_args", Bundle().apply { putString(HIGHLIGHT, name) }))
+    }
+
+    override fun allowMode() = try {
+        // 直达本应用的开关，没有公开的常量
+        startActivity(Intent("android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS", "package:$packageName".toUri()))
+    } catch (_: ActivityNotFoundException) {
+        open(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+    }
+
+    @SuppressLint("BatteryLife")
+    override fun allowIdle() = open(
+        if (setup.idle) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        else Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri()),
+    )
+
+    override fun appInfo() = open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+
+    override fun copyGrant() {
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("adb", "adb shell pm grant $packageName ${Manifest.permission.WRITE_SECURE_SETTINGS}"))
+        // Android 13 起系统会提示已复制
+        if (Build.VERSION.SDK_INT < 33) model.show(Toast(str(R.string.setup_copied), label = ""))
+    }
+
     override fun shareStats() {
         lifecycleScope.launch { shareFile(str(R.string.stats_file_name, LocalDate.now()), ExportFormat.CSV.mime, model.statsTable()) }
     }
@@ -208,7 +263,7 @@ class MainActivity : ComponentActivity(), Platform {
         val file = withContext(Dispatchers.IO) { File(cacheDir, "export").apply { mkdirs() }.resolve(name).apply { writeText(text) } }
         val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
         val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        send.clipData = android.content.ClipData.newRawUri(file.name, uri)
+        send.clipData = ClipData.newRawUri(file.name, uri)
         open(Intent.createChooser(send, null))
     }
 
@@ -237,6 +292,8 @@ class MainActivity : ComponentActivity(), Platform {
         const val FLEX = "moe.ouom.kantodo.OPEN_FLEX"
         const val STATS = "moe.ouom.kantodo.OPEN_STATS"
         const val USAGE = "moe.ouom.kantodo.OPEN_USAGE"
+        const val SLEEP = "moe.ouom.kantodo.OPEN_SLEEP"
+        private const val HIGHLIGHT = ":settings:fragment_args_key"
         private const val SAVING = "saving"
         private const val ASKED = "asked_notifications"
     }

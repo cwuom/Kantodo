@@ -25,7 +25,37 @@ Examples of what gets recognised:
 | `take vitamins at 8am and 8pm` | take vitamins | 8:00 and 20:00, added as two tasks |
 | `毎週月曜 19時 ジム 1時間` | ジム | Mondays at 19:00, 1 h |
 
-The sleep guard needs root and runs as a KernelSU module. Everything else works without it.
+## Sleep guard
+
+The guard runs in one of two ways. The app picks one by itself, and the rules are the same.
+
+| | KernelSU module | Without root |
+| :--- | :--- | :--- |
+| Runs as | a system daemon | an accessibility service in the app |
+| Gray screen | color correction | see below |
+| Screen lock, forced lock | yes | yes, with the accessibility service on |
+| When the app is stopped | keeps going | stops |
+
+Without root, the way the screen turns gray depends on what has been granted:
+
+| Method | Needs | Result |
+| :--- | :--- | :--- |
+| Color correction | one command from a computer | black and white |
+| System mode | Android 15+, Do Not Disturb access | black and white, notifications still come through |
+| Gray overlay | nothing | faded colors |
+
+The command for color correction:
+
+```sh
+adb shell pm grant moe.ouom.kantodo android.permission.WRITE_SECURE_SETTINGS
+```
+
+The accessibility service only receives window changes, to tell which app is in front. It has no permission to read the screen.
+
+- When installed from a file on Android 13+, allow restricted settings first, from the menu at the top right of App info
+- Some systems turn accessibility services off by themselves. The app posts a notification when that happens; exempting it from battery optimization helps
+- Phones with Android Advanced Protection on may not allow this kind of accessibility service
+- If the app is force-stopped while the screen is gray, open it once to restore the colors. With color correction, do not uninstall the app while the screen is gray, or you will have to turn color correction off in system settings
 
 ## Build
 
@@ -50,7 +80,7 @@ python3 guard/android-ksu/test/sim-test.py
 
 Android uses a different regex engine; `core/android-test.sh <serial>` runs the `core` tests on a device as well.
 
-`guard/android-ksu/emulator.sh <serial>` runs the guard script on an emulator without root, for use with debug builds.
+`guard/android-ksu/emulator.sh <serial>` runs the guard script on an emulator without root, for use with debug builds. Without it the app uses the rootless guard.
 
 ## Layout
 

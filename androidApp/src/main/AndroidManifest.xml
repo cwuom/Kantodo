@@ -18,8 +18,18 @@
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
 
+    <!-- 免 root 守护。前一项在 Android 15 起用来变灰，后一项只能在电脑上授予 -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
     <!-- 显示应用名称 -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -64,7 +74,7 @@
             </intent-filter>
         </activity>
 
-        <!-- 由守护进程启动 -->
+        <!-- 由守护启动 -->
         <activity
             android:name=".lock.LockActivity"
             android:excludeFromRecents="true"
@@ -90,7 +100,21 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="@string/focus_service" />
+                android:value="Times focus sessions and pauses when the user leaves the app" />
+        </service>
+
+        <!-- 免 root 守护，由用户在系统设置里打开 -->
+        <service
+            android:name=".guard.NightService"
+            android:exported="false"
+            android:label="@string/service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/night_service" />
         </service>
 
         <!-- 由守护进程启动，DUMP 权限限制只有 shell 和 root 可用 -->

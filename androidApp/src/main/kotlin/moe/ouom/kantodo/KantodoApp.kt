@@ -2,8 +2,11 @@ package moe.ouom.kantodo
 
 import android.app.Activity
 import android.app.Application
+import android.app.LocaleManager
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.os.LocaleList
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +29,7 @@ import moe.ouom.kantodo.data.KantodoDb
 import moe.ouom.kantodo.data.SettingsStore
 import moe.ouom.kantodo.data.TaskRepository
 import moe.ouom.kantodo.focus.FocusControl
-import moe.ouom.kantodo.guard.GuardClient
+import moe.ouom.kantodo.guard.Guard
 import moe.ouom.kantodo.notify.AlarmReceiver
 import moe.ouom.kantodo.notify.Notifier
 import moe.ouom.kantodo.notify.Reminders
@@ -43,7 +46,7 @@ class KantodoApp : Application() {
     private val wakePush = Channel<Unit>(Channel.CONFLATED)
     private val useLock = Mutex()
     val notifier by lazy { Notifier(this) }
-    val guard by lazy { GuardClient() }
+    val guard by lazy { Guard(this) }
     private val db by lazy {
         Room.databaseBuilder<KantodoDb>(this, "kantodo.db")
             .setDriver(BundledSQLiteDriver())
@@ -64,12 +67,20 @@ class KantodoApp : Application() {
     /** 切换语言后更新通知渠道的名称。 */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        pickLanguage()
         notifier.channels()
+    }
+
+    /** 更新应用后进程可能按系统语言启动，忽略应用单独设置的语言，这里补上。 */
+    private fun pickLanguage() {
+        val own = if (Build.VERSION.SDK_INT >= 33) getSystemService(LocaleManager::class.java).applicationLocales else LocaleList.getEmptyLocaleList()
+        AppWords.context = if (own.isEmpty || own[0] == resources.configuration.locales[0]) this
+        else createConfigurationContext(Configuration().apply { setLocales(own) })
     }
 
     override fun onCreate() {
         super.onCreate()
-        AppWords.context = this
+        pickLanguage()
         Words.current = AppWords
         moe.ouom.kantodo.ui.TextTrace.on = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
@@ -82,12 +93,13 @@ class KantodoApp : Application() {
                 if (activity !is AlertActivity) visibleState.value = --started > 0
             }
 
-            override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+            override fun onActivityCreated(activity: Activity, state: Bundle?) = pickLanguage()
             override fun onActivityResumed(activity: Activity) = Unit
             override fun onActivityPaused(activity: Activity) = Unit
             override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
             override fun onActivityDestroyed(activity: Activity) = Unit
         })
+        scope.launch { runCatching { guard.local.resume() } }
         scope.launch {
             for (x in wakePush) {
                 delay(WAKE_SETTLE_MS)
@@ -110,6 +122,7 @@ class KantodoApp : Application() {
 
     /** 重新登记全部闹钟。开机、改时间、被守护进程唤醒时调用。 */
     suspend fun restore() = restoreLock.withLock {
+        runCatching { guard.local.resume() }
         // 重新登记前先记下过期未响的闹钟
         val missed = reminders.missed()
         tasks.settle().forEach { notifier.task(it, AlertKind.FINISH, null) }
@@ -138,7 +151,7 @@ class KantodoApp : Application() {
     }
 
     fun noteSleep(status: GuardStatus) {
-        if (status.link != GuardLink.READY || status.rule == settings.values.value.sleep) return
+        if ((status.link != GuardLink.READY && status.link != GuardLink.SETUP) || status.rule == settings.values.value.sleep) return
         // 停用时保留时段，重新开启后沿用
         settings.update { it.copy(sleep = status.rule, lastSleep = status.rule ?: it.sleep ?: it.lastSleep) }
         resync()

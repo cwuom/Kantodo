@@ -1,6 +1,7 @@
 package moe.ouom.kantodo.core
 
-enum class GuardLink { CHECKING, NO_ROOT, NO_MODULE, OUTDATED, STOPPED, READY }
+/** SETUP：免 root 方式还没有给全权限。 */
+enum class GuardLink { CHECKING, NO_ROOT, NO_MODULE, OUTDATED, STOPPED, SETUP, READY }
 
 enum class LockKind { SLEEP, MANUAL }
 
@@ -30,8 +31,13 @@ data class GuardStatus(
     val nightSkipped: Boolean = false,
     val sense: Sensing = Sensing.NONE,
     val version: Int = 0,
+    /** 由应用自己执行时，root 守护不可用的原因；由模块执行时为 null。 */
+    val rootless: GuardLink? = null,
 ) {
     val holding: Boolean get() = locked && holdSec > 0
+
+    /** 规则是否能读能改。免 root 时无障碍服务没开也能按时变灰，只是不锁屏。 */
+    val usable: Boolean get() = link == GuardLink.READY || link == GuardLink.SETUP && rule != null
 
     /** 该版本起命令会唤醒守护进程并等待完成；更早的版本靠轮询，最长 5 秒。 */
     val acks: Boolean get() = version >= ACKS

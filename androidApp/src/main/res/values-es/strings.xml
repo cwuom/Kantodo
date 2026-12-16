@@ -863,7 +863,7 @@
     <string name="used_for">Uso %1$s, ocio %2$s</string>
     <string name="date_range_short">%1$s a %2$s</string>
     <string name="date_range">%1$s – %2$s</string>
-    <string name="miss_rate">% fallos</string>
+    <string name="miss_rate" formatted="false">% fallos</string>
     <string name="slept_that_night">Dormiste</string>
     <string name="average_night">Promedio por noche</string>
     <string name="fun_share">Ocio</string>
@@ -955,7 +955,7 @@
         <item quantity="other">%1$d registros</item>
     </plurals>
     <string name="miss_goal">Objetivo de fallos</string>
-    <string name="percent_or_less">% o menos</string>
+    <string name="percent_or_less" formatted="false">% o menos</string>
     <string name="miss_goal_spoken">Objetivo de fallos, %1$s por ciento</string>
     <string name="goal_no_data">No había nada previsto en los últimos 30 días. Fija un objetivo ahora y los recordatorios lo usarán más adelante.</string>
     <string name="goal_met">Con %1$s previstas en los últimos 30 días, puedes fallar %2$s. Fallaste %3$s, así que cumples el objetivo.</string>
@@ -1267,7 +1267,6 @@
     <string name="lang">es</string>
     <string name="day_after">Pasado mañana</string>
     <string name="import_to">Importar a Kantodo</string>
-    <string name="focus_service">Cronometra las sesiones de concentración y las pausa cuando el usuario sale de la app</string>
     <string name="holiday_calendar">Festivos de China</string>
     <string name="holiday_calendar_about">Los días libres y compensatorios siguen el calendario oficial</string>
     <string name="language">Idioma</string>
@@ -1390,5 +1389,55 @@
     <string name="filter_repeating">Repetidas</string>
     <string name="today_short">Hoy</string>
     <string name="tonight_short">Hoy</string>
-    <string name="sort_rate">% fallos</string>
+    <string name="sort_rate" formatted="false">% fallos</string>
+    <string name="guard_locking">La pantalla se bloquea en %1$s s</string>
+    <string name="guard_rest_text">Llevas un rato con el móvil. Déjalo y descansa.</string>
+    <string name="guard_late_text">Ya pasó tu hora de dormir. Deja el móvil y duerme.</string>
+    <string name="guard_used_up">Esta noche no se puede desactivar</string>
+    <string name="guard_used_up_text">Como máximo %1$s noches cada siete días, y ya están usadas.</string>
+    <string name="guard_skipped">Esta noche no habrá pantalla gris</string>
+    <string name="guard_skipped_text">Mañana a las %1$s, como siempre. Noches que te quedan en siete días: %2$s.</string>
+    <string name="guard_eased">Cambio de horario guardado</string>
+    <string name="guard_eased_text">Esta noche sigue de %1$s a %2$s. Después se aplica el cambio.</string>
+    <string name="guard_bed">Hora de dormir</string>
+    <string name="guard_bed_text">La pantalla está en gris hasta las %1$s y no se puede desactivar. Si sigues con el móvil, se bloqueará una y otra vez.</string>
+    <string name="guard_gray">Pantalla en gris</string>
+    <string name="guard_gray_text">Deja el móvil. Vuelve sola en unos %1$s min y no se puede desactivar antes.</string>
+    <string name="guard_morning">Buenos días</string>
+    <string name="guard_morning_text">La pantalla vuelve a tener color.</string>
+    <string name="guard_back">La pantalla vuelve a tener color</string>
+    <string name="guard_back_text">Has aguantado hasta el final.</string>
+    <string name="guard_soon">Hora de dormir en %1$s min</string>
+    <string name="guard_soon_text">Ve terminando. A las %1$s la pantalla se pone gris y vuelve a las %2$s.</string>
+    <string name="channel_guard">Guardián del sueño</string>
+    <string name="channel_guard_about">Avisos antes de dormir y antes de bloquear</string>
+    <string name="gray_mode_name">Gris para dormir</string>
+    <string name="gray_mode_about">Kantodo lo activa según tu horario de sueño</string>
+    <string name="service_name">Kantodo: guardián del sueño</string>
+    <string name="service_about">Bloquea la pantalla si sigues con el móvil pasada la hora de dormir y te mantiene en la página de bloqueo durante un bloqueo forzado. Solo sabe qué app está delante, nunca lo que hay en pantalla.</string>
+    <string name="setup_about">No hace falta root. Activa esto y listo.</string>
+    <string name="setup_service">Servicio de accesibilidad</string>
+    <string name="setup_service_about">Para bloquear la pantalla. Solo sabe qué app está delante, nunca lo que hay en pantalla. El aviso del sistema es el mismo para todos estos servicios.</string>
+    <string name="setup_restricted">¿El interruptor no responde?</string>
+    <string name="setup_restricted_about">En Información de la app, abre el menú de arriba a la derecha y permite los ajustes restringidos.</string>
+    <string name="setup_mode">Acceso a No molestar</string>
+    <string name="setup_mode_about">Pone la pantalla en blanco y negro. Las notificaciones siguen llegando.</string>
+    <string name="setup_idle">Uso en segundo plano</string>
+    <string name="setup_idle_about">Evita que el sistema la congele antes de la hora.</string>
+    <string name="setup_gray">¿No se ve en blanco y negro?</string>
+    <string name="setup_gray_about">Ejecuta un comando una vez en un ordenador para usar la corrección de color. Toca para copiarlo.</string>
+    <string name="setup_veil">Por ahora, un velo gris</string>
+    <string name="setup_try">Probar el gris 5 s</string>
+    <string name="setup_copied">Comando copiado</string>
+    <string name="setup_module">Si el móvil tiene root, el módulo de KernelSU kantodo_guard es más difícil de esquivar.</string>
+    <string name="setup_on">Activado</string>
+    <string name="guard_start">Activar el guardián del sueño</string>
+    <string name="guard_start_about">Gris a la hora de dormir; si sigues, se bloquea</string>
+    <string name="guard_service_off">El servicio de accesibilidad está apagado, así que la pantalla no se bloqueará.</string>
+    <string name="guard_by">Funciona con</string>
+    <string name="guard_by_app">App, sin root</string>
+    <string name="guard_by_module">Módulo de KernelSU</string>
+    <string name="go_rootless">Usar sin root</string>
+    <string name="hold_failed_app">No se pudo bloquear. Comprueba que el servicio de accesibilidad esté activado.</string>
+    <string name="guard_off">El guardián del sueño está parado</string>
 </resources>

@@ -91,6 +91,9 @@ fun SleepScreen(
     wish: Boolean?,
     onSwitch: (Boolean, SleepWindow) -> Unit,
     onHold: () -> Unit,
+    /** 打开免 root 守护的授权引导。 */
+    onSetup: () -> Unit,
+    onRootless: () -> Unit,
     slept: List<SleepNight>,
     naps: List<Nap>,
     settings: Settings,
@@ -104,7 +107,7 @@ fun SleepScreen(
     val base = guard.pending?.window ?: saved ?: settings.lastSleep ?: SleepWindow.DEFAULT
     var draft by remember(base) { mutableStateOf(base) }
     val dirty = saved != null && draft != base
-    val ready = guard.link == GuardLink.READY
+    val ready = guard.usable
     // 灰屏后停用要到次日早上生效
     val real = saved != null && guard.pending?.let { it.window == null } != true
     // 先更新界面，应答后以守护进程为准
@@ -122,7 +125,7 @@ fun SleepScreen(
                     Alignment.CenterVertically,
                 ) {
                     Text(str(R.string.tab_sleep), 40.sp, Modifier.semantics { heading() }, color = Palette.OnNight, weight = FontWeight.SemiBold, line = 1.2.em, spacing = (-.5).sp)
-                    if (ready) Row(
+                    if (guard.link == GuardLink.READY) Row(
                         Modifier.press(onClick = onHold).height(46.dp).glass(scene, 23.dp, GlassStyle.Night, LocalGlassEnabled.current) { scroll.value }
                             .padding(start = 14.dp, end = 18.dp),
                         Arrangement.spacedBy(7.dp),
@@ -152,6 +155,17 @@ fun SleepScreen(
                     TimeCard(str(R.string.wake_up), draft.wake, tall, scene, { scroll.value }) { d -> draft.shiftWake(d).takeIf { it.isValid }?.let { draft = it } }
                 }
             }
+            if (guard.link == GuardLink.SETUP) Row(
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp).fillMaxWidth().press(depth = .98f, onClick = onSetup)
+                    .background(Palette.NightCard, RoundedCornerShape(24.dp)).padding(start = 20.dp, end = 18.dp, top = 14.dp, bottom = 14.dp),
+                Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+                    Text(str(R.string.guard_start), 17.sp, color = Palette.AccentOnDark, weight = FontWeight.Medium)
+                    Text(str(R.string.guard_start_about), 14.sp, color = Palette.OnNightMuted)
+                }
+                IconView(Icon.Forward, Palette.AccentOnDark, size = 14.dp)
+            }
             if (ready) Row(
                 Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp).fillMaxWidth().heightIn(min = 60.dp)
                     .toggleable(on, role = Role.Switch) { v -> onSwitch(v, if (saved != null) base else draft) }
@@ -166,10 +180,16 @@ fun SleepScreen(
                 ready && wish == false && real && (guard.ruleFresh || guard.canEase) -> Note(str(R.string.night_off))
                 else -> noteFor(guard, saved, draft, dirty)
             }
-            SwapText(
+            if (note.text.isNotEmpty()) SwapText(
                 note.text, 14.sp,
                 Modifier.padding(start = 26.dp, end = 26.dp, top = 14.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 color = if (note.warn) Color(0xFFFFAE90) else Palette.OnNightMuted, line = 1.5.em,
+            )
+            // 模块用过但现在连不上
+            if (guard.link == GuardLink.NO_ROOT || guard.link == GuardLink.NO_MODULE) Text(
+                str(R.string.go_rootless), 15.sp,
+                Modifier.padding(start = 14.dp, top = 2.dp).press(enabled = !busy, onClick = onRootless).padding(horizontal = 12.dp, vertical = 10.dp),
+                color = Palette.AccentOnDark, weight = FontWeight.Medium,
             )
             AnimatedVisibility(ready && dirty) {
                 Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp), Arrangement.spacedBy(12.dp)) {
@@ -205,6 +225,11 @@ fun SleepScreen(
                 InfoRow(str(R.string.bed_reminder), str(R.string.bed_reminder_value))
                 Line()
                 InfoRow(str(R.string.never_interrupts), str(R.string.never_interrupts_value))
+                if (ready || guard.rootless != null) {
+                    Line()
+                    val own = guard.rootless != null
+                    InfoRow(str(R.string.guard_by), str(if (own) R.string.guard_by_app else R.string.guard_by_module), onSetup.takeIf { own })
+                }
             }
         }
         BottomFade(Modifier.align(Alignment.BottomCenter), Palette.Night)
@@ -226,6 +251,7 @@ private fun noteFor(guard: GuardStatus, saved: SleepWindow?, draft: SleepWindow,
         GuardLink.NO_MODULE -> return Note(str(R.string.guard_no_module), true)
         GuardLink.OUTDATED -> return Note(str(R.string.guard_outdated), true)
         GuardLink.STOPPED -> return Note(str(R.string.guard_stopped), true)
+        GuardLink.SETUP -> return if (saved == null) Note("") else Note(str(R.string.guard_service_off), true)
         GuardLink.READY -> Unit
     }
     val pending = guard.pending
@@ -289,14 +315,17 @@ private fun RowScope.Action(text: String, primary: Boolean, enabled: Boolean, on
 ) { Text(text, 17.sp, color = Color.White, weight = FontWeight.SemiBold) }
 
 @Composable
-private fun InfoRow(name: String, value: String) = FlowRow( // 一行放不下时内容换到下一行
-    Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
+private fun InfoRow(name: String, value: String, onClick: (() -> Unit)? = null) = FlowRow( // 一行放不下时内容换到下一行
+    (if (onClick != null) Modifier.press(depth = .98f, onClick = onClick) else Modifier).fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 8.dp),
     Arrangement.SpaceBetween,
     Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     Alignment.CenterVertically,
 ) {
     Text(name, 16.sp, Modifier.padding(end = 14.dp), color = Palette.OnNight)
-    Text(value, 15.sp, color = Color(0xFFA5BCBF))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(value, 15.sp, color = Color(0xFFA5BCBF))
+        if (onClick != null) IconView(Icon.Forward, Color(0xFFA5BCBF), size = 12.dp)
+    }
 }
 
 @Composable

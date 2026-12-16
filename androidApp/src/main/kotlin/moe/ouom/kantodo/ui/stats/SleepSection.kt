@@ -98,7 +98,7 @@ class SleepActions(
     val onNap: (Nap, Boolean?) -> Unit,
     val onBed: () -> Unit,
     /** 感知进程是否运行。 */
-    val sense: Sensing = Sensing.NONE,
+    val sense: Sensing? = null,
 )
 
 private fun nightName(d: LocalDate, today: LocalDate) = when (d) {
@@ -478,7 +478,7 @@ internal fun NeedSheet(settings: Settings, rhythm: Rhythm, sleep: SleepActions, 
     if (settings.need != null) Box(Modifier.press { onChange { it.copy(need = null) } }.heightIn(min = 40.dp), Alignment.CenterStart) { Text(str(R.string.use_schedule), 15.sp, color = Palette.Accent, weight = FontWeight.SemiBold) }
     Line()
     SwitchRow(str(R.string.track_sleep), if (sleep.tracking) str(R.string.tracking_on_about) else str(R.string.tracking_off_about), sleep.tracking) { on -> if (on) sleep.onTrack() else sleep.onStop() }
-    if (sleep.tracking) Text(
+    if (sleep.tracking && sleep.sense != null) Text(
         when (sleep.sense) {
             Sensing.ON -> str(R.string.sense_on)
             Sensing.IDLE, Sensing.OFF -> str(R.string.sense_waiting)

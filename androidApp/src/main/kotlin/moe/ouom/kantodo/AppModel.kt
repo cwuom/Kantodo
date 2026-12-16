@@ -379,7 +379,7 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
         app.noteSleep(s)
         val now = System.currentTimeMillis()
         // 首次连上守护进程时授权一次，之后尊重用户在系统设置里的选择
-        if (s.link == GuardLink.READY && app.settings.values.value.strong && !app.notifier.canPop && !flags.getBoolean(POP_TRIED, false)) {
+        if (s.link == GuardLink.READY && s.rootless == null && app.settings.values.value.strong && !app.notifier.canPop && !flags.getBoolean(POP_TRIED, false)) {
             flags.edit { putBoolean(POP_TRIED, true) }
             grantPop()
         }
@@ -398,7 +398,7 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
             senseSet = now
             runCatching { app.sleep.sense() }
         }
-        if (s.link == GuardLink.READY && now - nightsRead > NIGHTS_MS) {
+        if ((s.link == GuardLink.READY || s.link == GuardLink.SETUP) && now - nightsRead > NIGHTS_MS) {
             nightsRead = now
             app.guard.nightLog()?.let { app.tasks.saveNights(NightLog.parse(it, LocalDate.now())) }
         }
@@ -444,6 +444,12 @@ class AppModel(private val app: KantodoApp) : ViewModel() {
     }
     fun skipTonight() = request { app.guard.skipTonight() }
     fun hold(seconds: Int) = request { app.guard.hold(seconds) }
+    fun goRootless() = request { app.guard.goRootless() }
+
+    /** 试几秒变灰的效果。 */
+    fun previewGray() {
+        launch { app.guard.local.preview() }
+    }
 
     fun change(update: (Settings) -> Settings) {
         fun alerts(s: Settings) = listOf(s.morning, s.evening, s.nudge, s.weekly, s.funWarn)

@@ -94,6 +94,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     app.reminders.briefs()
                 }
                 USE_CHECK -> app.useCheck()
+                GUARD -> app.guard.local.beat()
                 MOVE_TOMORROW -> {
                     // 进行中的不推进
                     val today = LocalDate.now()
@@ -151,6 +152,8 @@ class AlarmReceiver : BroadcastReceiver() {
         const val BRIEF_EVENING = "moe.ouom.kantodo.BRIEF_EVENING"
         const val MOVE_TOMORROW = "moe.ouom.kantodo.MOVE_TOMORROW"
         const val USE_CHECK = "moe.ouom.kantodo.USE_CHECK"
+        /** 免 root 守护的下一个时刻。 */
+        const val GUARD = "moe.ouom.kantodo.GUARD"
         const val KIND = "kind"
         const val START = "start"
         const val AT = "at"

@@ -31,7 +31,7 @@ import moe.ouom.kantodo.data.SleepDao
 import moe.ouom.kantodo.data.toNap
 import moe.ouom.kantodo.data.toNight
 import moe.ouom.kantodo.data.toRow
-import moe.ouom.kantodo.guard.GuardClient
+import moe.ouom.kantodo.guard.Guard
 import moe.ouom.kantodo.lock.LockActivity
 
 /** 睡眠检测。原始数据来自系统的使用情况记录，在本机计算和保存，不联网。 */
@@ -40,7 +40,7 @@ class SleepTracker(
     private val dao: SleepDao,
     private val napDao: NapDao,
     private val settings: SettingsStore,
-    private val guard: GuardClient,
+    private val guard: Guard,
     private val trees: suspend (Long) -> List<Tree>,
 ) {
     val nights: Flow<List<SleepNight>> = dao.observe().map { rows -> rows.map { it.toNight() } }
