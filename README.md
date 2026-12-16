@@ -4,6 +4,19 @@
 
 Android 待办应用。除了任务、重复和提醒，还带一个睡眠守护：到睡觉时间把屏幕变灰并定时锁屏，到起床时间恢复。
 
+<p align="center">
+  <img src="./docs/screenshots/zh/today.webp" width="24%" alt="今天">
+  <img src="./docs/screenshots/zh/add.webp" width="24%" alt="添加任务">
+  <img src="./docs/screenshots/zh/plan.webp" width="24%" alt="计划">
+  <img src="./docs/screenshots/zh/focus.webp" width="24%" alt="专注">
+</p>
+<p align="center">
+  <img src="./docs/screenshots/zh/stats.webp" width="24%" alt="统计">
+  <img src="./docs/screenshots/zh/sleep.webp" width="24%" alt="睡眠">
+  <img src="./docs/screenshots/zh/hold.webp" width="24%" alt="强制锁定">
+  <img src="./docs/screenshots/zh/lock.webp" width="24%" alt="锁定界面">
+</p>
+
 ## 功能
 
 - 一句话添加任务，口语、中英文数字混写和多余的空格都能识别
@@ -24,6 +37,10 @@ Android 待办应用。除了任务、重复和提醒，还带一个睡眠守护
 | `每隔三天晚上8点 背单词 30分钟 提前10分钟提醒 #英语` | 背单词 | 每 3 天 20:00，时长 30 分钟 |
 | `早上七点和晚上七点提醒我吃药` | 吃药 | 7:00、19:00，分成两件 |
 | `remind me to call mom every Friday at 6pm` | call mom | 每周五 18:00 |
+
+## 安装
+
+在 [Releases](https://github.com/cwuom/Kantodo/releases) 下载 APK，需要 Android 12 以上的 arm64 手机。有 KernelSU 时可以再刷入守护模块，重启后生效。
 
 ## 睡眠守护
 

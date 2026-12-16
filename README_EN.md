@@ -4,6 +4,19 @@ English | [中文](./README.md)
 
 A to-do app for Android with a sleep guard: at bedtime the screen turns gray and locks itself at intervals, and it goes back to normal when it is time to get up.
 
+<p align="center">
+  <img src="./docs/screenshots/en/today.webp" width="24%" alt="Today">
+  <img src="./docs/screenshots/en/add.webp" width="24%" alt="Add a task">
+  <img src="./docs/screenshots/en/plan.webp" width="24%" alt="Plan">
+  <img src="./docs/screenshots/en/focus.webp" width="24%" alt="Focus">
+</p>
+<p align="center">
+  <img src="./docs/screenshots/en/stats.webp" width="24%" alt="Statistics">
+  <img src="./docs/screenshots/en/sleep.webp" width="24%" alt="Sleep">
+  <img src="./docs/screenshots/en/hold.webp" width="24%" alt="Forced lock">
+  <img src="./docs/screenshots/en/lock.webp" width="24%" alt="Lock screen">
+</p>
+
 ## Features
 
 - Add tasks by typing one line in everyday language
@@ -24,6 +37,10 @@ Examples of what gets recognised:
 | `water the plants every 3 days at 8pm for 15 min #home` | water the plants | every 3 days at 20:00, 15 min |
 | `take vitamins at 8am and 8pm` | take vitamins | 8:00 and 20:00, added as two tasks |
 | `毎週月曜 19時 ジム 1時間` | ジム | Mondays at 19:00, 1 h |
+
+## Install
+
+Get the APK from [Releases](https://github.com/cwuom/Kantodo/releases). It needs an arm64 phone with Android 12 or later. With KernelSU, you can also flash the guard module and reboot.
 
 ## Sleep guard
 
